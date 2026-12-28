@@ -8,7 +8,7 @@
     document.querySelector('.ap-bar').hidden=true;
     document.addEventListener('click',event=>{
       const a=event.target.closest('a[href]');
-      if(!a)return;
+      if(!a||a.target==='_blank')return;
       const page=a.getAttribute('href');
       if(!/^[a-z]+\.html(?:#[a-z]+)?$/.test(page))return;
       event.preventDefault();

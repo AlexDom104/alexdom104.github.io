@@ -2,124 +2,240 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sorteos | AlexDom104</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a14">
+    <meta name="description" content="Sorteos de la comunidad de AlexDom104: acumula puntos, canjea !ticket en directo en Twitch y consulta reglas y fechas.">
+    <title>Sorteos &amp; !ticket | AlexDom104</title>
+    <link rel="icon" href="Images/Logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="portal.css">
+    <link rel="stylesheet" href="movimiento.css">
+    <script defer src="streams-data.js"></script>
+    <script defer src="movimiento.js"></script>
+    <script defer src="enlaces.js"></script>
     <style>
-        :root { 
-            --fondo: #333333; --contraste: #262626;
-            --rosa-principal: #EF5085; --rosa-oscuro: #A64062;
-            --cian-brillo: #70DDD8; --azul-boton: #0A315B;
-            --blanco: #ffffff; 
+        :root {
+            --fondo: #060a14;
+            --contraste: #101930e6;
+            --rosa-principal: #EF5085;
+            --rosa-oscuro: #A64062;
+            --cian-brillo: #70DDD8;
+            --azul-boton: #0A315B;
+            --blanco: #ffffff;
+            --suave: #b9cadf;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--fondo); color: var(--blanco); text-align: center; padding: 25px; }
-        
-        header { background: var(--contraste); height: 90px; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid var(--rosa-oscuro); margin: -25px -25px 35px -25px; position: relative; }
-        .logo img { width: 65px; height: 65px; border-radius: 50%; border: 2px solid var(--rosa-principal); }
-        .back-link { color: var(--rosa-principal); text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 8px; position: absolute; left: 20px; transition: 0.3s; }
-        .back-link:hover { color: var(--cian-brillo); }
-        
-        /* Loader */
-        #loading-screen { margin-top: 100px; }
-        .spinner { border: 4px solid rgba(255,255,255,0.1); width: 40px; height: 40px; border-radius: 50%; border-left-color: var(--rosa-principal); animation: spin 1s linear infinite; margin: 0 auto 20px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Contenedores de estado */
-        .main-container, #no-sorteo, #sorteo-terminado { display: none; max-width: 600px; margin: 0 auto; }
-        
-        #no-sorteo, #sorteo-terminado { margin-top: 80px; }
-        #no-sorteo h1, #sorteo-terminado h1 { font-size: 2.2rem; color: var(--rosa-principal); margin-bottom: 20px; line-height: 1.2; }
-        
-        .twitch-link { color: var(--cian-brillo); text-decoration: none; font-weight: bold; font-size: 1.2rem; border-bottom: 1px solid var(--cian-brillo); }
-
-        .countdown-container { display: flex; justify-content: center; gap: 12px; margin-bottom: 15px; }
-        .time-box { background: var(--contraste); padding: 15px; border-radius: 12px; border: 1px solid var(--azul-boton); min-width: 85px; }
-        .time-box span { display: block; font-size: 1.8rem; font-weight: bold; color: var(--rosa-principal); }
-        .time-box label { font-size: 0.75rem; text-transform: uppercase; color: var(--cian-brillo); }
-
-        /* ESTILO CIAN TIPO PILL */
-        .local-time-msg { 
-            background: #222; 
-            color: var(--cian-brillo); 
-            font-size: 0.95rem; 
-            margin-bottom: 30px; 
-            display: inline-block;
-            padding: 8px 20px;
-            border-radius: 50px; 
-            border: 1px solid #444;
-            font-weight: bold;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        body.ap-raffle {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background:
+              radial-gradient(ellipse 65% 38% at 15% 8%, #ef508526, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 85% 12%, #70ddd81e, transparent 60%),
+              radial-gradient(ellipse 80% 55% at 50% 100%, #0a315b55, transparent 70%),
+              var(--fondo);
+            color: var(--blanco);
+            text-align: center;
+            padding: 0 0 56px;
+            min-height: 100dvh;
         }
 
-        .info-msg { font-size: 1rem; line-height: 1.5; color: #ccc; margin-bottom: 25px; }
+        .raffle-wrap { width: min(760px, 92%); margin: 24px auto 0; }
 
-        .rules-section { text-align: left; background: rgba(0,0,0,0.2); padding: 25px; border-radius: 15px; border: 1px solid #555; margin-bottom: 30px; }
-        .rules-section h3 { color: var(--rosa-principal); margin-bottom: 15px; text-transform: uppercase; }
-        .rules-section li { margin-bottom: 12px; font-size: 0.95rem; line-height: 1.4; position: relative; padding-left: 20px; }
+        .raffle-hero {
+            text-align: left;
+            padding: 22px 26px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #1d0d26e6, #0d162de6 60%, #0a2542e0);
+            border: 1px solid #ef508555;
+            box-shadow: 0 18px 46px #00000066;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .raffle-hero h1 { font-size: clamp(24px, 3.4vw, 34px); margin: 4px 0 6px; letter-spacing: -.03em; }
+        .raffle-hero p { color: var(--suave); max-width: 56ch; font-size: 14.5px; line-height: 1.5; }
+        .raffle-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .r-btn {
+            display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px;
+            font-weight: 700; font-size: 13.5px; text-decoration: none; cursor: pointer;
+            border: 1px solid #ffffff2e; background: #ffffff10; color: #fff; transition: all .22s;
+        }
+        .r-btn:hover { border-color: var(--cian-brillo); transform: translateY(-2px); }
+        .r-btn.primary { background: linear-gradient(135deg, var(--rosa-principal), #c72863); border-color: #ff94ba; }
+
+        #loading-screen { margin: 64px 0; }
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.12);
+            width: 42px; height: 42px; border-radius: 50%;
+            border-left-color: var(--rosa-principal);
+            animation: spin 1s linear infinite; margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .main-container, #no-sorteo, #sorteo-terminado { display: none; }
+
+        .state-card {
+            padding: 32px 24px;
+            border-radius: 22px;
+            background: var(--contraste);
+            border: 1px solid #ffffff20;
+            margin-bottom: 22px;
+        }
+        .state-card h2 { font-size: clamp(24px, 3.4vw, 34px); color: var(--rosa-principal); margin-bottom: 12px; }
+        .state-card p { color: var(--suave); font-size: 15px; line-height: 1.55; max-width: 54ch; margin: 0 auto 14px; }
+        .twitch-link { color: var(--cian-brillo); text-decoration: none; font-weight: 700; border-bottom: 1px solid var(--cian-brillo); }
+
+        .countdown-container { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .time-box {
+            background: #081020; padding: 14px 16px; border-radius: 14px;
+            border: 1px solid #ef50854a; min-width: 82px;
+            box-shadow: inset 0 0 18px #ef508518;
+        }
+        .time-box span { display: block; font-size: 1.9rem; font-weight: 800; color: var(--rosa-principal); font-variant-numeric: tabular-nums; }
+        .time-box label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--cian-brillo); }
+
+        .local-time-msg {
+            background: #0a1429; color: var(--cian-brillo); font-size: 0.92rem; margin-bottom: 22px;
+            display: inline-block; padding: 8px 18px; border-radius: 999px;
+            border: 1px solid #70ddd84d; font-weight: 700;
+        }
+
+        /* Simulador educativo de !ticket */
+        .ticket-calc {
+            text-align: left;
+            padding: 22px 24px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #0d1a33e6, #091122f0);
+            border: 1px solid #70ddd840;
+            margin: 22px 0;
+        }
+        .ticket-calc h3 { font-size: 19px; margin: 4px 0 6px; color: #fff; }
+        .ticket-calc p { font-size: 14px; color: var(--suave); margin-bottom: 14px; }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: center; }
+        .calc-control label { display: block; font-size: 12.5px; color: var(--cian-brillo); font-weight: 700; margin-bottom: 6px; }
+        .calc-control input[type="range"] { width: 100%; accent-color: var(--rosa-principal); }
+        .calc-result {
+            padding: 12px 18px; border-radius: 14px; background: #070d1c; border: 1px solid #ef508555; text-align: center;
+        }
+        .calc-result strong { display: block; font-size: 26px; color: var(--rosa-principal); line-height: 1.1; }
+        .calc-result span { font-size: 12px; color: var(--cian-brillo); }
+
+        .rules-section {
+            text-align: left; background: #0a1224e6; padding: 22px 24px; border-radius: 18px;
+            border: 1px solid #ffffff1c; margin-bottom: 24px;
+        }
+        .rules-section h3 { color: var(--rosa-principal); margin-bottom: 12px; text-transform: uppercase; font-size: 14px; letter-spacing: .12em; }
+        .rules-section ul { list-style: none; }
+        .rules-section li { margin-bottom: 10px; font-size: 0.92rem; line-height: 1.45; position: relative; padding-left: 18px; color: var(--suave); }
         .rules-section li::before { content: "•"; color: var(--cian-brillo); position: absolute; left: 0; font-weight: bold; }
+        .rules-section strong { color: #fff; }
 
-        .score-banner { background: var(--azul-boton); padding: 20px; border-radius: 18px; border: 2px solid var(--cian-brillo); margin-bottom: 30px; }
-        .score-banner h2 { font-size: 3.2rem; margin: 10px 0; }
+        .score-banner {
+            background: linear-gradient(135deg, var(--azul-boton), #1b0d24);
+            padding: 20px; border-radius: 20px; border: 1.5px solid var(--cian-brillo);
+            margin-bottom: 20px; box-shadow: 0 0 28px #70ddd824;
+        }
+        .score-banner p { font-size: 12px; letter-spacing: .14em; color: var(--cian-brillo); font-weight: 700; }
+        .score-banner h2 { font-size: 3.1rem; margin: 6px 0 0; color: #fff; }
 
-        .nick-input { width: 100%; padding: 15px; border-radius: 10px; border: 2px solid var(--rosa-principal); background: var(--contraste); color: white; font-size: 1.1rem; outline: none; margin-bottom: 25px; }
+        .nick-input {
+            width: 100%; padding: 15px 18px; border-radius: 14px; border: 2px solid var(--rosa-principal);
+            background: #0a1224; color: white; font-size: 1.05rem; outline: none; margin-bottom: 18px;
+        }
         .nick-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .actions-list { text-align: left; }
-        .action-item { background: var(--contraste); display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-radius: 14px; margin-bottom: 12px; border: 1px solid #444; }
-        .action-info { display: flex; align-items: center; gap: 12px; font-size: 1.1rem; }
-        .action-info i { font-size: 1.4rem; color: var(--rosa-principal); width: 25px; text-align: center; }
-        .action-points { color: var(--cian-brillo); font-weight: bold; font-size: 0.85rem; display: block; }
+        .action-item {
+            background: #0d162ae6; display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; border-radius: 16px; margin-bottom: 10px; border: 1px solid #ffffff1c; gap: 12px;
+        }
+        .action-info { display: flex; align-items: center; gap: 12px; font-size: 1rem; font-weight: 600; }
+        .action-info i { font-size: 1.35rem; color: var(--rosa-principal); width: 26px; text-align: center; }
+        .action-points { color: var(--cian-brillo); font-weight: 700; font-size: 0.82rem; display: block; }
+        .action-btns { display: flex; align-items: center; gap: 8px; }
 
-        .btn-action { background: var(--azul-boton); color: white; border: 1px solid var(--cian-brillo); padding: 10px 20px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 0.9rem; font-weight: bold; transition: 0.3s; }
-        .btn-action.waiting { background: #555; border-color: #888; cursor: wait; }
-        .btn-action.completed { background: var(--rosa-oscuro); border-color: var(--rosa-principal); pointer-events: none; opacity: 0.6; }
+        .btn-action {
+            background: var(--azul-boton); color: white; border: 1px solid var(--cian-brillo);
+            padding: 9px 18px; border-radius: 999px; cursor: pointer; text-decoration: none;
+            font-size: 0.86rem; font-weight: 700; transition: .22s; white-space: nowrap;
+        }
+        .btn-action:hover { background: var(--cian-brillo); color: #061223; }
+        .btn-action.waiting { background: #26314a; border-color: #70ddd8; color: #70ddd8; cursor: wait; }
+        .btn-action.completed { background: var(--rosa-oscuro); border-color: var(--rosa-principal); pointer-events: none; opacity: 0.85; color: #fff; }
 
-        .btn-submit { background: var(--rosa-principal); color: white; border: none; width: 100%; padding: 22px; font-weight: bold; border-radius: 12px; cursor: pointer; font-size: 1.3rem; margin-top: 25px; }
-        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; background: #555; }
+        .btn-copy-mini {
+            width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ffffff26;
+            background: #ffffff0a; color: var(--suave); cursor: pointer; display: grid; place-items: center;
+        }
+        .btn-copy-mini:hover { border-color: var(--cian-brillo); color: var(--cian-brillo); }
 
-        @media (max-width: 480px) {
-            .action-item { flex-direction: column; gap: 15px; text-align: center; }
-            .btn-action { width: 100%; }
+        .btn-submit {
+            background: linear-gradient(135deg, var(--rosa-principal), #c72863);
+            color: white; border: 1px solid #ff94ba; width: 100%; padding: 18px; font-weight: 800;
+            border-radius: 16px; cursor: pointer; font-size: 1.15rem; margin-top: 20px;
+            box-shadow: 0 8px 26px #ef50854d; transition: transform .2s;
+        }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; background: #3b4254; border-color: transparent; box-shadow: none; }
+
+        .raffle-status-msg { margin-top: 12px; min-height: 22px; color: var(--cian-brillo); font-weight: 600; font-size: 14px; }
+
+        @media (max-width: 640px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            .action-item { flex-direction: column; align-items: stretch; text-align: left; }
+            .action-btns { justify-content: space-between; }
+            .btn-action { flex: 1; text-align: center; }
         }
     </style>
-<link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><script src="enlaces.js" defer></script></head>
+</head>
 <body class="ap-legacy ap-raffle" data-zone="canal">
 <div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="streams.html">Comunidad</a><a href="musica.html">Música</a></nav></div></div>
+  <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+  <nav class="ap-links" aria-label="Navegación">
+    <a href="streams.html">Mapa Streams</a>
+    <a href="canales.html">Canales</a>
+    <a href="musica.html">Música</a>
+    <a href="redes.html">Redes</a>
+  </nav>
+</div></div>
 
-    
+<main class="raffle-wrap">
+    <section class="raffle-hero">
+        <div>
+            <div class="ap-kicker">Comunidad · Twitch · !ticket</div>
+            <h1>Sorteos del canal</h1>
+            <p>Durante los directos en Twitch escribe <strong>!ticket</strong> en el chat: cada canje suma <strong>2 puntos</strong> (máximo 5 tickets por persona y directo), y se combinan con las actividades del sorteo activo.</p>
+        </div>
+        <div class="raffle-hero-actions">
+            <a class="r-btn primary" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">Abrir Twitch ↗</a>
+            <a class="r-btn" href="tickets.html">Control local de moderación</a>
+        </div>
+    </section>
 
-    <section class="ap-note"><div class="ap-kicker">Comunidad / Twitch</div><h2>Sorteos del canal</h2><p>Durante el directo, escribe <strong>!ticket</strong> en Twitch. Cada canje suma 2 puntos, con un límite de 5 tickets por persona y directo.</p><a class="ap-btn" role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104">Copiar enlace del canal</a></section><div id="loading-screen">
+    <div id="loading-screen">
         <div class="spinner"></div>
-        <p>Sincronizando reloj con CDMX...</p>
+        <p style="color:var(--suave)">Sincronizando fechas del sorteo con Google Sheets…</p>
     </div>
 
-    <div id="no-sorteo">
-        <h1>Aún no hay sorteos</h1>
-        <p style="color:#888;">
-            Verifica en <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="twitch-link">twitch.tv/AlexDom104</a> para futuros sorteos.
-        </p>
-    </div>
+    <section id="no-sorteo" class="state-card">
+        <h2>Aún no hay un sorteo activo</h2>
+        <p>Los avisos de nuevos sorteos se anuncian en vivo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y en el servidor oficial de <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
+    </section>
 
-    <div id="sorteo-terminado">
+    <section id="sorteo-terminado" class="state-card">
         <div class="countdown-container">
             <div class="time-box"><span>00</span><label>Días</label></div>
             <div class="time-box"><span>00</span><label>Horas</label></div>
             <div class="time-box"><span>00</span><label>Min</label></div>
             <div class="time-box"><span>00</span><label>Seg</label></div>
         </div>
-        <h1>El sorteo activo ha terminado</h1>
-        <p style="color:#ccc; font-size: 1.1rem; margin-top:20px;">
-            Espera el anuncio en <br><br>
-            <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="twitch-link">twitch.tv/alexdom104</a>
-        </p>
-    </div>
+        <h2>El sorteo reciente ha terminado</h2>
+        <p id="ended-date-note">Espera el anuncio de ganadores y el próximo sorteo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
+    </section>
 
-    <div id="sorteo-activo" class="main-container">
-        
+    <section id="sorteo-activo" class="main-container">
         <div class="countdown-container">
             <div class="time-box"><span id="days">00</span><label>Días</label></div>
             <div class="time-box"><span id="hours">00</span><label>Horas</label></div>
@@ -127,260 +243,322 @@
             <div class="time-box"><span id="seconds">00</span><label>Seg</label></div>
         </div>
 
-        <div id="timezone-display" class="local-time-msg">Calculando hora...</div>
-
-        <p class="info-msg">
-            Tener todos los puntos canjeables te dará más chances de ganar, es suerte, así como los tickets con el comando <strong>!ticket</strong>, puedes canjear hasta 5 <strong>tickets</strong> en cada directo en Twitch, cada <strong>ticket</strong> canjeado equivale a 2 puntos para el sorteo.
-        </p>
-        <p class="info-msg">
-            Cada final de directo, los puntos se acumularan a los participantes.
-        </p>
-
-        <div class="rules-section">
-            <h3>Reglas:</h3>
-            <ul>
-                <li><strong>Solo es válido rellenar este formulario 1 sola vez.</strong></li>
-                <li>El <strong>PARTICIPANTE</strong> debe poner su NICK de Twitch para ser identificado.</li>
-                <li>Solo puedes registrarte una vez, si se detecta el uso de multicuentas, serás baneado y tachado de la comunidad.</li>
-                <li>El <strong>GANADOR</strong> será anunciado el día de finalización del sorteo.</li>
-                <li>Si el <strong>GANADOR</strong> no responde al mensaje privado en Twitch las siguientes 72 horas (3 días) terminadas el sorteo, el premio será otorgado a un segundo ganador.</li>
-                <li>El segundo <strong>GANADOR POR DEFAULT</strong> tendrá 48 horas para reclamar el premio igual por mensaje privado en Twitch, sino el premio será otorgado a un tercero en la lista.</li>
-                <li>El tercer <strong>GANADOR POR DEFAULT</strong> tendrá 24 horas para reclamar el premio igual por mensaje privado en Twitch, sino el premio será acumulado para el siguiente <strong>SORTEO</strong>.</li>
-                <li>Puedes canjear <strong>tickets</strong> en los <strong>DIRECTOS DE TWITCH</strong> con el comando <strong>!ticket</strong>, cada <strong>ticket</strong> equivale a <strong>2 puntos</strong>.</li>
-                <li>Los puntos otorgados en esta página y del sorteo son independientes a los puntos de canal obtenidos viendo el directo en Twitch.</li>
-            </ul>
-            <h3 style="text-align:center; margin-top:10px; color:var(--cian-brillo);">¡SUERTE!</h3>
-        </div>
+        <div id="timezone-display" class="local-time-msg">Calculando hora…</div>
 
         <div class="score-banner">
-            <p>PUNTOS ACUMULADOS</p>
+            <p>PUNTOS ACUMULADOS EN ESTA ACTIVIDAD</p>
             <h2 id="totalPoints">0</h2>
         </div>
 
-        <input type="text" id="twitchNick" class="nick-input" placeholder="NICK DE TWITCH (OBLIGATORIO)">
+        <input type="text" id="twitchNick" class="nick-input" placeholder="Tu usuario de Twitch sin @ (obligatorio)" maxlength="25" autocomplete="off">
 
-        <p>Elige una actividad para copiar su enlace. Ábrelo en tu navegador, completa la acción y regresa a esta pantalla.</p><div class="actions-list">
+        <p style="color:var(--suave);font-size:14px;margin-bottom:14px;text-align:left">Haz clic en cada actividad para abrir la plataforma oficial en una nueva pestaña. Al completarla y volver, tus puntos se validan automáticamente tras 5 segundos.</p>
+
+        <div class="actions-list" id="actions-list">
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-twitch"></i> Twitch <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="btn-action" id="btn-twc" onclick="validateWithTimer(10, 'btn-twc')">SEGUIR</a>
+                <div class="action-info"><i class="fab fa-twitch"></i> <div>Twitch <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-twc" onclick="validateWithTimer(10, 'btn-twc')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-youtube"></i> Youtube <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.youtube.com/@AlexDom104" class="btn-action" id="btn-yt" onclick="validateWithTimer(10, 'btn-yt')">SUSCRIBIRSE</a>
+                <div class="action-info"><i class="fab fa-youtube"></i> <div>YouTube <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://www.youtube.com/@alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-yt" onclick="validateWithTimer(10, 'btn-yt')">SUSCRIBIRSE ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://www.youtube.com/@alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-tiktok"></i> Tiktok <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.tiktok.com/@alexdom104" class="btn-action" id="btn-tk" onclick="validateWithTimer(10, 'btn-tk')">SEGUIR</a>
+                <div class="action-info"><i class="fab fa-tiktok"></i> <div>TikTok <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-tk" onclick="validateWithTimer(10, 'btn-tk')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://www.tiktok.com/@alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-facebook"></i> Facebook <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://facebook.com/AlexDom104.of" class="btn-action" id="btn-fbs" onclick="validateWithTimer(10, 'btn-fbs')">SEGUIR</a>
+                <div class="action-info"><i class="fab fa-facebook"></i> <div>Facebook <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://www.facebook.com/AlexDom104.of" target="_blank" rel="noopener" class="btn-action" id="btn-fbs" onclick="validateWithTimer(10, 'btn-fbs')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://www.facebook.com/AlexDom104.of" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-instagram"></i> Instagram <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://instagram.com/AlexDom104" class="btn-action" id="btn-igs" onclick="validateWithTimer(10, 'btn-igs')">SEGUIR</a>
+                <div class="action-info"><i class="fab fa-instagram"></i> <div>Instagram <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://instagram.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-igs" onclick="validateWithTimer(10, 'btn-igs')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://instagram.com/alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-x-twitter"></i> X / Twitter <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://x.com/AlexDom104" class="btn-action" id="btn-xtw" onclick="validateWithTimer(10, 'btn-xtw')">SEGUIR</a>
+                <div class="action-info"><i class="fab fa-x-twitter"></i> <div>X / Twitter <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://x.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-xtw" onclick="validateWithTimer(10, 'btn-xtw')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://x.com/alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fas fa-bolt"></i> Kick <span class="action-points">+10 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://kick.com/alexdom104" class="btn-action" id="btn-kck" onclick="validateWithTimer(10, 'btn-kck')">SEGUIR</a>
+                <div class="action-info"><i class="fas fa-bolt"></i> <div>Kick <span class="action-points">+10 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://kick.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-kck" onclick="validateWithTimer(10, 'btn-kck')">SEGUIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://kick.com/alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-discord"></i> Discord <span class="action-points">+30 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://discord.gg/mQMZhHz2SG" class="btn-action" id="btn-dsc" onclick="validateWithTimer(30, 'btn-dsc')">UNIRSE</a>
+                <div class="action-info"><i class="fab fa-discord"></i> <div>Discord oficial <span class="action-points">+30 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="btn-action" id="btn-dsc" onclick="validateWithTimer(30, 'btn-dsc')">UNIRSE ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://discord.gg/mQMZhHz2SG" title="Copiar enlace">⧉</button>
+                </div>
             </div>
             <div class="action-item">
-                <div class="action-info"><i class="fab fa-facebook-f"></i> Facebook <span class="action-points">+30 PTS</span></div>
-                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104&quote=Ven a ver el directo de AlexDom104 en... https://twitch.tv/alexdom104" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR</a>
+                <div class="action-info"><i class="fab fa-facebook-f"></i> <div>Compartir directo <span class="action-points">+30 PTS</span></div></div>
+                <div class="action-btns">
+                    <a href="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR ↗</a>
+                    <button type="button" class="btn-copy-mini" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
+                </div>
             </div>
-            
         </div>
 
-        <button class="btn-submit" id="mainSubmit" onclick="enviarSorteo()">CONFIRMAR PARTICIPACIÓN</button>
-    </div>
+        <button type="button" class="btn-submit" id="mainSubmit" onclick="enviarSorteo()">CONFIRMAR PARTICIPACIÓN</button>
+        <output id="submit-status" class="raffle-status-msg" aria-live="polite"></output>
+    </section>
 
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbzd7jS6iSwd6z4sCVJW-DLtTzwq12a1s8JI2uCpnsFJug7_dP1FTzJ5Wg9kWjM7cJ8emg/exec';
-        
-        async function loadConfig() {
-            try {
-                document.getElementById('loading-screen').style.display = 'block';
-                document.getElementById('no-sorteo').style.display = 'none';
-                document.getElementById('sorteo-terminado').style.display = 'none';
-                document.getElementById('sorteo-activo').style.display = 'none';
+    <section class="ticket-calc" aria-label="Calculadora de puntos con !ticket">
+        <div class="ap-kicker">Cómo funcionan los tickets en directo</div>
+        <h3>Simulador de puntos con <code>!ticket</code></h3>
+        <p>Además de las acciones del sorteo web (hasta 130 pts), cada directo de Twitch te permite canjear hasta 5 <strong>!ticket</strong> (2 puntos cada uno).</p>
+        <div class="calc-grid">
+            <div class="calc-control">
+                <label for="sim-streams">Directos asistidos: <strong id="sim-streams-val">4</strong></label>
+                <input id="sim-streams" type="range" min="1" max="15" value="4">
+            </div>
+            <div class="calc-control">
+                <label for="sim-tickets">Tickets por directo (máx. 5): <strong id="sim-tickets-val">5</strong></label>
+                <input id="sim-tickets" type="range" min="1" max="5" value="5">
+            </div>
+            <div class="calc-result">
+                <strong id="sim-total">40 pts</strong>
+                <span id="sim-detail">20 tickets acumulados</span>
+            </div>
+        </div>
+    </section>
 
-                const response = await fetch(scriptURL, {signal: AbortSignal.timeout(12000)});
-                if (!response.ok) throw Error();
-                const data = await response.json();
-                
-                // LÓGICA CORREGIDA: Si las fechas vienen vacías (null) desde Apps Script = NO SORTEO
-                if (!data.inicio || !data.fin) {
-                    document.getElementById('loading-screen').style.display = 'none';
-                    document.getElementById('no-sorteo').style.display = 'block';
-                    return; 
-                }
+    <section class="rules-section">
+        <h3>Reglas oficiales de los sorteos</h3>
+        <ul>
+            <li><strong>Solo es válido rellenar el formulario 1 sola vez</strong> por sorteo activo.</li>
+            <li>El <strong>PARTICIPANTE</strong> debe ingresar su <strong>NICK de Twitch</strong> exacto (sin @) para ser identificado.</li>
+            <li>El uso de multicuentas conlleva descalificación permanente de la comunidad.</li>
+            <li>El <strong>GANADOR</strong> se anuncia al finalizar el sorteo en directo por Twitch.</li>
+            <li>El primer ganador tiene <strong>72 horas</strong> para responder por mensaje privado en Twitch; si no responde, pasa al segundo (<strong>48 h</strong>) y luego al tercero (<strong>24 h</strong>).</li>
+            <li>Los puntos canjeados con <strong>!ticket</strong> en Twitch (2 puntos por ticket, máx. 5 por directo) se suman al cierre de cada transmisión y son independientes de los puntos nativos del canal de Twitch.</li>
+        </ul>
+    </section>
+</main>
 
-                const inicio = new Date(data.inicio);
-                const fin = new Date(data.fin);
-                const ahora = new Date();
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzd7jS6iSwd6z4sCVJW-DLtTzwq12a1s8JI2uCpnsFJug7_dP1FTzJ5Wg9kWjM7cJ8emg/exec';
 
-                // Reseteo si es nuevo
-                const giveawayID = data.fin; 
-                const lastGiveaway = localStorage.getItem('alexdom_gw_id');
-                if (lastGiveaway !== giveawayID) {
-                    localStorage.removeItem('alexdom_sent');
-                    localStorage.removeItem('alexdom_pts');
-                    localStorage.removeItem('alexdom_done');
-                    localStorage.setItem('alexdom_gw_id', giveawayID);
-                }
+    // Simulador !ticket
+    const sStreams = document.getElementById('sim-streams');
+    const sTickets = document.getElementById('sim-tickets');
+    function updateSim() {
+        const d = Number(sStreams.value);
+        const t = Number(sTickets.value);
+        document.getElementById('sim-streams-val').textContent = d;
+        document.getElementById('sim-tickets-val').textContent = t;
+        document.getElementById('sim-total').textContent = (d * t * 2) + ' pts';
+        document.getElementById('sim-detail').textContent = (d * t) + ' tickets acumulados';
+    }
+    sStreams.oninput = updateSim;
+    sTickets.oninput = updateSim;
+    updateSim();
 
-                document.getElementById('loading-screen').style.display = 'none';
+    async function loadConfig() {
+        try {
+            document.getElementById('loading-screen').style.display = 'block';
+            document.getElementById('no-sorteo').style.display = 'none';
+            document.getElementById('sorteo-terminado').style.display = 'none';
+            document.getElementById('sorteo-activo').style.display = 'none';
 
-                // Lógica de 3 Estados
-                if (ahora < inicio) {
-                    // 1. Aún no empieza
-                    document.getElementById('no-sorteo').style.display = 'block';
-                } 
-                else if (ahora > fin) {
-                    // 2. Ya terminó
-                    document.getElementById('sorteo-terminado').style.display = 'block';
-                } 
-                else {
-                    // 3. Activo
-                    document.getElementById('sorteo-activo').style.display = 'block';
-                    showLocalTime(fin);
-                    startTimer(fin);
-                    loadUserData();
-                }
+            const response = await fetch(scriptURL, { signal: AbortSignal.timeout(12000) });
+            if (!response.ok) throw Error();
+            const data = await response.json();
 
-            } catch (e) {
-                document.querySelector('#no-sorteo h1').textContent='No se pudieron consultar las fechas';
-                document.querySelector('#no-sorteo p').innerHTML='<button onclick="location.reload()">Volver a intentar</button>';
-                console.error("Error:", e);
-                // Si falla la conexión, asumimos NO SORTEO
+            if (!data.inicio || !data.fin) {
                 document.getElementById('loading-screen').style.display = 'none';
                 document.getElementById('no-sorteo').style.display = 'block';
+                return;
             }
-        }
 
-        function showLocalTime(finDate) {
-            const horaLocal = finDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            const fechaLocal = finDate.toLocaleDateString();
-            document.getElementById('timezone-display').innerText = 
-                `Termina el ${fechaLocal} a las ${horaLocal} de tu zona horaria`;
-        }
+            const inicio = new Date(data.inicio);
+            const fin = new Date(data.fin);
+            const ahora = new Date();
 
-        // Datos del Usuario
-        let totalPoints = 0;
-        let completed = [];
-        let yaParticipo = false;
-        let nickGuardado = "";
-
-        function loadUserData() {
-            totalPoints = parseInt(localStorage.getItem('alexdom_pts')) || 0;
-            completed = JSON.parse(localStorage.getItem('alexdom_done')) || [];
-            yaParticipo = localStorage.getItem('alexdom_sent') === "true";
-            nickGuardado = localStorage.getItem('alexdom_nick') || "";
-
-            document.getElementById('totalPoints').innerText = totalPoints;
-            const input = document.getElementById('twitchNick');
-            input.value = nickGuardado;
-
-            completed.forEach(id => {
-                const b = document.getElementById(id);
-                if(b) { b.innerText = "✓"; b.classList.add('completed'); }
-            });
-
-            if(yaParticipo) {
-                input.disabled = true;
-                const btn = document.getElementById('mainSubmit');
-                btn.disabled = true;
-                btn.innerText = "YA ESTÁS PARTICIPANDO";
-                const allActions = document.querySelectorAll('.btn-action');
-                allActions.forEach(b => {
-                    if(!b.classList.contains('completed')) {
-                        b.classList.add('completed');
-                        b.style.opacity = "0.5";
-                        b.style.pointerEvents = "none";
-                    }
-                });
+            const giveawayID = data.fin;
+            if (localStorage.getItem('alexdom_gw_id') !== giveawayID) {
+                localStorage.removeItem('alexdom_sent');
+                localStorage.removeItem('alexdom_pts');
+                localStorage.removeItem('alexdom_done');
+                localStorage.setItem('alexdom_gw_id', giveawayID);
             }
+
+            document.getElementById('loading-screen').style.display = 'none';
+
+            if (ahora < inicio) {
+                document.getElementById('no-sorteo').style.display = 'block';
+            } else if (ahora > fin) {
+                document.getElementById('sorteo-terminado').style.display = 'block';
+                document.getElementById('ended-date-note').innerHTML =
+                    'El último sorteo registrado concluyó el <strong>' + fin.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) +
+                    '</strong>. Espera el anuncio del próximo sorteo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.';
+            } else {
+                document.getElementById('sorteo-activo').style.display = 'block';
+                showLocalTime(fin);
+                startTimer(fin);
+                loadUserData();
+            }
+        } catch (e) {
+            document.querySelector('#no-sorteo h2').textContent = 'No se pudieron consultar las fechas';
+            document.querySelector('#no-sorteo p').innerHTML = '<button class="r-btn primary" onclick="location.reload()">Volver a intentar</button>';
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('no-sorteo').style.display = 'block';
         }
+    }
 
-        function startTimer(target) {
-            const interval = setInterval(() => {
-                const diff = target - new Date().getTime();
-                
-                if (diff <= 0) {
-                    clearInterval(interval);
-                    document.getElementById('sorteo-activo').style.display = 'none';
-                    document.getElementById('sorteo-terminado').style.display = 'block';
-                    return;
-                }
+    function showLocalTime(finDate) {
+        const horaLocal = finDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const fechaLocal = finDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('timezone-display').innerText = `Termina el ${fechaLocal} a las ${horaLocal} (tu hora local)`;
+    }
 
-                document.getElementById("days").innerText = Math.floor(diff / 864e5);
-                document.getElementById("hours").innerText = Math.floor((diff % 864e5) / 36e5);
-                document.getElementById("minutes").innerText = Math.floor((diff % 36e5) / 6e4);
-                document.getElementById("seconds").innerText = Math.floor((diff % 6e4) / 1000);
-            }, 1000);
-        }
+    let totalPoints = 0;
+    let completed = [];
+    let yaParticipo = false;
 
-        function validateWithTimer(pts, id) {
-            if (completed.includes(id) || yaParticipo || document.getElementById(id).dataset.busy) return;
-            const btn = document.getElementById(id); btn.dataset.busy='1';
-            window.addEventListener('focus', function onFocus() {
-                let timeLeft = 5;
-                btn.classList.add('waiting');
-                const timer = setInterval(() => {
-                    timeLeft--;
-                    btn.innerText = `ESPERA ${timeLeft}s`;
-                    if (timeLeft <= 0) {
-                        clearInterval(timer);
-                        addPoints(pts, id);
-                    }
-                }, 1000);
-                window.removeEventListener('focus', onFocus);
-            }, { once: true });
-        }
+    function loadUserData() {
+        totalPoints = parseInt(localStorage.getItem('alexdom_pts'), 10) || 0;
+        completed = JSON.parse(localStorage.getItem('alexdom_done') || '[]');
+        yaParticipo = localStorage.getItem('alexdom_sent') === 'true';
+        const nickGuardado = localStorage.getItem('alexdom_nick') || '';
 
-        function addPoints(pts, id) {
-            totalPoints += pts;
-            completed.push(id);
-            localStorage.setItem('alexdom_pts', totalPoints);
-            localStorage.setItem('alexdom_done', JSON.stringify(completed));
-            document.getElementById('totalPoints').innerText = totalPoints;
+        document.getElementById('totalPoints').innerText = totalPoints;
+        const input = document.getElementById('twitchNick');
+        input.value = nickGuardado;
+
+        completed.forEach(id => {
             const b = document.getElementById(id);
-            b.innerText = "✓"; b.classList.remove('waiting'); b.classList.add('completed');
-        }
+            if (b) { b.innerText = '✓ LISTO'; b.classList.add('completed'); }
+        });
 
-        function enviarSorteo() {
-            const nick = document.getElementById('twitchNick').value.trim();
-            if(!/^[a-zA-Z0-9_]{1,25}$/.test(nick)) return alert("Escribe tu usuario de Twitch sin @.");
-            if(totalPoints === 0) return alert("Debes acumular puntos antes de enviar.");
-
-            localStorage.setItem('alexdom_nick', nick);
+        if (yaParticipo) {
+            input.disabled = true;
             const btn = document.getElementById('mainSubmit');
-            btn.disabled = true; btn.innerText = "ENVIANDO...";
-
-            fetch(scriptURL, {
-                method: 'POST',
-                headers: {'Content-Type':'text/plain;charset=utf-8'},
-                body: JSON.stringify({ nick, puntos: totalPoints, plataformas: completed.join(", ") })
-            }).then(async response => {
-                if (!response.ok || !(await response.json()).ok) throw Error();
-                localStorage.setItem('alexdom_sent', "true");
-                alert("¡Puntos registrados correctamente! ¡Mucha suerte!");
-                btn.innerText = "REGISTRO ENVIADO";
-            }).catch(() => {
-                alert("No se pudo confirmar el envío. Consulta al moderador antes de repetirlo.");
-                btn.disabled = false; btn.innerText="ENVIAR";
+            btn.disabled = true;
+            btn.innerText = 'YA ESTÁS PARTICIPANDO';
+            document.querySelectorAll('.btn-action').forEach(b => {
+                if (!b.classList.contains('completed')) {
+                    b.classList.add('completed');
+                    b.style.opacity = '0.45';
+                }
             });
         }
+    }
 
-        loadConfig();
-    </script>
+    function startTimer(target) {
+        const tick = () => {
+            const diff = target - Date.now();
+            if (diff <= 0) {
+                clearInterval(interval);
+                document.getElementById('sorteo-activo').style.display = 'none';
+                document.getElementById('sorteo-terminado').style.display = 'block';
+                return;
+            }
+            document.getElementById('days').innerText = String(Math.floor(diff / 864e5)).padStart(2, '0');
+            document.getElementById('hours').innerText = String(Math.floor((diff % 864e5) / 36e5)).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(Math.floor((diff % 36e5) / 6e4)).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(Math.floor((diff % 6e4) / 1000)).padStart(2, '0');
+        };
+        tick();
+        const interval = setInterval(tick, 1000);
+    }
+
+    // Inicia la validación tanto al volver a la pestaña como con respaldo automático si el iframe no pierde foco.
+    function validateWithTimer(pts, id) {
+        const btn = document.getElementById(id);
+        if (!btn || completed.includes(id) || yaParticipo || btn.dataset.busy) return;
+        btn.dataset.busy = '1';
+        let started = false;
+        const startCountdown = () => {
+            if (started) return;
+            started = true;
+            let timeLeft = 5;
+            btn.classList.add('waiting');
+            btn.innerText = `VALIDANDO ${timeLeft}s`;
+            const timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    addPoints(pts, id);
+                } else {
+                    btn.innerText = `VALIDANDO ${timeLeft}s`;
+                }
+            }, 1000);
+        };
+        window.addEventListener('focus', startCountdown, { once: true });
+        setTimeout(startCountdown, 1500);
+    }
+
+    function addPoints(pts, id) {
+        if (completed.includes(id)) return;
+        totalPoints += pts;
+        completed.push(id);
+        localStorage.setItem('alexdom_pts', totalPoints);
+        localStorage.setItem('alexdom_done', JSON.stringify(completed));
+        document.getElementById('totalPoints').innerText = totalPoints;
+        const b = document.getElementById(id);
+        b.innerText = '✓ LISTO';
+        b.classList.remove('waiting');
+        b.classList.add('completed');
+    }
+
+    function enviarSorteo() {
+        const statusEl = document.getElementById('submit-status');
+        const nick = document.getElementById('twitchNick').value.trim().replace(/^@/, '');
+        if (!/^[a-zA-Z0-9_]{1,25}$/.test(nick)) {
+            statusEl.textContent = 'Escribe tu usuario válido de Twitch sin @ (solo letras, números y guion bajo).';
+            return;
+        }
+        if (totalPoints === 0) {
+            statusEl.textContent = 'Completa al menos una actividad para acumular puntos antes de confirmar.';
+            return;
+        }
+
+        localStorage.setItem('alexdom_nick', nick);
+        const btn = document.getElementById('mainSubmit');
+        btn.disabled = true;
+        btn.innerText = 'ENVIANDO…';
+        statusEl.textContent = '';
+
+        fetch(scriptURL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ nick, puntos: totalPoints, plataformas: completed.join(', ') })
+        }).then(async response => {
+            if (!response.ok || !(await response.json()).ok) throw Error();
+            localStorage.setItem('alexdom_sent', 'true');
+            yaParticipo = true;
+            btn.innerText = 'REGISTRO ENVIADO ✓';
+            statusEl.textContent = '¡Puntos registrados correctamente! Mucha suerte en el sorteo.';
+        }).catch(() => {
+            statusEl.textContent = 'No se pudo confirmar el envío. Consulta al moderador antes de volver a intentarlo.';
+            btn.disabled = false;
+            btn.innerText = 'CONFIRMAR PARTICIPACIÓN';
+        });
+    }
+
+    loadConfig();
+</script>
 </body>
 </html>

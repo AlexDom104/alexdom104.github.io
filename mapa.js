@@ -24,7 +24,7 @@ const maps={
  folio:['Portafolio','cv',[
   ['Identidad','identidad','pen'],['Publicidad','anuncios','case'],['620 AM','radio','radio'],['GREMOL','gremol','chart'],['UHA Global','uha','folder'],['AlexDom104','marca','streams'],['Tecnología','tecnologia','code'],['IA creativa','ia','fx']]]
 };
-const embedded={'canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','servicios.html':'Servicios'};
+const embedded={'canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','tickets.html':'Tickets','servicios.html':'Servicios'};
 const streamPages=['canales.html','musica.html','sorteos.html','redes.html'];
 const fallback=({'portafolio.html':'folio','ejemplos.html':'folio','streams.html':'streams','sobremi.html':'cv'})[location.pathname.split('/').pop()]||'inicio';
 const canvas=$('space'),ctx=canvas.getContext('2d'),bg=document.createElement('canvas'),layer=bg.getContext('2d');
@@ -343,7 +343,7 @@ window.addEventListener('hashchange',route);
 
 function updateViewerChrome(id,isTopic){
  const v=$('viewer'),tabs=$('rail-tabs'),action=$('rail-action');
- const isStream=!isTopic && streamPages.includes(id);
+ const isStream=!isTopic && (streamPages.includes(id)||id==='tickets.html');
  v.dataset.mode=isStream?'streams':'pro';
  if(tabs){
   tabs.hidden=!isStream;

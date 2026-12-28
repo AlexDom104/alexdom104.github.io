@@ -1,17 +1,133 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Control local de tickets | AlexDom104</title><link rel="icon" href="Images/Logo.png"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script></head>
-<body class="ap-site" data-zone="canal"><div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="streams.html">Comunidad</a><a href="musica.html">Música</a></nav></div></div>
-<main class="ap-page"><section class="ap-note"><div class="ap-kicker">Moderación · Solo en este navegador</div>
-<h2>Tickets del directo</h2><p>Anota los canjes que veas en Twitch. Son 2 puntos por ticket y hasta 5 por persona en cada directo. Exporta el cierre para llevarlo a Sheets. Usa una sola pestaña.</p>
-<div class="ap-actions"><select id="sessions" aria-label="Directo"></select><button id="start">Nuevo directo</button></div></section>
-<form id="redeem" class="ap-actions"><input id="nick" required placeholder="@usuario" aria-label="Usuario de Twitch" maxlength="26" pattern="@?[A-Za-z0-9_]{1,25}" autocomplete="off"><button class="ap-btn">Anotar ticket +2 pts</button></form>
-<output id="notice" aria-live="polite"></output>
-<h2 id="summary"></h2><div id="rows"></div>
-<div class="ap-actions"><button id="download">Descargar CSV</button><button id="closeSession">Cerrar directo</button></div>
-<p>El cierre bloquea nuevos canjes en este dispositivo. Si borras los datos del navegador se pierde el historial local.</p>
-<script src="tickets.js"></script>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<title>Control local de tickets &amp; sorteador | AlexDom104</title>
+<link rel="icon" href="Images/Logo.png">
+<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="movimiento.css">
+<script defer src="movimiento.js"></script>
+<style>
+  :root{--tk-bg:#060a14;--tk-card:#101930e6;--tk-border:#ffffff1f;--tk-rose:#ef5085;--tk-cyan:#70ddd8;--tk-soft:#b9cadf}
+  body.tk-universe{
+    background:radial-gradient(ellipse 65% 36% at 15% 8%,#ef508522,transparent 60%),radial-gradient(ellipse 60% 38% at 85% 15%,#70ddd81e,transparent 60%),var(--tk-bg);
+  }
+  .tk-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin-top:20px;align-items:start}
+  .tk-card{padding:22px;border-radius:22px;background:var(--tk-card);border:1px solid var(--tk-border)}
+  .tk-card.rose{border-color:#ef508555;background:linear-gradient(150deg,#1d0d25e6,#0d162ae6)}
+  .tk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .tk-stat{padding:12px;border-radius:14px;background:#081020;border:1px solid #ffffff16;text-align:center}
+  .tk-stat strong{display:block;font-size:24px;color:var(--tk-cyan);font-variant-numeric:tabular-nums}
+  .tk-stat span{font-size:12px;color:var(--tk-soft)}
+  .tk-form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .tk-form input{flex:1;min-width:170px}
+  .tk-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#081020;border:1px solid #ffffff16;margin-bottom:8px;flex-wrap:wrap}
+  .tk-row .tk-who{flex:1;min-width:160px}
+  .tk-row strong{display:block;font-size:15px}
+  .tk-row small{color:var(--tk-soft);font-size:12px}
+  .tk-plat{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;margin-left:6px;background:#ffffff14;color:var(--tk-cyan)}
+  .tk-wheel{
+    margin:14px 0;padding:26px 16px;border-radius:18px;text-align:center;
+    background:radial-gradient(ellipse,#ef508530,transparent 72%),#070d1c;
+    border:1.5px solid #ef508566;min-height:126px;display:grid;place-items:center;
+  }
+  .tk-wheel strong{font-size:clamp(24px,3.2vw,36px);color:#fff;letter-spacing:-.02em}
+  .tk-wheel small{display:block;color:var(--tk-cyan);margin-top:4px;font-size:13px}
+  .tk-wheel.spinning strong{color:#ff8ab4;animation:tk-shake .12s linear infinite}
+  @keyframes tk-shake{0%{transform:translateY(-2px)}50%{transform:translateY(2px)}100%{transform:translateY(-2px)}}
+  .tk-winners{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+  .tk-win-item{padding:10px 12px;border-radius:12px;background:#081020;border:1px solid #70ddd838;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+  .tk-obs-box{margin-top:16px;padding:14px;border-radius:14px;background:#081020;border:1px dashed #70ddd855;font-size:13.5px;color:var(--tk-soft)}
+  .tk-obs-box code{color:var(--tk-cyan);word-break:break-all}
+  @media(max-width:860px){.tk-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="ap-site tk-universe" data-zone="canal">
+<div class="ap-bar"><div class="ap-inner">
+  <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+  <nav class="ap-links" aria-label="Navegación">
+    <a href="streams.html">Mapa Streams</a>
+    <a href="canales.html">Canales</a>
+    <a href="sorteos.html">Sorteos</a>
+    <a href="overlay-sorteo.html" target="_blank" rel="noopener">Overlay OBS ↗</a>
+  </nav>
+</div></div>
+
+<main class="ap-page">
+  <section class="ap-note">
+    <div class="ap-kicker">Moderación local · Sin credenciales en frontend</div>
+    <h2>Tickets del directo &amp; Sorteador</h2>
+    <p>Registra canjes de <strong>!ticket</strong> (2 pts por ticket, máx. 5 por persona/directo), sincroniza en vivo con el <strong>Overlay para OBS Studio</strong> y exporta el CSV 100 % compatible con <code>integracion/Tickets.gs</code>. Los datos se guardan solo en este navegador; ninguna operación modifica tu hoja de Google Sheets automáticamente.</p>
+    <div class="ap-actions">
+      <select id="sessions" aria-label="Directo"></select>
+      <button type="button" id="start">Nuevo directo</button>
+      <button type="button" id="download">Descargar CSV (Tickets.gs)</button>
+      <button type="button" id="closeSession">Cerrar directo</button>
+    </div>
+  </section>
+
+  <div class="tk-grid">
+    <section class="tk-card" aria-label="Registro de participantes y tickets">
+      <div class="ap-kicker">Registro de canjes</div>
+      <div class="tk-stats">
+        <div class="tk-stat"><strong id="stat-users">0</strong><span>Participantes</span></div>
+        <div class="tk-stat"><strong id="stat-tickets">0</strong><span>Tickets</span></div>
+        <div class="tk-stat"><strong id="stat-points">0</strong><span>Puntos totales</span></div>
+      </div>
+
+      <form id="redeem" class="tk-form">
+        <input id="nick" required placeholder="@usuario" aria-label="Usuario" maxlength="26" pattern="@?[A-Za-z0-9_]{1,25}" autocomplete="off">
+        <select id="platform" aria-label="Plataforma">
+          <option value="Twitch">Twitch</option>
+          <option value="Kick">Kick</option>
+          <option value="YouTube">YouTube</option>
+        </select>
+        <button class="ap-btn" type="submit">+1 ticket (+2 pts)</button>
+      </form>
+
+      <input id="filter-nick" type="search" placeholder="Buscar participante en este directo…" aria-label="Buscar participante" style="width:100%;margin-bottom:12px">
+      <output id="notice" aria-live="polite"></output>
+      <h3 id="summary" style="margin:6px 0 12px;font-size:17px"></h3>
+      <div id="rows"></div>
+    </section>
+
+    <aside class="tk-card rose" aria-label="Ruleta ponderada y overlay OBS">
+      <div class="ap-kicker">Selección aleatoria ponderada · OBS Ready</div>
+      <h3 style="margin:6px 0 4px;font-size:22px">Sorteador en vivo</h3>
+      <p style="font-size:13.5px;margin:0 0 10px">Usa aleatoriedad criptográfica (<code>crypto.getRandomValues</code>) ponderada por boletos/puntos acumulados en el directo seleccionado.</p>
+
+      <div class="tk-wheel" id="wheel-box" aria-live="polite">
+        <div>
+          <strong id="wheel-name">Listo para sortear</strong>
+          <small id="wheel-sub">Registra participantes para activar la ruleta</small>
+        </div>
+      </div>
+
+      <div class="ap-actions" style="gap:10px">
+        <button type="button" class="ap-btn" id="spin-btn">✦ Sortear ganador</button>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="exclude-prev" checked> Excluir ya ganadores
+        </label>
+      </div>
+
+      <div class="tk-winners" id="winners-list"></div>
+
+      <div class="tk-obs-box">
+        <strong style="color:#fff;display:block;margin-bottom:5px">Overlay para OBS Studio</strong>
+        Agrega como <em>Browser Source</em> (fondo transparente):<br>
+        <code id="obs-url">overlay-sorteo.html?mode=all</code>
+        <div class="ap-actions" style="margin-top:10px;gap:8px">
+          <a class="ap-btn" href="overlay-sorteo.html?mode=all" target="_blank" rel="noopener" style="padding:8px 14px;font-size:13px">Abrir Overlay ↗</a>
+          <button type="button" id="copy-obs" style="font-size:13px;padding:7px 12px">Copiar URL OBS</button>
+        </div>
+      </div>
+    </aside>
+  </div>
 </main>
-<div class="ap-foot"><span>© Alexis Pérez Escalante</span><a href="redes.html">Mis redes ↗</a></div></body></html>
+
+<div class="ap-foot"><span>© Alexis Pérez Escalante · AlexDom104</span><a href="sorteos.html">Volver a Sorteos</a></div>
+<script src="tickets.js"></script>
+</body>
+</html>

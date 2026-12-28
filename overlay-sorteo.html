@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlay OBS Sorteos | AlexDom104</title>
+<link rel="icon" href="Images/Logo.png">
+<style>
+  :root{
+    --rose:#ef5085;
+    --cyan:#70ddd8;
+    --navy:#0a315b;
+    --card:rgba(8,14,28,.86);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+  body.preview-bg{
+    background:radial-gradient(circle at 20% 20%,#161c30,#060a14);
+    min-height:100vh;
+  }
+  .obs-root{
+    width:min(520px,96vw);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .obs-card{
+    border-radius:20px;
+    padding:16px 20px;
+    background:linear-gradient(140deg,rgba(18,12,34,.92),var(--card) 58%,rgba(10,49,91,.88));
+    border:1.5px solid rgba(239,80,133,.7);
+    box-shadow:0 14px 36px rgba(0,0,0,.55), inset 0 0 24px rgba(239,80,133,.18);
+    backdrop-filter:blur(10px);
+  }
+  .obs-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .obs-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+  .obs-brand img{width:34px;height:34px;border-radius:50%;border:2px solid var(--rose)}
+  .obs-brand b{color:var(--rose)}
+  .obs-badge{
+    padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;
+    background:rgba(112,221,216,.18);color:var(--cyan);border:1px solid rgba(112,221,216,.5);
+  }
+  .obs-metrics{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;
+  }
+  .obs-metrics div{
+    background:rgba(6,10,20,.72);border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;padding:8px;text-align:center;
+  }
+  .obs-metrics strong{display:block;font-size:20px;color:var(--cyan);font-variant-numeric:tabular-nums}
+  .obs-metrics span{font-size:10.5px;color:#c2d4ea;text-transform:uppercase;letter-spacing:.06em}
+  .obs-top{display:flex;flex-direction:column;gap:6px}
+  .obs-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 11px;border-radius:11px;background:rgba(6,10,20,.68);
+    border-left:3px solid var(--cyan);font-size:14px;
+  }
+  .obs-row:first-child{border-left-color:var(--rose)}
+  .obs-row strong{font-weight:700}
+  .obs-row span{color:var(--cyan);font-weight:700;font-variant-numeric:tabular-nums}
+
+  .obs-stage{
+    border-radius:20px;padding:22px 20px;text-align:center;
+    background:linear-gradient(135deg,rgba(239,80,133,.92),rgba(10,49,91,.95));
+    border:2px solid #ffd5e5;
+    box-shadow:0 0 36px rgba(239,80,133,.65);
+    display:none;
+    animation:pop .35s cubic-bezier(.32,.72,0,1);
+  }
+  .obs-stage.visible{display:block}
+  .obs-stage small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#d6ffff;font-weight:800}
+  .obs-stage h2{font-size:34px;margin:6px 0 4px;text-shadow:0 3px 16px rgba(0,0,0,.5)}
+  .obs-stage p{font-size:14px;color:#fff}
+  @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.obs-stage{animation:none}}
+</style>
+</head>
+<body>
+<div class="obs-root">
+  <section class="obs-stage" id="obs-stage" aria-live="assertive">
+    <small id="stage-kicker">Sorteo en vivo</small>
+    <h2 id="stage-name">@alexdom104</h2>
+    <p id="stage-sub"></p>
+  </section>
+
+  <section class="obs-card" id="obs-ticker">
+    <div class="obs-head">
+      <div class="obs-brand"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b> · !ticket</span></div>
+      <span class="obs-badge" id="obs-status">Sincronizado</span>
+    </div>
+    <div class="obs-metrics">
+      <div><strong id="m-users">0</strong><span>Participantes</span></div>
+      <div><strong id="m-tickets">0</strong><span>Tickets</span></div>
+      <div><strong id="m-points">0</strong><span>Puntos</span></div>
+    </div>
+    <div class="obs-top" id="obs-top"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode') || 'all'; // 'all' | 'ticker' | 'wheel'
+  if (params.get('preview') === '1') document.body.classList.add('preview-bg');
+  if (mode === 'wheel') document.getElementById('obs-ticker').style.display = 'none';
+
+  const OBS_KEY = 'alexdom104.obs.raffle.v1';
+
+  function render(data) {
+    if (!data) return;
+    document.getElementById('m-users').textContent = data.totalUsers || 0;
+    document.getElementById('m-tickets').textContent = data.totalTickets || 0;
+    document.getElementById('m-points').textContent = data.totalPoints || 0;
+    document.getElementById('obs-status').textContent = data.closed ? 'Directo cerrado' : 'Activo · !ticket';
+
+    const topBox = document.getElementById('obs-top');
+    topBox.replaceChildren();
+    const list = (data.top || []).slice(0, 5);
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'obs-row';
+      empty.innerHTML = '<span>Escribe <strong>!ticket</strong> en el chat para participar (+2 pts)</span>';
+      topBox.append(empty);
+    } else {
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'obs-row';
+        row.innerHTML = '<strong>#' + (idx + 1) + ' @' + item.nick + '</strong><span>' + item.tickets + ' tkt · ' + item.points + ' pts</span>';
+        topBox.append(row);
+      });
+    }
+
+    const stage = document.getElementById('obs-stage');
+    if (mode !== 'ticker' && (data.state === 'spinning' || data.state === 'winner') && data.currentName) {
+      stage.classList.add('visible');
+      document.getElementById('stage-kicker').textContent = data.state === 'winner' ? '🎉 Ganador del sorteo' : 'Girando ruleta…';
+      document.getElementById('stage-name').textContent = data.currentName;
+      document.getElementById('stage-sub').textContent = data.currentPlatform || '';
+    } else {
+      stage.classList.remove('visible');
+    }
+  }
+
+  try {
+    const initial = JSON.parse(localStorage.getItem(OBS_KEY) || 'null');
+    render(initial);
+  } catch {}
+
+  window.addEventListener('storage', e => {
+    if (e.key === OBS_KEY && e.newValue) {
+      try { render(JSON.parse(e.newValue)); } catch {}
+    }
+  });
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    const ch = new BroadcastChannel('alexdom104_raffle_obs');
+    ch.onmessage = e => render(e.data);
+  }
+})();
+</script>
+</body>
+</html>

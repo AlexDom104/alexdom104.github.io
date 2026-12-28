@@ -2,978 +2,794 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Links | AlexDom104</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="description" content="Directorio oficial de redes, canales de transmisión, plataformas de música y apoyo de AlexDom104.">
+  <meta property="og:title" content="Redes & Enlaces Oficiales · AlexDom104">
+  <meta property="og:description" content="Todos los canales, música, comunidad Discord y formas de apoyar a AlexDom104 en un solo lugar.">
+  <meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
+  <title>Redes &amp; Enlaces | AlexDom104</title>
+  <link rel="icon" href="Images/Logo.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="movimiento.css">
+  <script defer src="streams-data.js"></script>
+  <script defer src="movimiento.js"></script>
+  <script defer src="enlaces.js"></script>
   <style>
     :root {
-      --fondo: #333333;
-      --contraste-fondo: #262626;
-      --rosa-principal: #EF5085;
-      --rosa-oscuro: #A64062;
-      --cian-brillo: #70DDD8;
-      --azul-boton: #0A315B;
-      --blanco: #ffffff;
+      --rd-bg: #060a14;
+      --rd-card: #101930e0;
+      --rd-border: #ffffff1f;
+      --rd-rose: #EF5085;
+      --rd-rose-dark: #A64062;
+      --rd-cyan: #70DDD8;
+      --rd-navy: #0A315B;
+      --rd-text: #f5f9ff;
+      --rd-muted: #b6c8de;
+      --rd-ease: cubic-bezier(.32,.72,0,1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: var(--fondo);
-      color: var(--blanco);
-      min-height: 100vh;
+    body.redes-universe {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--rd-text);
+      min-height: 100dvh;
       overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 68% 36% at 20% 8%, #ef508526, transparent 60%),
+        radial-gradient(ellipse 62% 38% at 84% 12%, #70ddd820, transparent 60%),
+        radial-gradient(ellipse 80% 55% at 50% 100%, #0a315b55, transparent 70%),
+        var(--rd-bg);
     }
 
-    /* ══ HERO ══ */
+    .rd-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(239,80,133,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112,221,216,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 90%);
+    }
+
     .hero {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      padding: 40px 20px 24px;
+      text-align: center;
+      padding: 36px 20px 22px;
       overflow: hidden;
-      flex-shrink: 0;
     }
 
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, #0a1a2e 0%, #1a0a1e 45%, #2a0a18 100%);
-    }
-
-    .hero-bg::before {
-      content: '';
-      position: absolute; inset: 0;
-      background-image:
-        radial-gradient(circle at 20% 50%, rgba(239,80,133,0.18) 0%, transparent 50%),
-        radial-gradient(circle at 80% 30%, rgba(112,221,216,0.13) 0%, transparent 45%),
-        radial-gradient(circle at 55% 85%, rgba(166,64,98,0.12) 0%, transparent 40%);
-    }
-
-    .hero-bg::after {
-      content: '';
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(112,221,216,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(112,221,216,0.035) 1px, transparent 1px);
-      background-size: 38px 38px;
-    }
-
-    /* Avatar — centrado sobre el nombre, en flujo normal */
     .avatar-wrap {
       position: relative;
-      z-index: 10;
-      width: 90px;
-      height: 90px;
-      margin-bottom: 12px;
-      flex-shrink: 0;
+      width: 96px;
+      height: 96px;
+      margin-bottom: 14px;
+      display: grid;
+      place-items: center;
     }
 
-    /* Desktop: no se mueve al scroll */
-    @media (min-width: 601px) {
-      .avatar-wrap.sticky-small {
-        position: relative !important;
-        left: auto !important;
-        top: auto !important;
-        transform: none !important;
-        width: 90px !important;
-        height: 90px !important;
-      }
+    .avatar-wrap::before,
+    .avatar-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1.5px solid #ef508588;
+      animation: rd-spin 16s linear infinite;
     }
 
-    /* Móvil: vuela a la esquina al scroll */
-    @media (max-width: 600px) {
-      .avatar-wrap {
-        transition: left 0.35s ease, top 0.35s ease,
-                    width 0.35s ease, height 0.35s ease, transform 0.35s ease;
-      }
-      .avatar-wrap.sticky-small {
-        position: fixed !important;
-        left: 18px !important;
-        top: 14px !important;
-        transform: none !important;
-        width: 46px !important;
-        height: 46px !important;
-        margin: 0 !important;
-        z-index: 999;
-      }
+    .avatar-wrap::after {
+      inset: -13px;
+      border-style: dashed;
+      border-color: #70ddd866;
+      animation-direction: reverse;
+      animation-duration: 24s;
     }
+
+    @keyframes rd-spin { to { transform: rotate(360deg); } }
 
     .avatar-img {
-      width: 100%; height: 100%;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid var(--rosa-principal);
-      box-shadow: 0 0 22px rgba(239,80,133,0.55);
-      display: block;
+      border: 2.5px solid var(--rd-rose);
+      box-shadow: 0 0 26px rgba(239,80,133,0.55);
+      position: relative;
+      z-index: 1;
       cursor: pointer;
     }
 
-    .avatar-wrap.sticky-small .avatar-img {
-      border-width: 2px;
-      box-shadow: 0 2px 10px rgba(239,80,133,0.5);
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -.03em;
     }
 
-    /* Nombre e info — debajo del avatar */
-    .hero-info {
-      position: relative;
-      z-index: 5;
-      text-align: center;
-    }
-
-    .hero-info h1 {
-      font-size: 1.45rem; font-weight: 800;
-      color: var(--blanco);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-    }
+    .hero h1 em { color: var(--rd-rose); font-style: normal; }
 
     .hero-sub {
-      font-size: 0.72rem; color: var(--cian-brillo);
-      letter-spacing: 2px; text-transform: uppercase;
-      margin-top: 4px; opacity: 0.85;
-    }
-
-    .back-link {
-      position: absolute; top: 16px; left: 18px;
-      color: var(--rosa-principal); text-decoration: none;
-      font-weight: bold; font-size: 0.85rem;
-      z-index: 20; transition: color 0.3s;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .back-link:hover { color: var(--cian-brillo); }
-
-    /* ══ CONTENIDO ══ */
-    .main-content {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 24px 14px 80px;
-    }
-
-    /* ══ BOTÓN CONTACTAR (no cajón) ══ */
-    .btn-contacto {
-      display: flex;
-      align-items: center; justify-content: center;
-      gap: 12px;
-      width: 100%;
-      background: linear-gradient(135deg, var(--rosa-oscuro), var(--rosa-principal));
-      color: var(--blanco);
-      border: none; border-radius: 16px;
-      padding: 17px 24px;
-      font-size: 0.97rem; font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.25s, box-shadow 0.25s;
-      box-shadow: 0 4px 20px rgba(239,80,133,0.35);
-      letter-spacing: 0.4px;
-      margin-bottom: 12px;
-      font-family: inherit;
-      opacity: 0;
-      animation: fadeUp 0.4s ease 0.05s forwards;
-    }
-
-    .btn-contacto:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(239,80,133,0.55);
-    }
-
-    .btn-contacto i { font-size: 1.15rem; }
-
-    /* ══ CAJONES ══ */
-    .drawer {
-      margin-bottom: 10px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1.5px solid var(--azul-boton);
-      background: var(--contraste-fondo);
-      transition: border-color 0.3s;
-      opacity: 0;
-      animation: fadeUp 0.4s ease forwards;
-    }
-
-    .drawer:nth-child(2) { animation-delay: 0.10s; }
-    .drawer:nth-child(3) { animation-delay: 0.17s; }
-    .drawer:nth-child(4) { animation-delay: 0.24s; }
-    .drawer:nth-child(5) { animation-delay: 0.31s; }
-    .drawer:nth-child(6) { animation-delay: 0.38s; }
-
-    .drawer.open { border-color: var(--rosa-oscuro); }
-
-    .drawer-header {
-      display: flex; align-items: center; gap: 12px;
-      padding: 14px 18px;
-      cursor: pointer; user-select: none;
-      transition: background 0.2s;
-    }
-
-    .drawer-header:hover { background: rgba(255,255,255,0.03); }
-
-    .drawer-icon { font-size: 1.05rem; min-width: 22px; text-align: center; }
-
-    .drawer-title {
-      flex: 1;
-      font-size: 0.88rem; font-weight: 700;
-      color: var(--blanco);
-    }
-
-    .drawer-count {
-      font-size: 0.63rem; padding: 2px 8px;
-      border-radius: 20px;
-      background: #1a2a3a; color: var(--cian-brillo);
-      border: 1px solid var(--cian-brillo); font-weight: bold;
-    }
-
-    .drawer-chevron {
-      color: var(--cian-brillo); font-size: 0.76rem;
-      transition: transform 0.35s; flex-shrink: 0;
-    }
-
-    .drawer.open .drawer-chevron { transform: rotate(180deg); }
-
-    .drawer-body {
-      max-height: 0; overflow: hidden;
-      transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .drawer.open .drawer-body { max-height: 2000px; }
-
-    .drawer-inner { padding: 4px 12px 12px; }
-
-    /* ══ TARJETA DE ENLACE ══ */
-    .link-card {
-      display: flex; align-items: center; gap: 13px;
-      background: #1e1e1e;
-      border: 1.5px solid #2a2a2a;
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 7px;
-      text-decoration: none;
-      color: var(--blanco);
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
-      cursor: pointer;
-    }
-
-    .link-card:last-child { margin-bottom: 0; }
-
-    .link-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--cian-brillo);
-      box-shadow: 0 4px 14px rgba(112,221,216,0.15);
-      background: #232323;
-    }
-
-    .link-card:active { transform: scale(0.98); }
-
-    .link-icon {
-      width: 42px; height: 42px;
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; flex-shrink: 0; overflow: hidden;
-      color: #fff;
-    }
-
-    .link-icon img {
-      width: 100%; height: 100%;
-      object-fit: cover; border-radius: 10px;
-    }
-
-    .link-info { flex: 1; min-width: 0; }
-
-    .link-name {
-      font-size: 0.88rem; font-weight: 700;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    .link-handle {
-      font-size: 0.7rem; color: #777; margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    .link-arrow {
-      color: #3a3a3a; font-size: 0.76rem; flex-shrink: 0;
-      transition: color 0.2s, transform 0.2s;
-    }
-
-    .link-card:hover .link-arrow { color: var(--cian-brillo); transform: translateX(3px); }
-
-    /* ══ COLORES PLATAFORMA (fallback si una imagen no carga) ══ */
-    .ic-twitch    { background: #6441a5; }
-    .ic-youtube   { background: #ff0000; }
-    .ic-tiktok    { background: #111; border: 1px solid #333; }
-    .ic-kick      { background: #53fc18; }
-    .ic-kick i    { color: #000 !important; }
-    .ic-trovo     { background: #1cad60; }
-    .ic-dlive     { background: #f9b900; }
-    .ic-facebook  { background: #1877f2; }
-    .ic-instagram { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
-    .ic-x         { background: #000; border: 1px solid #333; }
-    .ic-discord   { background: #5865f2; }
-    .ic-patreon   { background: #ff424d; }
-    .ic-kofi      { background: #13c3ff; color: #000 !important; }
-    .ic-kofi i    { color: #000 !important; }
-    .ic-paypal    { background: #003087; }
-    .ic-fansly    { background: #1da1f2; }
-    .ic-onlyfans  { background: #00aff0; color: #000 !important; }
-    .ic-whatsapp  { background: #25d366; }
-    .ic-telegram  { background: #2ca5e0; }
-    .ic-email     { background: #ea4335; }
-    .ic-default   { background: var(--azul-boton); }
-
-    /* ══ ZONA PICANTE — gate de edad ══ */
-    .age-gate {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 12px;
-      padding: 20px 16px; text-align: center;
-    }
-
-    .age-gate-emoji { font-size: 2.2rem; }
-
-    .age-gate h4 {
-      font-size: 0.95rem; color: #ff6699;
+      font-size: 12px;
+      color: var(--rd-cyan);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
       font-weight: 700;
     }
 
-    .age-gate p {
-      font-size: 0.78rem; color: #888;
-      line-height: 1.55; max-width: 300px;
+    .hero-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0c162be0;
+      border: 1px solid var(--rd-border);
+      color: var(--rd-muted);
+      text-decoration: none;
     }
 
-    .age-gate-confirm {
-      background: linear-gradient(135deg, #5a0020, #a0003a);
+    .hero-live-badge i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7c8da6;
+    }
+
+    .hero-live-badge.is-live {
+      background: linear-gradient(135deg, #ef5085, #b81c59);
+      border-color: #ffd5e5;
       color: #fff;
-      border: 1.5px solid #ff3366;
+      box-shadow: 0 0 20px #ef508566;
+    }
+
+    .hero-live-badge.is-live i {
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+    }
+
+    .main-content {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 8px 16px 64px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-contacto {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--rd-rose-dark), var(--rd-rose));
+      color: #fff;
+      border: 1px solid #ff94ba;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .25s var(--rd-ease), box-shadow .25s;
+      box-shadow: 0 6px 24px rgba(239,80,133,0.38);
+      font-family: inherit;
+    }
+
+    .btn-contacto:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(239,80,133,0.56);
+    }
+
+    .btn-beacons {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: #0d162be0;
+      border: 1px solid var(--rd-cyan);
+      color: var(--rd-cyan);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      transition: all .22s;
+    }
+
+    .btn-beacons:hover {
+      background: var(--rd-cyan);
+      color: #061223;
+    }
+
+    .search-filter {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rd-search {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: #0a1224e6;
+      border: 1px solid #ffffff29;
+      color: #fff;
+      font: inherit;
+      font-size: 14.5px;
+    }
+
+    .rd-search:focus {
+      outline: 2px solid var(--rd-cyan);
+      border-color: transparent;
+    }
+
+    .rd-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .rd-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #ffffff24;
+      background: #0c1528;
+      color: var(--rd-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+    }
+
+    .rd-chip:hover { color: #fff; border-color: var(--rd-cyan); }
+    .rd-chip[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--rd-rose), var(--rd-rose-dark));
+      border-color: #ff94ba;
+      color: #fff;
+    }
+
+    /* ── Cajones de categorías ── */
+    .drawer {
+      margin-bottom: 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--rd-border);
+      background: var(--rd-card);
+      transition: border-color .28s;
+    }
+
+    .drawer.open { border-color: #ef508566; }
+
+    .drawer-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+    }
+
+    .drawer-header:hover { background: #ffffff08; }
+    .drawer-icon { font-size: 1.05rem; min-width: 22px; text-align: center; }
+    .drawer-title { flex: 1; font-size: 15px; font-weight: 700; color: #fff; }
+    .drawer-count {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #0a315b99;
+      color: var(--rd-cyan);
+      border: 1px solid #70ddd84d;
+      font-weight: 700;
+    }
+    .drawer-chevron { color: var(--rd-cyan); font-size: 12px; transition: transform .3s var(--rd-ease); }
+    .drawer.open .drawer-chevron { transform: rotate(180deg); }
+
+    .drawer-body { display: none; padding: 4px 12px 12px; }
+    .drawer.open .drawer-body { display: block; }
+
+    .link-row {
+      --plat-accent: #70ddd8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0a1224d9;
+      border: 1px solid #ffffff16;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      transition: transform .22s var(--rd-ease), border-color .22s, box-shadow .22s;
+    }
+
+    .link-row:last-child { margin-bottom: 0; }
+    .link-row:hover {
+      transform: translateY(-2px);
+      border-color: var(--plat-accent);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--plat-accent) 24%, transparent);
+    }
+
+    .link-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .link-icon {
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
-      padding: 11px 28px;
-      font-size: 0.85rem; font-weight: 700;
-      cursor: pointer; transition: 0.2s; font-family: inherit;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #070d1c;
+      border: 1px solid #ffffff1c;
     }
 
-    .age-gate-confirm:hover {
-      background: linear-gradient(135deg, #7a0030, #c0004a);
-      box-shadow: 0 4px 16px rgba(255,51,102,0.4);
+    .link-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .link-info { flex: 1; min-width: 0; }
+    .link-name { font-size: 14.5px; font-weight: 700; color: #fff; }
+    .link-handle { font-size: 12px; color: var(--rd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .link-open-arrow { color: var(--rd-cyan); font-size: 13px; margin-right: 4px; }
+
+    .copy-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid #ffffff22;
+      background: #ffffff0a;
+      color: var(--rd-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all .2s;
     }
 
-    .age-gate-remember {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 0.72rem; color: #555; cursor: pointer;
+    .copy-pill:hover {
+      border-color: var(--rd-cyan);
+      color: var(--rd-cyan);
+      background: #70ddd81a;
     }
 
-    .age-gate-remember input { accent-color: var(--rosa-principal); cursor: pointer; }
-
+    /* ── Gate +18 ── */
+    .age-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 14px;
+      text-align: center;
+    }
+    .age-gate h4 { font-size: 16px; color: #ff80aa; }
+    .age-gate p { font-size: 13px; color: var(--rd-muted); max-width: 36ch; }
+    .age-gate-confirm {
+      background: linear-gradient(135deg, #6d0e33, #c41d58);
+      color: #fff;
+      border: 1px solid #ff8ab4;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
     .age-gate-deny {
-      font-size: 0.7rem; color: #888; cursor: pointer;
-      background: none; border: none; font-family: inherit;
-      text-decoration: underline; transition: color 0.2s;
+      background: none;
+      border: 0;
+      color: var(--rd-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
     }
 
-    .age-gate-deny:hover { color: #bbb; }
-
-    .picante-locked   { display: block; position: relative; z-index: 2; }
-    .picante-unlocked { display: none; }
-
-    /* ══ MODAL DE CONTACTO ══ */
+    /* ── Modal Contacto ── */
     .modal-overlay {
-      position: fixed; inset: 0; z-index: 1000;
-      background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 7, 16, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 16px;
     }
-
     .modal-overlay.visible { display: flex; }
-
     .modal-box {
-      background: #1c1c1c; border: 1.5px solid #333;
-      border-radius: 16px; width: 100%; max-width: 420px;
-      overflow: hidden; animation: modalIn 0.25s ease;
+      background: #0e1629;
+      border: 1px solid #ef508555;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 430px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px #0009;
     }
-
-    @keyframes modalIn {
-      from { opacity:0; transform: scale(0.94) translateY(10px); }
-      to   { opacity:1; transform: scale(1) translateY(0); }
-    }
-
     .modal-header {
-      padding: 20px 24px 16px;
-      border-bottom: 1px solid #2a2a2a;
-      display: flex; align-items: flex-start;
-      justify-content: space-between; gap: 12px;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--rd-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
-
-    .modal-header h3 { font-size: 1.05rem; color: var(--blanco); margin-bottom: 3px; }
-    .modal-header p  { font-size: 0.75rem; color: #888; }
-
-    .modal-close {
-      background: none; border: none; color: #666;
-      font-size: 1.05rem; cursor: pointer; padding: 2px 6px;
-      transition: color 0.2s; flex-shrink: 0;
-    }
-    .modal-close:hover { color: var(--rosa-principal); }
-
-    .modal-body { padding: 16px 20px 20px; }
-
-    .contact-opts { display: flex; flex-direction: column; gap: 8px; }
+    .modal-header h3 { font-size: 18px; color: #fff; }
+    .modal-header p { font-size: 13px; color: var(--rd-muted); margin-top: 2px; }
+    .modal-close { background: none; border: 0; color: var(--rd-muted); font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: var(--rd-rose); }
+    .modal-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 9px; }
 
     .contact-opt {
-      display: flex; align-items: center; gap: 13px;
-      background: #111; border: 1.5px solid #2a2a2a;
-      border-radius: 12px; padding: 13px 15px;
-      text-decoration: none; color: var(--blanco);
-      transition: border-color 0.2s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #081020;
+      border: 1px solid #ffffff1c;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: #fff;
       cursor: pointer;
+      transition: border-color .2s, transform .2s;
+      font: inherit;
+      text-align: left;
+      width: 100%;
     }
+    .contact-opt:hover { border-color: var(--rd-cyan); transform: translateX(3px); }
+    .contact-opt-icon { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; background: var(--rd-navy); }
+    .contact-opt-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .contact-opt-label { font-size: 14.5px; font-weight: 700; }
+    .contact-opt-sub { font-size: 12px; color: var(--rd-muted); }
 
-    .contact-opt:hover {
-      border-color: var(--cian-brillo);
-      transform: translateX(4px);
-    }
-
-    .contact-opt-icon {
-      width: 36px; height: 36px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.05rem; flex-shrink: 0; color: #fff;
-      overflow: hidden;
-    }
-
-    .contact-opt-icon img {
-      width: 100%; height: 100%;
-      object-fit: cover; border-radius: 8px;
-      display: block;
-    }
-
-    .contact-opt-label { font-size: 0.86rem; font-weight: 700; }
-    .contact-opt-sub   { font-size: 0.7rem; color: #777; margin-top: 2px; }
-
-    .contact-opt-arrow {
-      margin-left: auto; color: #3a3a3a; font-size: 0.76rem;
-      transition: color 0.2s, transform 0.2s;
-    }
-
-    .contact-opt:hover .contact-opt-arrow {
-      color: var(--cian-brillo); transform: translateX(3px);
-    }
-
-    /* ══ FOOTER ══ */
+    /* Contraste corregido en pie de página */
     .page-footer {
-      text-align: center; padding: 20px 16px;
-      font-size: 0.68rem; color: #3a3a3a;
+      text-align: center;
+      padding: 20px 16px 36px;
+      font-size: 13.5px;
+      color: var(--rd-muted);
+      border-top: 1px solid var(--rd-border);
+      max-width: 640px;
+      margin: 0 auto;
     }
+    .page-footer a { color: var(--rd-cyan); text-decoration: none; font-weight: 600; }
+    .page-footer a:hover { text-decoration: underline; }
 
-    /* ══ TOAST ══ */
     #toast {
-      position: fixed; bottom: 24px; left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1a1a1a; border: 1px solid var(--cian-brillo);
-      color: var(--cian-brillo); border-radius: 10px;
-      padding: 9px 20px; font-size: 0.8rem;
-      z-index: 2000; opacity: 0; pointer-events: none;
-      transition: opacity 0.3s, transform 0.3s;
-      white-space: nowrap;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #70ddd8;
+      color: #061223;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
     }
-
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
+    @media (max-width: 520px) {
+      .top-actions { grid-template-columns: 1fr; }
+      .btn-beacons { justify-content: center; padding: 12px 16px; }
     }
-
-    @media (max-width: 480px) {
-      .main-content { padding: 54px 10px 60px; }
-      .hero { height: 210px; }
+    @media (prefers-reduced-motion: reduce) {
+      .avatar-wrap::before, .avatar-wrap::after { animation: none !important; }
+      .link-row, .btn-contacto { transition: none !important; }
     }
   </style>
-<link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><script src="enlaces.js" defer></script></head>
-<body class="ap-legacy " data-zone="canal">
+</head>
+<body class="ap-legacy redes-universe" data-zone="canal">
+<div class="rd-grid-bg" aria-hidden="true"></div>
+
 <div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="streams.html">Comunidad</a><a href="musica.html">Música</a></nav></div></div>
+  <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+  <nav class="ap-links" aria-label="Navegación">
+    <a href="streams.html">Mapa Streams</a>
+    <a href="canales.html">Canales</a>
+    <a href="musica.html">Música</a>
+    <a href="sorteos.html">Sorteos</a>
+  </nav>
+</div></div>
 
-  <!-- ══ HERO ══ -->
-  <div class="hero" id="hero">
-    <div class="hero-bg"></div>
-
-    <a href="streams.html" class="back-link">
-      <i class="fas fa-arrow-left"></i> Volver
-    </a>
-
-    <!-- Avatar que vuela al hacer scroll -->
-    <div class="avatar-wrap" id="avatar-wrap">
-      <img
-        src="Images/Logo.png"
-        alt="AlexDom104"
-        class="avatar-img"
-        id="avatar-img"
-        title="Volver arriba"
-        onclick="window.scrollTo({top:0,behavior:'smooth'})"
-      />
-    </div>
-
-    <div class="hero-info" id="hero-info">
-      <h1>AlexDom104</h1><small>Elige una red para copiar su enlace.</small>
-      <div class="hero-sub">Marketer · Streamer · Creador · Freelance</div>
-    </div>
+<header class="hero">
+  <div class="avatar-wrap">
+    <img src="Images/Logo.png" alt="AlexDom104" class="avatar-img" onclick="window.scrollTo({top:0,behavior:'smooth'})">
   </div>
+  <h1>AlexDom<em>104</em></h1>
+  <div class="hero-sub">Streamer · Creador · Música · Marketing</div>
+  <a class="hero-live-badge" id="redes-live-badge" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">
+    <i aria-hidden="true"></i><span id="redes-live-text">Comprobando señal de Twitch…</span>
+  </a>
+</header>
 
-  <!-- ══ CONTENIDO PRINCIPAL ══ -->
-  <div class="main-content">
-
-    <!-- 1. BOTÓN CONTACTAR (sin cajón) -->
-    <button class="btn-contacto" onclick="abrirContacto()">
-      <i class="fas fa-paper-plane" id="icon-contacto"></i>
-      Contáctame
+<main class="main-content">
+  <div class="top-actions">
+    <button type="button" class="btn-contacto" id="open-contact-btn">
+      <i class="fas fa-paper-plane" aria-hidden="true"></i> Contáctame
     </button>
+    <a class="btn-beacons" href="canales.html">Escenario 3D →</a>
+  </div>
 
-    <!-- 2. STREAMS Y VIDEOS -->
-    <div class="drawer open" id="drawer-streams" data-key="streams">
-      <div class="drawer-header" onclick="toggleDrawer('drawer-streams')">
-        <i class="fas fa-broadcast-tower drawer-icon" style="color:#9146ff;"></i>
-        <span class="drawer-title">Streams &amp; Videos</span>
-        <span class="drawer-count">6 links</span>
-        <i class="fas fa-chevron-down drawer-chevron"></i>
-      </div>
-      <div class="drawer-body">
-        <div class="drawer-inner">
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="link-card">
-            <div class="link-icon ic-twitch"><img src="Images/Twitch.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Twitch</div>
-              <div class="link-handle">twitch.tv/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://youtube.com/@alexdom104" class="link-card">
-            <div class="link-icon ic-youtube"><img src="Images/Youtube.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">YouTube</div>
-              <div class="link-handle">@alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://tiktok.com/@alexdom104" class="link-card">
-            <div class="link-icon ic-tiktok"><img src="Images/TikTok.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">TikTok</div>
-              <div class="link-handle">@alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://kick.com/alexdom104" class="link-card">
-            <div class="link-icon ic-kick"><img src="Images/KICK.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Kick</div>
-              <div class="link-handle">kick.com/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://trovo.live/alexdom104" class="link-card">
-            <div class="link-icon ic-trovo"><img src="Images/Trovo.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Trovo</div>
-              <div class="link-handle">trovo.live/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://dlive.tv/alexdom104" class="link-card">
-            <div class="link-icon ic-dlive"><img src="Images/Dlive.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">DLive</div>
-              <div class="link-handle">dlive.tv/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. REDES SOCIALES -->
-    <div class="drawer" id="drawer-redes" data-key="redes">
-      <div class="drawer-header" onclick="toggleDrawer('drawer-redes')">
-        <i class="fas fa-share-alt drawer-icon" style="color:var(--cian-brillo);"></i>
-        <span class="drawer-title">Redes Sociales</span>
-        <span class="drawer-count">4 links</span>
-        <i class="fas fa-chevron-down drawer-chevron"></i>
-      </div>
-      <div class="drawer-body">
-        <div class="drawer-inner">
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://instagram.com/alexdom104" class="link-card">
-            <div class="link-icon ic-instagram"><img src="Images/Instagram.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Instagram</div>
-              <div class="link-handle">@alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://x.com/alexdom104" class="link-card">
-            <div class="link-icon ic-x"><img src="Images/X.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">X / Twitter</div>
-              <div class="link-handle">@alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://facebook.com/alexdom104of" class="link-card">
-            <div class="link-icon ic-facebook"><img src="Images/Facebook.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Facebook</div>
-              <div class="link-handle">AlexDom104of</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://discord.gg/alexdom104" class="link-card">
-            <div class="link-icon ic-discord"><img src="Images/Discord.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Discord</div>
-              <div class="link-handle">Servidor AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. MÚSICA -->
-    <div class="drawer" id="drawer-musica" data-key="musica">
-      <div class="drawer-header" onclick="toggleDrawer('drawer-musica')">
-        <i class="fas fa-music drawer-icon" style="color:#1db954;"></i>
-        <span class="drawer-title">Música</span>
-        <span class="drawer-count">8 links</span>
-        <i class="fas fa-chevron-down drawer-chevron"></i>
-      </div>
-      <div class="drawer-body">
-        <div class="drawer-inner">
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://open.spotify.com/intl-es/artist/7kD3un8373bNUjDK2dQYKt?si=Rf3eR0GJQxupK2gAIQxPoA" class="link-card">
-            <div class="link-icon" style="background:#1db954;"><img src="Images/Spotify.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Spotify</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://music.apple.com/mx/artist/alexdom104/1771783840" class="link-card">
-            <div class="link-icon" style="background:linear-gradient(135deg,#fc3c44,#ff2d55);"><img src="Images/Apple Music.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Apple Music</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://music.amazon.com/artists/alexdom104" class="link-card">
-            <div class="link-icon" style="background:#00a8e1;"><img src="Images/amazon music.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Amazon Music</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://music.youtube.com/channel/UCANqZo-6QJBdv3mSHog1pzw?si=pY-l6Yw8OHNZdCw1" class="link-card">
-            <div class="link-icon" style="background:#ff0000;"><img src="Images/youtube Music.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">YouTube Music</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.deezer.com/es/artist/284377331" class="link-card">
-            <div class="link-icon" style="background:#a238ff;"><img src="Images/Deezer.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Deezer</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://tidal.com/artist/50824123" class="link-card">
-            <div class="link-icon" style="background:#000; border:1px solid #333;"><i class="fas fa-water"></i></div>
-            <div class="link-info">
-              <div class="link-name">Tidal</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://soundcloud.com/alexdom104" class="link-card">
-            <div class="link-icon" style="background:#ff5500;"><img src="Images/Soundcloud.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">SoundCloud</div>
-              <div class="link-handle">AlexDom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://alexdom104.bandcamp.com" class="link-card">
-            <div class="link-icon" style="background:#1da0c3;"><i class="fab fa-bandcamp"></i></div>
-            <div class="link-info">
-              <div class="link-name">Bandcamp</div>
-              <div class="link-handle">alexdom104.bandcamp.com</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. APOYO AL CREADOR -->
-    <div class="drawer" id="drawer-apoyo" data-key="apoyo">
-      <div class="drawer-header" onclick="toggleDrawer('drawer-apoyo')">
-        <i class="fas fa-heart drawer-icon" style="color:#ff424d;"></i>
-        <span class="drawer-title">Apoyo al Creador</span>
-        <span class="drawer-count">3 links</span>
-        <i class="fas fa-chevron-down drawer-chevron"></i>
-      </div>
-      <div class="drawer-body">
-        <div class="drawer-inner">
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://patreon.com/alexdom104" class="link-card">
-            <div class="link-icon ic-patreon"><img src="Images/Patreon.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Patreon</div>
-              <div class="link-handle">patreon.com/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://ko-fi.com/alexdom104" class="link-card">
-            <div class="link-icon ic-kofi"><img src="Images/Ko-fi.png" alt="" loading="lazy"></div>
-            <div class="link-info">
-              <div class="link-name">Ko-fi</div>
-              <div class="link-handle">ko-fi.com/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://paypal.me/alexdom104" class="link-card">
-            <div class="link-icon ic-paypal"><i class="fab fa-paypal"></i></div>
-            <div class="link-info">
-              <div class="link-name">PayPal</div>
-              <div class="link-handle">paypal.me/alexdom104</div>
-            </div>
-            <i class="fas fa-copy link-arrow"></i>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. ZONA PICANTE 🔞 -->
-    <div class="drawer" id="drawer-picante" data-key="picante">
-      <div class="drawer-header" onclick="toggleDrawer('drawer-picante')">
-        <i class="fas fa-fire drawer-icon" style="color:#ff3366;"></i>
-        <span class="drawer-title">Zona Picante 🔞</span>
-        <span class="drawer-count">2 links</span>
-        <i class="fas fa-chevron-down drawer-chevron"></i>
-      </div>
-      <div class="drawer-body">
-        <div class="drawer-inner">
-
-          <!-- Gate de edad -->
-          <div class="picante-locked" id="picante-locked">
-            <div class="age-gate">
-              <div class="age-gate-emoji">🔞</div>
-              <h4>Contenido para adultos</h4>
-              <p>Esta sección contiene enlaces a plataformas con contenido para adultos. Al continuar confirmas que tienes 18 años o más.</p>
-              <button class="age-gate-confirm" onclick="confirmarEdad()">
-                Soy mayor de 18 años — Entrar
-              </button>
-              <button class="age-gate-deny" onclick="toggleDrawer('drawer-picante')">
-                No, cerrar
-              </button>
-            </div>
-          </div>
-
-          <!-- Contenido desbloqueado -->
-          <div class="picante-unlocked" id="picante-unlocked">
-            <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://fansly.com/alexdom104" class="link-card">
-              <div class="link-icon ic-fansly"><img src="Images/Fansly.png" alt="" loading="lazy"></div>
-              <div class="link-info">
-                <div class="link-name">Fansly</div>
-                <div class="link-handle">fansly.com/alexdom104</div>
-              </div>
-              <i class="fas fa-copy link-arrow"></i>
-            </a>
-            <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://onlyfans.com/alexdom104" class="link-card">
-              <div class="link-icon ic-onlyfans"><img src="Images/OnlyFans.png" alt="" loading="lazy"></div>
-              <div class="link-info">
-                <div class="link-name">OnlyFans</div>
-                <div class="link-handle">onlyfans.com/alexdom104</div>
-              </div>
-              <i class="fas fa-copy link-arrow"></i>
-            </a>
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /main-content -->
-
-  <div class="page-footer">AlexDom104 · Hecho con 💜</div>
-
-  <!-- ══ MODAL CONTACTO ══ -->
-  <div class="modal-overlay" id="modal-contacto" onclick="cerrarContactoOverlay(event)">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <h3>¿Cómo quieres contactarme?</h3>
-          <p>Elige la opción que prefieras</p>
-        </div>
-        <button class="modal-close" onclick="cerrarContacto()"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="modal-body">
-        <div class="contact-opts">
-          <a href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" class="contact-opt">
-            <div class="contact-opt-icon ic-whatsapp"><img src="Images/Whatsapp.png" alt="" loading="lazy"></div>
-            <div>
-              <div class="contact-opt-label">WhatsApp</div>
-              <div class="contact-opt-sub">Respuesta rápida</div>
-            </div>
-            <i class="fas fa-chevron-right contact-opt-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://t.me/alexdom104" class="contact-opt">
-            <div class="contact-opt-icon ic-telegram"><img src="Images/Telegram.png" alt="" loading="lazy"></div>
-            <div>
-              <div class="contact-opt-label">Telegram</div>
-              <div class="contact-opt-sub">@alexdom104</div>
-            </div>
-            <i class="fas fa-chevron-right contact-opt-arrow"></i>
-          </a>
-          <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://discord.gg/alexdom104" class="contact-opt">
-            <div class="contact-opt-icon ic-discord"><img src="Images/Discord.png" alt="" loading="lazy"></div>
-            <div>
-              <div class="contact-opt-label">Discord</div>
-              <div class="contact-opt-sub">Servidor AlexDom104</div>
-            </div>
-            <i class="fas fa-chevron-right contact-opt-arrow"></i>
-          </a>
-          <div class="contact-opt" onclick="copiarCorreo()">
-            <div class="contact-opt-icon ic-email"><img src="Images/Email.png" alt="" loading="lazy"></div>
-            <div>
-              <div class="contact-opt-label">Correo</div>
-              <div class="contact-opt-sub">alexis_enrique97@outlook.com</div>
-            </div>
-            <i class="fas fa-copy contact-opt-arrow"></i>
-          </div>
-          <a href="servicios.html" class="contact-opt" style="border-color: rgba(112,221,216,0.3); background: rgba(10,49,91,0.4);">
-            <div class="contact-opt-icon" style="background: var(--azul-boton);"><i class="fas fa-rocket"></i></div>
-            <div>
-              <div class="contact-opt-label" style="color: var(--cian-brillo);">Cotizar un servicio</div>
-              <div class="contact-opt-sub">Ver servicios freelance</div>
-            </div>
-            <i class="fas fa-chevron-right contact-opt-arrow"></i>
-          </a>
-        </div>
-      </div>
+  <div class="search-filter">
+    <input type="search" id="rd-search" class="rd-search" placeholder="Filtrar plataformas (Twitch, Spotify, Discord, Patreon…)" aria-label="Filtrar redes y plataformas">
+    <div class="rd-chips" role="group" aria-label="Filtrar por categoría">
+      <button type="button" class="rd-chip" data-cat="all" aria-pressed="true">Todas</button>
+      <button type="button" class="rd-chip" data-cat="streams" aria-pressed="false">Streams &amp; Video</button>
+      <button type="button" class="rd-chip" data-cat="social" aria-pressed="false">Redes Sociales</button>
+      <button type="button" class="rd-chip" data-cat="music" aria-pressed="false">Música</button>
+      <button type="button" class="rd-chip" data-cat="support" aria-pressed="false">Apoyo</button>
+      <button type="button" class="rd-chip" data-cat="adult18" aria-pressed="false">Zona +18</button>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast">✓ Correo copiado</div>
+  <div id="drawers-root"></div>
+</main>
 
-  <script>
-    // ══ AVATAR SCROLL ══════════════════════════════════════════
-    const avatarWrap = document.getElementById('avatar-wrap');
-    const heroEl     = document.getElementById('hero');
+<footer class="page-footer">
+  <p>AlexDom104 · Alexis Enrique Pérez Escalante · <a href="index.html#cv">Ver perfil profesional (CV)</a></p>
+</footer>
 
-    function checkAvatarScroll() {
-      const heroBottom = heroEl.getBoundingClientRect().bottom;
-      if (heroBottom < 60) {
-        avatarWrap.classList.add('sticky-small');
+<div class="modal-overlay" id="modal-contacto" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3 id="contact-title">¿Cómo quieres contactarme?</h3>
+        <p>Elige el canal directo que prefieras</p>
+      </div>
+      <button type="button" class="modal-close" id="close-contact-btn" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <a href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener" class="contact-opt">
+        <div class="contact-opt-icon"><img src="Images/Whatsapp.png" alt="" loading="lazy"></div>
+        <div><div class="contact-opt-label">WhatsApp</div><div class="contact-opt-sub">Respuesta rápida</div></div>
+      </a>
+      <a href="https://t.me/alexdom104" target="_blank" rel="noopener" class="contact-opt">
+        <div class="contact-opt-icon"><img src="Images/Telegram.png" alt="" loading="lazy"></div>
+        <div><div class="contact-opt-label">Telegram</div><div class="contact-opt-sub">@alexdom104</div></div>
+      </a>
+      <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="contact-opt">
+        <div class="contact-opt-icon"><img src="Images/Discord.png" alt="" loading="lazy"></div>
+        <div><div class="contact-opt-label">Discord oficial</div><div class="contact-opt-sub">discord.gg/mQMZhHz2SG</div></div>
+      </a>
+      <button type="button" class="contact-opt" id="copy-email-btn">
+        <div class="contact-opt-icon"><img src="Images/Email.png" alt="" loading="lazy"></div>
+        <div><div class="contact-opt-label">Correo electrónico</div><div class="contact-opt-sub">alexis_enrique97@outlook.com (clic para copiar)</div></div>
+      </button>
+      <a href="servicios.html" class="contact-opt" style="border-color:rgba(112,221,216,0.4);background:rgba(10,49,91,0.45)">
+        <div class="contact-opt-icon"><i class="fas fa-rocket" style="color:#70ddd8"></i></div>
+        <div><div class="contact-opt-label" style="color:#70ddd8">Cotizar un servicio</div><div class="contact-opt-sub">Ver servicios freelance y paquetes</div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof ALEXDOM_STREAMS === 'undefined') return;
+  const EDAD_KEY = 'alexdom104_mayor18';
+  const sections = [
+    { key: 'streams', title: 'Streams & Videos', icon: 'fas fa-broadcast-tower', color: '#9146ff', openByDefault: true },
+    { key: 'social',  title: 'Redes Sociales', icon: 'fas fa-share-alt', color: '#70ddd8', openByDefault: true },
+    { key: 'music',   title: 'Música Oficial', icon: 'fas fa-music', color: '#1db954', openByDefault: false },
+    { key: 'support', title: 'Apoyo al Creador', icon: 'fas fa-heart', color: '#ff424d', openByDefault: false },
+    { key: 'adult18', title: 'Zona Picante 🔞', icon: 'fas fa-fire', color: '#ff3366', openByDefault: false, gated: true }
+  ];
+
+  let activeCat = 'all';
+  let ageUnlocked = false;
+  try { ageUnlocked = localStorage.getItem(EDAD_KEY) === '1'; } catch {}
+
+  const root = document.getElementById('drawers-root');
+  const searchInput = document.getElementById('rd-search');
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function makeLinkRow(item) {
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    row.style.setProperty('--plat-accent', item.accent || '#70ddd8');
+
+    const a = document.createElement('a');
+    a.className = 'link-main';
+    a.href = item.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'link-icon';
+    if (item.icon) {
+      const img = document.createElement('img');
+      img.src = item.icon;
+      img.alt = '';
+      img.loading = 'lazy';
+      iconWrap.append(img);
+    } else if (item.faIcon) {
+      const ic = document.createElement('i');
+      ic.className = item.faIcon;
+      ic.style.color = item.accent || '#70ddd8';
+      iconWrap.append(ic);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'link-info';
+    info.innerHTML = '<div class="link-name"></div><div class="link-handle"></div>';
+    info.querySelector('.link-name').textContent = item.name;
+    info.querySelector('.link-handle').textContent = (item.desc ? item.desc + ' · ' : '') + item.handle;
+
+    const arrow = document.createElement('span');
+    arrow.className = 'link-open-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+
+    a.append(iconWrap, info, arrow);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-pill';
+    copyBtn.dataset.copy = item.url;
+    copyBtn.title = 'Copiar enlace de ' + item.name;
+    copyBtn.setAttribute('aria-label', 'Copiar enlace de ' + item.name);
+    copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+
+    row.append(a, copyBtn);
+    return row;
+  }
+
+  function renderDrawers() {
+    const q = searchInput.value.trim().toLowerCase();
+    root.replaceChildren();
+
+    sections.forEach(sec => {
+      if (activeCat !== 'all' && activeCat !== sec.key) return;
+      const items = (ALEXDOM_STREAMS.platforms[sec.key] || []).filter(item => {
+        if (!q) return true;
+        return (item.name + ' ' + (item.handle || '') + ' ' + (item.desc || '')).toLowerCase().includes(q);
+      });
+      if (!items.length) return;
+
+      const drawer = document.createElement('section');
+      drawer.className = 'drawer' + (q || activeCat !== 'all' || sec.openByDefault ? ' open' : '');
+
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'drawer-header';
+      head.setAttribute('aria-expanded', drawer.classList.contains('open') ? 'true' : 'false');
+      head.innerHTML =
+        '<i class="' + sec.icon + ' drawer-icon" style="color:' + sec.color + '" aria-hidden="true"></i>' +
+        '<span class="drawer-title">' + sec.title + '</span>' +
+        '<span class="drawer-count">' + items.length + ' enlaces</span>' +
+        '<i class="fas fa-chevron-down drawer-chevron" aria-hidden="true"></i>';
+
+      head.onclick = () => {
+        const nextOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', nextOpen);
+        head.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      };
+
+      const body = document.createElement('div');
+      body.className = 'drawer-body';
+
+      if (sec.gated && !ageUnlocked) {
+        const gate = document.createElement('div');
+        gate.className = 'age-gate';
+        gate.innerHTML =
+          '<div style="font-size:2rem">🔞</div>' +
+          '<h4>Contenido exclusivo para mayores de 18 años</h4>' +
+          '<p>Esta sección enlaza a plataformas con contenido adulto. Al continuar confirmas que eres mayor de edad.</p>';
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'age-gate-confirm';
+        okBtn.textContent = 'Soy mayor de 18 años — Mostrar enlaces';
+        okBtn.onclick = () => {
+          ageUnlocked = true;
+          try { localStorage.setItem(EDAD_KEY, '1'); } catch {}
+          renderDrawers();
+        };
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.className = 'age-gate-deny';
+        noBtn.textContent = 'Cerrar sección';
+        noBtn.onclick = () => { drawer.classList.remove('open'); head.setAttribute('aria-expanded', 'false'); };
+        gate.append(okBtn, noBtn);
+        body.append(gate);
       } else {
-        avatarWrap.classList.remove('sticky-small');
+        items.forEach(item => body.append(makeLinkRow(item)));
       }
-    }
 
-    window.addEventListener('scroll', checkAvatarScroll, { passive: true });
-    checkAvatarScroll(); // estado correcto si la página carga ya con scroll
-
-    // ══ ZONA PICANTE — caché de edad ════════════════════════════
-    const EDAD_KEY = 'alexdom104_mayor18';
-
-    function checkEdadCache() {
-      try {
-        const val = localStorage.getItem(EDAD_KEY);
-        if (val === '1') desbloquearPicante(false);
-      } catch(e) {}
-    }
-
-    function confirmarEdad() {
-      try { localStorage.setItem(EDAD_KEY, '1'); } catch(e) {}
-      desbloquearPicante(true);
-    }
-
-    function desbloquearPicante(animar) {
-      const locked   = document.getElementById('picante-locked');
-      const unlocked = document.getElementById('picante-unlocked');
-      if (!locked || !unlocked) return;
-      if (animar) {
-        locked.style.transition = 'opacity 0.3s';
-        locked.style.opacity = '0';
-        setTimeout(() => {
-          locked.style.display = 'none';
-          unlocked.style.display = 'block';
-          unlocked.style.opacity = '0';
-          unlocked.style.transition = 'opacity 0.3s';
-          setTimeout(() => { unlocked.style.opacity = '1'; }, 20);
-        }, 300);
-      } else {
-        locked.style.display = 'none';
-        unlocked.style.display = 'block';
-      }
-    }
-
-    // ══ CAJONES (acordeón) ══════════════════════════════════════
-    function toggleDrawer(id) {
-      if (id === 'drawer-picante') {
-        const locked   = document.getElementById('picante-locked');
-        const unlocked = document.getElementById('picante-unlocked');
-        if (locked && unlocked && unlocked.style.display !== 'block') {
-          locked.style.display = 'block';
-          locked.style.opacity = '1';
-          unlocked.style.display = 'none';
-        }
-      }
-      const drawer = document.getElementById(id);
-      if (!drawer) return;
-      const yaAbierto = drawer.classList.contains('open');
-      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
-      if (!yaAbierto) drawer.classList.add('open');
-    }
-
-    // Verificar caché al cargar
-    checkEdadCache();
-
-    // ══ MODAL CONTACTO ══════════════════════════════════════════
-    function abrirContacto() {
-      document.getElementById('modal-contacto').classList.add('visible');
-      document.body.style.overflow = 'hidden';
-      const ic = document.getElementById('icon-contacto');
-      if (ic) ic.style.display = 'none';
-    }
-
-    function cerrarContacto() {
-      document.getElementById('modal-contacto').classList.remove('visible');
-      document.body.style.overflow = '';
-      const ic = document.getElementById('icon-contacto');
-      if (ic) ic.style.display = '';
-    }
-
-    function cerrarContactoOverlay(e) {
-      if (e.target === document.getElementById('modal-contacto')) cerrarContacto();
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') cerrarContacto();
+      drawer.append(head, body);
+      root.append(drawer);
     });
 
-    // ══ COPIAR CORREO ══════════════════════════════════════════
-    function copiarCorreo() {
-      navigator.clipboard.writeText('alexis_enrique97@outlook.com').then(() => {
-        mostrarToast('✓ Correo copiado');
-      }).catch(() => {
-        mostrarToast('alexis_enrique97@outlook.com');
-      });
+    if (!root.children.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'text-align:center;color:#b6c8de;padding:28px 0';
+      empty.textContent = 'No se encontraron plataformas con ese filtro.';
+      root.append(empty);
     }
+  }
 
-    function mostrarToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+  document.querySelectorAll('[data-cat]').forEach(btn => {
+    btn.onclick = () => {
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      renderDrawers();
+    };
+  });
+
+  searchInput.oninput = renderDrawers;
+
+  // Modal contacto
+  const modal = document.getElementById('modal-contacto');
+  const openModal = () => { modal.classList.add('visible'); document.body.style.overflow = 'hidden'; };
+  const closeModal = () => { modal.classList.remove('visible'); document.body.style.overflow = ''; };
+  document.getElementById('open-contact-btn').onclick = openModal;
+  document.getElementById('close-contact-btn').onclick = closeModal;
+  modal.onclick = e => { if (e.target === modal) closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('copy-email-btn').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(ALEXDOM_STREAMS.brand.contactEmail);
+      showToast('✓ Correo copiado');
+    } catch {
+      showToast(ALEXDOM_STREAMS.brand.contactEmail);
     }
-  </script>
+  };
+
+  // Señal real de Twitch en cabecera
+  if (typeof fetchAlexDomLiveStatus === 'function') {
+    fetchAlexDomLiveStatus().then(st => {
+      const badge = document.getElementById('redes-live-badge');
+      const txt = document.getElementById('redes-live-text');
+      if (st.live) {
+        badge.classList.add('is-live');
+        txt.textContent = 'EN VIVO en Twitch · ' + (st.game || st.uptime);
+      } else if (st.ok) {
+        txt.textContent = st.game ? 'Twitch fuera de línea · Último: ' + st.game : 'Twitch fuera de línea · Visitar canal ↗';
+      } else {
+        txt.textContent = 'Twitch · twitch.tv/alexdom104 ↗';
+      }
+    });
+  }
+
+  renderDrawers();
+});
+</script>
 </body>
 </html>
