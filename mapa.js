@@ -18,14 +18,20 @@ const icons={
 const maps={
  inicio:['Inicio','', [['CV','cv','cv','Alexis Pérez'],['Streams','streams','streams','AlexDom104']]],
  cv:['CV','inicio',[
-  ['Portafolio','folio','folder'],['Servicios','servicios.html','case'],['Cómo trabajo','enfoque','fx'],['WhatsApp','https://wa.me/message/HWRBARPCG3FXI1','chat']]],
+  ['Portafolio','folio','folder','01 · Proyectos'],['Servicios','servicios.html','case','02 · Cotizador'],['Cómo trabajo','enfoque','fx','03 · Proceso'],['WhatsApp','https://wa.me/message/HWRBARPCG3FXI1','chat','04 · Contacto']]],
  streams:['Streams','inicio',[
   ['Canales','canales.html','streams','Directos y videos'],['Música','musica.html','music','23 lanzamientos'],['Sorteos','sorteos.html','ticket','!ticket y premios'],['Redes','redes.html','chat','Todos los enlaces']]],
  folio:['Portafolio','cv',[
-  ['Identidad','identidad','pen'],['Publicidad','anuncios','case'],['620 AM','radio','radio'],['GREMOL','gremol','chart'],['UHA Global','uha','folder'],['AlexDom104','marca','streams'],['Tecnología','tecnologia','code'],['IA creativa','ia','fx']]]
+  ['Identidad','identidad','pen','01 / 08'],['Publicidad','anuncios','case','02 / 08'],['620 AM','radio','radio','03 / 08'],['GREMOL','gremol','chart','04 / 08'],['UHA Global','uha','folder','05 / 08'],['AlexDom104','marca','streams','06 / 08'],['Tecnología','tecnologia','code','07 / 08'],['IA creativa','ia','fx','08 / 08']]]
 };
 const embedded={'canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','tickets.html':'Tickets','servicios.html':'Servicios'};
 const streamPages=['canales.html','musica.html','sorteos.html','redes.html'];
+const proSteps=[
+ ['1. Portafolio','folio'],
+ ['2. Servicios','servicios.html'],
+ ['3. Cómo trabajo','enfoque'],
+ ['4. WhatsApp ↗','https://wa.me/message/HWRBARPCG3FXI1']
+];
 const fallback=({'portafolio.html':'folio','ejemplos.html':'folio','streams.html':'streams','sobremi.html':'cv'})[location.pathname.split('/').pop()]||'inicio';
 const canvas=$('space'),ctx=canvas.getContext('2d'),bg=document.createElement('canvas'),layer=bg.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,6 +41,11 @@ bridge.id='cv-bridge';
 bridge.setAttribute('aria-labelledby','cv-name');
 bridge.innerHTML=profileContent();
 $('world').insertBefore(bridge,$('stars'));
+const sceneNext=document.createElement('button');
+sceneNext.id='scene-next';
+sceneNext.type='button';
+sceneNext.hidden=true;
+$('world').append(sceneNext);
 $('print-profile').onclick=()=>window.print();
 let printSections=[];
 window.addEventListener('beforeprint',()=>{
@@ -119,8 +130,15 @@ function makeMap(key){
  scene=key;buttons=[];$('stars').replaceChildren();
  document.title=(key==='inicio'?'Alexis Pérez':title)+' · AlexDom104';
  $('heading').textContent=key==='inicio'?'Elige CV o Streams':title;
- $('hint').textContent=key==='inicio'?'Elige un orbe para explorar':key==='folio'?'Explora los proyectos por categoría':key==='streams'?'Directos, discografía, sorteos y comunidad':'Elige una rama para explorar';
+ $('hint').textContent=key==='inicio'?'Elige un orbe para explorar':key==='cv'?'Recorrido profesional: 01 Portafolio · 02 Servicios · 03 Cómo trabajo · 04 WhatsApp':key==='folio'?'Paso 1 de 4 · Elige un caso o continúa a Servicios':'Directos, discografía, sorteos y comunidad';
  $('back').hidden=!parent;$('back').onclick=()=>go(parent);
+ if(key==='folio'){
+  sceneNext.hidden=false;
+  sceneNext.textContent='Paso 2 · Servicios →';
+  sceneNext.onclick=()=>go('servicios.html');
+ }else{
+  sceneNext.hidden=true;
+ }
  if(parent)node([title,parent,null,'← '+maps[parent][0]],'core',key==='streams');
  branches.forEach((b,i)=>node(b,parent?'leaf':'primary',key==='streams'||(!parent&&i===1)||(key==='folio'&&i>4)));
  warpBoost=paused?0:1;
@@ -342,13 +360,17 @@ window.addEventListener('resize',layout);
 window.addEventListener('hashchange',route);
 
 function updateViewerChrome(id,isTopic){
- const v=$('viewer'),tabs=$('rail-tabs'),action=$('rail-action');
+ const v=$('viewer'),tabs=$('rail-tabs'),action=$('rail-action'),closeBtn=$('close');
  const isStream=!isTopic && (streamPages.includes(id)||id==='tickets.html');
  v.dataset.mode=isStream?'streams':'pro';
+ if(closeBtn){
+  closeBtn.textContent=isStream?'← Streams':scene==='folio'?'← Portafolio':'← CV';
+ }
  if(tabs){
-  tabs.hidden=!isStream;
+  tabs.hidden=false;
+  tabs.replaceChildren();
   if(isStream){
-   tabs.replaceChildren();
+   tabs.setAttribute('aria-label','Secciones de Streams');
    for(const page of streamPages){
     const btn=document.createElement('button');
     btn.type='button';
@@ -356,6 +378,25 @@ function updateViewerChrome(id,isTopic){
     if(page===id)btn.setAttribute('aria-current','page');
     btn.onclick=()=>go(page);
     tabs.append(btn);
+   }
+  }else{
+   tabs.setAttribute('aria-label','Recorrido profesional');
+   const activeStep=(isTopic && id!=='enfoque')?'folio':id;
+   for(const [label,dest] of proSteps){
+    if(dest.startsWith('https:')){
+     const a=document.createElement('a');
+     a.className='rail-tab-link';
+     a.href=dest;a.target='_blank';a.rel='noopener';
+     a.textContent=label;
+     tabs.append(a);
+    }else{
+     const btn=document.createElement('button');
+     btn.type='button';
+     btn.textContent=label;
+     if(dest===activeStep)btn.setAttribute('aria-current','page');
+     btn.onclick=()=>go(dest);
+     tabs.append(btn);
+    }
    }
   }
  }
@@ -403,7 +444,7 @@ window.addEventListener('message',event=>{
  if(event.data?.type==='map-close')go(scene);
  if(event.data?.type!=='map-route')return;
  const dest=event.data.page;
- const routes=new Map([['index.html','inicio'],['streams.html','streams'],['portafolio.html','folio'],['index.html#cv','cv'],['index.html#curriculum','cv'],['sobremi.html','cv'],['ejemplos.html','folio'],['analisis.html','enfoque']]);
+ const routes=new Map([['index.html','inicio'],['streams.html','streams'],['portafolio.html','folio'],['index.html#folio','folio'],['index.html#cv','cv'],['index.html#curriculum','cv'],['index.html#enfoque','enfoque'],['sobremi.html','cv'],['ejemplos.html','folio'],['analisis.html','enfoque']]);
  if(routes.has(dest))go(routes.get(dest));
  else if(Object.hasOwn(embedded,dest))go(dest);
 });

@@ -1,6 +1,6 @@
 'use strict';
 // Cada entrada contiene el texto editorial, las vistas y el contenido interactivo del caso.
-const contact='<a href="https://wa.me/message/HWRBARPCG3FXI1">WhatsApp ↗</a><a href="mailto:alexis_enrique97@outlook.com">Correo ↗</a>';
+const contact='<a href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener">WhatsApp ↗</a><a href="mailto:alexis_enrique97@outlook.com">Correo ↗</a>';
 const figures=(...rows)=>'<dl class="facts">'+rows.map(([n,t])=>'<div><dt>'+t+'</dt><dd>'+n+'</dd></div>').join('')+'</dl>';
 const steps=(...rows)=>'<ol class="steps">'+rows.map(([h,p])=>'<li><strong>'+h+'</strong><span>'+p+'</span></li>').join('')+'</ol>';
 const switcher=(label,items)=>'<div class="switcher"><div class="choices" aria-label="'+label+'">'+items.map(([name],i)=>'<button aria-pressed="'+(i===0)+'">'+name+'</button>').join('')+'</div>'+items.map(([,value],i)=>'<div class="choice" '+(i?'hidden':'')+'>'+value+'</div>').join('')+'</div>';
@@ -421,7 +421,30 @@ function wireDistribution(container){
 function openProject(id,box){
  const project=topics[id],{name,role,date,intro,hero,legend,groups,tasks}=project;
  const pieces=Object.entries(groups).flatMap(([group,items])=>items.map(([file,title,text])=>({file,title,text,group})));
- const stat=highlights[id],list=maps.folio[2].map(b=>b[1]),next=list[(list.indexOf(id)+1)%list.length];
+ const stat=highlights[id],list=maps.folio[2].map(b=>b[1]),idx=list.indexOf(id);
+ const showGallery=id!=='enfoque';
+ const caseBadge=showGallery?' ('+(idx+1)+'/'+list.length+')':'';
+ const journey='<nav class="cv-journey" aria-label="Secuencia del recorrido profesional">'+
+  '<button type="button" data-next="cv">CV</button><span aria-hidden="true">→</span>'+
+  '<button type="button" data-next="folio"'+(showGallery?' aria-current="step"':'')+'>1. Portafolio'+caseBadge+'</button><span aria-hidden="true">→</span>'+
+  '<button type="button" data-next="servicios.html">2. Servicios</button><span aria-hidden="true">→</span>'+
+  '<button type="button" data-next="enfoque"'+(id==='enfoque'?' aria-current="step"':'')+'>3. Cómo trabajo</button><span aria-hidden="true">→</span>'+
+  '<a href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener">4. WhatsApp ↗</a>'+
+ '</nav>';
+ let seqFooter='';
+ if(showGallery){
+  const prevId=idx>0?list[idx-1]:'folio';
+  const prevLabel=idx>0?'← Anterior · '+topics[prevId].name:'← Mapa de Portafolio';
+  const isLast=idx===list.length-1;
+  const nextId=isLast?'servicios.html':list[idx+1];
+  const nextLabel=isLast?'Siguiente paso · Servicios y Cotizador →':'Siguiente ('+(idx+2)+'/'+list.length+') · '+topics[nextId].name+' →';
+  const jumpBtn=isLast
+   ?'<button type="button" class="seq-stage" data-next="folio">Ver los 8 casos</button>'
+   :'<button type="button" class="seq-stage" data-next="servicios.html">Paso 2 · Ir a Servicios →</button>';
+  seqFooter='<footer class="study-seq"><div class="seq-controls"><button type="button" data-next="'+prevId+'">'+prevLabel+'</button><button type="button" class="seq-primary" data-next="'+nextId+'">'+nextLabel+'</button>'+jumpBtn+'</div><nav>'+contact+'</nav></footer>';
+ }else{
+  seqFooter='<footer class="study-seq"><div class="seq-controls"><button type="button" data-next="servicios.html">← Anterior · Servicios y Cotizador</button><a class="seq-primary" href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener">Paso 4 · Contactar por WhatsApp ↗</a><button type="button" class="seq-stage" data-next="folio">Volver a Portafolio</button></div><nav><a href="mailto:alexis_enrique97@outlook.com">Correo ↗</a></nav></footer>';
+ }
  const art=(item,lazy=false)=>{
   const source=file=>'Images/proyectos/'+media[file];
   if(item.file.startsWith('promo')){
@@ -437,7 +460,6 @@ function openProject(id,box){
  };
  const section=(title,content)=>'<section class="part"><h2>'+title+'</h2>'+content+'</section>';
  const activity='<div class="duties">'+tasks.map(([h,t])=>'<div><h3>'+h+'</h3><p>'+t+'</p></div>').join('')+'</div>';
- const showGallery=id!=='enfoque';
  const heroArt=hero.map(file=>{
   const index=pieces.findIndex(x=>x.file===file);
   return '<button class="cover" data-piece="'+index+'" aria-label="Ampliar '+pieces[index].title+'">'+art(pieces[index])+'</button>';
@@ -448,9 +470,9 @@ function openProject(id,box){
  const gallery='<div id="work" tabindex="-1">'+section('Piezas del proyecto','<nav class="filters" aria-label="Filtrar piezas">'+filters+'</nav><div class="pieces"></div>')+'</div>';
  const about=id!=='enfoque'?'':projectMethod(section)+section('Quién hace qué','<p>Al definir un puesto, separo las funciones de cada disciplina. Así podemos acordar prioridades, responsabilidades y recursos desde el inicio.</p>'+steps(...disciplines))+
  section('Trabajemos juntos','<p>Busco proyectos con objetivos claros y espacio para proponer soluciones. Me interesa combinar estrategia, diseño y herramientas digitales en un equipo que valore el trabajo y sus resultados.</p><p>AlexDom104 · @AlexDom104 · AlexDom104.Oficial · AlexDom104#0411</p>');
- box.innerHTML='<article class="study" data-project="'+id+'"><header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div><figure><div class="feature">'+heroArt+'</div><figcaption>'+legend+'</figcaption></figure></header>'+
+ box.innerHTML='<article class="study" data-project="'+id+'">'+journey+'<header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div><figure><div class="feature">'+heroArt+'</div><figcaption>'+legend+'</figcaption></figure></header>'+
  (showGallery?gallery:'')+'<div id="tasks" tabindex="-1">'+section(showGallery?'Mis actividades':'Cómo colaboro',activity)+'</div>'+(showGallery?results:about)+
- '<footer><button data-next="'+next+'">'+(showGallery?'Siguiente · '+topics[next].name:'Explorar identidad visual')+' →</button><nav>'+contact+'</nav></footer></article>'+
+ seqFooter+'</article>'+
  '<dialog id="detail" aria-labelledby="piece-title"><div class="light-tools"><span id="counter"></span><button id="enlarge">Ampliar +</button><button id="dismiss">Cerrar ×</button></div><div class="canvas"></div><div class="light-caption"><button id="previous" aria-label="Pieza anterior">‹</button><div aria-live="polite"><strong id="piece-title"></strong><span id="description"></span></div><button id="next" aria-label="Pieza siguiente">›</button></div></dialog>';
  if(id==='enfoque')wireDistribution(box);
  let selected=pieces,active=0,start;
@@ -586,5 +608,5 @@ function profileContent(){
   section('Competencias','Liderazgo, análisis y trabajo remoto',list(strengths))+
   section('Idiomas e intereses','Español nativo e inglés intermedio',
    '<p>Estimo mi comprensión lectora y auditiva en inglés entre el 60 y el 65 %. Sigo desarrollando la conversación.</p><p>Me interesan la ilustración, la edición, la música, el cine, la astronomía, la ciencia, la inteligencia artificial y los videojuegos.</p>')+
-  '<footer><a href="mailto:alexis_enrique97@outlook.com">alexis_enrique97@outlook.com</a><button type="button" id="print-profile">Imprimir</button></footer>';
+  '<footer><a href="mailto:alexis_enrique97@outlook.com">alexis_enrique97@outlook.com</a><div class="cv-foot-actions"><button type="button" id="print-profile">Imprimir</button><a class="cv-next-step" href="#folio">01 · Explorar Portafolio →</a></div></footer>';
 }

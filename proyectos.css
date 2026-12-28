@@ -1,6 +1,6 @@
 #inside{overflow:auto;overscroll-behavior:contain}
-.rail{display:grid;grid-template-columns:1fr 2fr 1fr}
-.rail button{justify-self:start}.rail a{justify-self:end}
+.rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.rail>button{justify-self:start}.rail>a{justify-self:end}
 .study{margin:auto;width:min(1140px,92%);padding:clamp(22px,5vh,56px) 0;color:white}
 .study small{color:var(--c);letter-spacing:1.4px;font-size:13px}
 .study nav,.choices,.study footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -162,3 +162,20 @@
 .distribution li{padding:10px 0;border-top:1px solid var(--line);color:var(--soft)}
 .distribution b{display:block;color:white}
 @media(max-width:760px){.distribution{grid-template-columns:1fr;gap:10px}}
+
+.cv-journey{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:18px 0 0;font-size:13px}
+.cv-journey span{color:#70ddd877;font-size:12px;user-select:none}
+.cv-journey button,.cv-journey a{font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid #70ddd836;background:#0a1c3688;color:#cce6f5;transition:background .2s,border-color .2s,color .2s}
+.cv-journey button:hover,.cv-journey a:hover{border-color:var(--c);color:#fff;background:#70ddd81e}
+.cv-journey button[aria-current="step"]{background:linear-gradient(135deg,#70ddd8,#288cb0);border-color:#c8fffd;color:#06142a;font-weight:700;box-shadow:0 0 16px #70ddd840}
+.study-seq{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #70ddd833;padding:24px 0 12px;margin-top:18px}
+.study-seq .seq-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.study-seq .seq-primary{background:linear-gradient(135deg,#70ddd8,#288cb0);border-color:#c8fffd;color:#06142a;font-weight:700;box-shadow:0 8px 24px #70ddd833}
+.study-seq .seq-primary:hover{color:#041022;box-shadow:0 10px 28px #70ddd852}
+.study-seq .seq-stage{border-color:#70ddd855;color:#bfeef7;background:#70ddd812}
+.study-seq .seq-stage:hover{border-color:var(--c);color:#fff;background:#70ddd826}
+@media(max-width:760px){
+ .cv-journey{padding-top:14px;gap:5px}
+ .cv-journey button,.cv-journey a{font-size:11.5px;padding:5px 10px}
+ .study-seq .seq-controls{width:100%}
+}
