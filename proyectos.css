@@ -1,16 +1,14 @@
 #inside{overflow:auto;overscroll-behavior:contain}
 .rail{display:grid;grid-template-columns:1fr 2fr 1fr}
 .rail button{justify-self:start}.rail a{justify-self:end}
-.study,.resume{margin:auto;width:min(1140px,92%);padding:clamp(22px,5vh,56px) 0;color:white}
-.study small,.resume>small{color:var(--c);letter-spacing:1.4px;font-size:13px}
-.resume h1{font-size:clamp(34px,5vw,72px);line-height:1.05;letter-spacing:-.055em;margin:10px 0 28px}
-.study nav,.choices,.study footer,.resume nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.study{margin:auto;width:min(1140px,92%);padding:clamp(22px,5vh,56px) 0;color:white}
+.study small{color:var(--c);letter-spacing:1.4px;font-size:13px}
+.study nav,.choices,.study footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
-.study button,.resume button,.resume a,.study a{font-weight:600;font-size:15px;padding:10px 16px;border-radius:24px;border:1px solid #ffffff40}
-.study button:is([aria-current=true],[aria-pressed=true]),.resume button{background:var(--c);border-color:transparent;color:#071629}
-.study a,.resume a{color:var(--c)}
-.study a:hover,.resume a:hover{border-color:var(--c)}
-.resume p{font-size:17px;line-height:1.65;color:var(--soft)}
+.study button,.study a{font-weight:600;font-size:15px;padding:10px 16px;border-radius:24px;border:1px solid #ffffff40}
+.study button:is([aria-current=true],[aria-pressed=true]){background:var(--c);border-color:transparent;color:#071629}
+.study a{color:var(--c)}
+.study a:hover{border-color:var(--c)}
 .study footer{border-top:1px solid var(--line);padding:18px 0}
 .study footer nav{margin-left:auto}
 .study .flip{font-size:26px;padding:0}
@@ -30,19 +28,9 @@
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
 .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .facts dd{margin:0;color:var(--c);font-size:clamp(24px,3vw,38px);font-weight:700}
-.resume{max-width:850px}.resume section{border-bottom:1px solid var(--line);padding:18px 0}.resume section small{display:block;color:var(--c);margin-top:6px}.resume h2{margin:28px 0 12px}.resume section strong{font-size:20px}.resume p{margin:8px 0 16px}
 @media(max-width:760px){
  .study button,.study a{font-size:13px;padding:7px 10px}.study footer nav{margin-left:0}.bars>div{grid-template-columns:65px 1fr 68px;gap:4px;font-size:12px}.rail{grid-template-columns:auto 1fr auto}.rail span{font-size:13px}.choices,.study nav{gap:6px}
 }
-@media print{
- body:has(.resume),#viewer:has(.resume),#inside:has(.resume){display:block!important;position:static!important;background:white!important;color:black!important;height:auto!important;overflow:visible!important;max-height:none!important;backdrop-filter:none}
- #space,#world,.rail,.resume button,.resume nav{display:none!important}
- .resume,.resume *{color:black!important;font-size:10pt!important;margin:0!important;padding:2pt 0!important;line-height:1.2!important}
- .resume h1{font-size:20pt!important}.resume h2{font-size:13pt!important}.resume section{break-inside:avoid}
- .resume h1:after{content:"alexis_enrique97@outlook.com  ·  +52 993 174 1910";display:block;font-size:10pt;letter-spacing:normal;margin:6px 0}
- #viewer::backdrop{background:white}
-}
-
 .breakdown{margin:20px 0 12px}
 .breakdown summary{cursor:pointer;color:var(--c);font-weight:600}
 .breakdown div{overflow:auto}

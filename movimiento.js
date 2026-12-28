@@ -20,7 +20,7 @@
     return;
   }
   const shortcuts=[
-    ['Inicio','index','Alexis Pérez'],['Perfil y CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
+    ['Inicio','index','Alexis Pérez'],['CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
     ['Comunidad','streams','AlexDom104 y directos de Twitch'],['Música','musica','Álbumes y videos'],['Sorteos','sorteos','Fechas y participación'],['Redes','redes','Todos los canales']
   ];
   const menu=document.createElement('dialog');

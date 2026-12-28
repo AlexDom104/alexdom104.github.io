@@ -442,6 +442,25 @@ const resume=[
  ['GAP Promotoría','Marzo 2017 – Junio 2018','Demostración de productos y ventas en Sam’s Club.'],
  ['Abogados Pérez Alonso y Asociados','Abril 2016 – Enero 2017','Apoyo administrativo y gestión documental.']
 ];
-function cvContent(compact){
- return '<article class="resume"><small>Villahermosa, Tabasco · México</small><h1>Alexis Enrique Pérez Escalante</h1><h2>Marketing digital, CRM y automatización</h2><p>Licenciado en Mercadotecnia con experiencia en educación, medios digitales y gestión de comunidades. Integro campañas, formularios y reportes para dar seguimiento a los prospectos.</p><nav>'+contact+'</nav><h2>Experiencia profesional</h2>'+resume.slice(0,compact?3:resume.length).map(([name,date,job])=>'<section><strong>'+name+'</strong><small>'+date+'</small><p>'+job+'</p></section>').join('')+'<h2>Formación y habilidades</h2><p>Licenciatura en Mercadotecnia · Universidad Juárez Autónoma de Tabasco, 2015–2020.</p><p>Herramientas Digitales para Emprendedores y Comunicación Efectiva, UJAT, 2020. Diplomado en Educación Financiera, CONDUSEF, 2021.</p><p>Meta Ads, Google Ads, Bitrix24, Google Apps Script, Google Sheets, WordPress, HTML, CSS, JavaScript, CorelDRAW, Photoshop, Premiere Pro, Illustrator, After Effects, OBS, Blender, Office, Python, Audacity, CapCut, Filmora, Gemini, ChatGPT, Stable Diffusion y Claude.</p><p>Español nativo e inglés intermedio.</p><h2>Intereses</h2><p>Ilustración, edición, música, astronomía, ciencia, cine, inteligencia artificial y videojuegos.</p><button data-action="resume">'+(compact?'Ver currículum completo':'Imprimir CV')+'</button></article>';
+function profileContent(){
+ const section=(heading,summary,body)=>'<details><summary><strong>'+heading+'</strong><span>'+summary+'</span></summary><div class="cv-data">'+body+'</div></details>';
+ const jobs=resume.map(([name,date,job])=>'<section><h3>'+name+'</h3><small>'+date+'</small><p>'+job+'</p></section>').join('');
+ const skills=[
+  ['Marketing y CRM','Meta Ads, Google Ads, Bitrix24, Brevo y Constant Contact.'],
+  ['Web y automatización','WordPress, HTML, CSS, JavaScript, Python, Google Apps Script, Google Sheets y Office.'],
+  ['Diseño e ilustración','CorelDRAW, Photoshop, Illustrator y Blender.'],
+  ['Producción audiovisual','Premiere Pro, After Effects, OBS Studio, Audacity, CapCut y Filmora.'],
+  ['Inteligencia artificial','Gemini, ChatGPT, Stable Diffusion y Claude.']
+ ];
+ return '<header><h2 id="cv-name">Alexis Enrique Pérez Escalante</h2>'+
+  '<p>Licenciado en Mercadotecnia<span>Villahermosa, Tabasco</span></p></header>'+
+  '<p class="cv-intro">Creo campañas y contenido editorial. Conecto anuncios y formularios con el CRM para dar seguimiento a los prospectos y medir resultados.</p>'+
+  section('Experiencia','Marketing digital, redes sociales y edición',jobs)+
+  section('Formación','Mercadotecnia en la UJAT y educación financiera',
+   '<p>Licenciatura en Mercadotecnia · Universidad Juárez Autónoma de Tabasco, 2015–2020.</p><p>Talleres de Herramientas Digitales para Emprendedores y Comunicación Efectiva · UJAT, 2020.</p><p>Diplomado en Educación Financiera · CONDUSEF, 2021.</p>')+
+  section('Herramientas','Meta Ads, Bitrix24, WordPress y CorelDRAW',
+   skills.map(([area,tools])=>'<p><b>'+area+'</b> '+tools+'</p>').join(''))+
+  section('Idiomas e intereses','Español nativo e inglés intermedio',
+   '<p>Me interesan la ilustración, la edición, la música, el cine, la astronomía, la ciencia, la inteligencia artificial y los videojuegos.</p>')+
+  '<footer><a href="mailto:alexis_enrique97@outlook.com">alexis_enrique97@outlook.com</a><button type="button" id="print-profile">Imprimir</button></footer>';
 }
