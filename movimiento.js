@@ -4,6 +4,20 @@
   const community=document.body.dataset.zone==='canal';
   const nav=$('.ap-links');
   if(!nav)return;
+  if(window.self!==window.top){
+    try{
+      if(window.frameElement?.closest('#viewer')){
+        document.querySelector('.ap-bar').hidden=true;
+        document.querySelectorAll('a[href$=".html"]').forEach(a=>{
+          if(a.target!=='_blank')a.target='_top';
+        });
+        window.addEventListener('keydown',e=>{
+          if(e.key==='Escape'&&!document.querySelector('dialog[open]'))window.parent.document.getElementById('close').click();
+        });
+      }
+    }catch{}
+  }
+
   const shortcuts=[
     ['Inicio','index','Alexis Pérez'],['Perfil y CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
     ['Comunidad','streams','AlexDom104 y directos de Twitch'],['Música','musica','Álbumes y videos'],['Sorteos','sorteos','Fechas y participación'],['Redes','redes','Todos los canales']
@@ -49,7 +63,7 @@
   const hero=$('.ap-cover');
   if(!hero)return;
   const actions=community?[
-    ['Directos','Twitch, YouTube y más','streams.html#canales','▶'],
+    ['Directos','Twitch, YouTube y más','#canales','▶'],
     ['Música','Explorar los álbumes','musica.html','♫'],
     ['Sorteos','Canjes y fechas','sorteos.html','✦']
   ]:[

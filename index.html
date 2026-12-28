@@ -1,15 +1,27 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alexis Pérez | Marketing digital y automatización</title><link rel="icon" href="Images/Logo.png"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script></head>
-<body class="ap-site" data-zone="pro"><div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="portafolio.html">Portafolio</a><a href="servicios.html">Servicios</a><a href="musica.html">Música</a></nav></div></div>
-<main class="ap-page">
-<section class="ap-cover"><div class="ap-visual"></div><div class="ap-intro">
-<div class="ap-kicker">Marketing digital · CRM · IA</div>
-<h1>Alexis <em>Pérez.</em></h1>
-<p>Creo campañas y contenidos, conecto formularios con el CRM y mido qué canales generan prospectos.</p>
-<div class="ap-actions"><a class="ap-btn" href="portafolio.html">Ver mi trabajo →</a><a href="streams.html">AlexDom104 · Directos →</a></div></div></section>
-<h2>Proyectos seleccionados</h2><div class="ap-grid"><a class="ap-project" href="portafolio.html#uha"><img src="Images/caso22.jpg" alt=""><strong>UHA Global ↗</strong><small>Meta Ads y automatización</small></a><a class="ap-project" href="portafolio.html#gremol"><img src="Images/caso19.jpg" alt=""><strong>Grupo GREMOL ↗</strong><small>Estrategia de contenidos</small></a><a class="ap-project" href="portafolio.html#radio"><img src="Images/caso17.jpg" alt=""><strong>620 AM Sin Reservas ↗</strong><small>Diseño y edición audiovisual</small></a></div>
-<div class="ap-note"><div class="ap-kicker">Para reclutadores</div><h2>Experiencia y formación</h2><div class="ap-actions"><a href="sobremi.html">Consultar perfil →</a><a href="https://drive.google.com/file/d/1CyQgz-2SyP6HU8hYYtj44xph7-LcJPaK/view?usp=sharing">Abrir CV ↗</a></div></div></main>
-<div class="ap-foot"><span>© Alexis Pérez Escalante</span><a href="https://wa.me/message/HWRBARPCG3FXI1">Hablemos por WhatsApp ↗</a></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101e">
+<title>Alexis Pérez · AlexDom104</title>
+<link rel="icon" href="Images/Logo.png">
+<link rel="stylesheet" href="mapa.css">
+<script defer src="mapa.js"></script>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<main id="world">
+<div id="identity"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></div>
+<button id="back" hidden>← <span>Volver</span></button>
+<button id="motion" aria-label="Pausar movimiento" title="Pausar movimiento">Ⅱ</button>
+<h1 id="heading" class="sr"></h1>
+<div id="stars" aria-labelledby="heading"></div>
+<div id="hint" aria-live="polite"></div>
+</main>
+<dialog id="viewer" aria-labelledby="caption">
+<div class="rail"><button id="close">← Mapa</button><span id="caption"></span><a id="outside" target="_blank" rel="noopener">Abrir aparte ↗</a></div>
+<div id="inside"></div>
+</dialog>
+<noscript><a href="sobremi.html">CV</a> · <a href="canales.html">Streams</a></noscript>
+</body></html>
