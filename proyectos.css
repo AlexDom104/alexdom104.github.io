@@ -154,3 +154,11 @@
 .offer em{font-size:1.12em;font-weight:800;font-style:normal}
 .offer>span:not(.samples){font-size:.62em;text-transform:none}
 .canvas .offer{font-size:clamp(18px,min(5vw,4vh),45px)}
+
+.distribution{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:5%}
+.distribution .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.distribution output{font-size:clamp(20px,2vw,28px);font-weight:700;color:var(--c)}
+.distribution ul{list-style:none;margin:14px 0;padding:0}
+.distribution li{padding:10px 0;border-top:1px solid var(--line);color:var(--soft)}
+.distribution b{display:block;color:white}
+@media(max-width:760px){.distribution{grid-template-columns:1fr;gap:10px}}

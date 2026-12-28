@@ -140,8 +140,36 @@ body:has(#viewer[open]){overflow:hidden}
  #cv-bridge summary{display:block;font-size:12pt!important;margin:9pt 0 5pt;break-after:avoid}
  #cv-bridge details:last-of-type summary span{display:block!important;font-weight:400}
  #cv-bridge details:nth-of-type(2){break-before:page}
+ #cv-bridge .cv-data h3{margin-right:4pt}
  #cv-bridge .cv-data section{margin-bottom:8pt}
  #cv-bridge .cv-data section h3,#cv-bridge .cv-data section small{display:inline}
- #cv-bridge .cv-data section small:before{content:' · '}
- #cv-bridge footer:after{content:"+52 993 174 1910"}
+ #cv-bridge details:first-of-type .cv-data section small:before{content:' · '}
+ #cv-bridge footer{display:none}
+ #cv-bridge header:after{content:"alexis_enrique97@outlook.com  ·  +52 993 174 1910";display:block;font-size:10pt;margin:4pt 0}
+}
+
+#cv-bridge .cv-case{display:inline-block;color:var(--c);font-size:14px;margin-top:-3px}
+#cv-bridge .cv-case:hover{text-decoration:underline}
+@media screen and (min-width:681px){
+ #cv-bridge{padding:15px 28px 12px}
+ #cv-bridge summary{padding:7px 0}
+ #cv-bridge .cv-intro{margin:8px auto 12px}
+}
+@media screen and (min-width:681px) and (max-height:800px){
+ #cv-bridge summary{padding:6px 0}
+}
+@media print{
+ #cv-bridge .cv-case{display:none!important}
+ #cv-bridge details:first-of-type .cv-data section{margin-bottom:5pt}
+ #cv-bridge details:first-of-type p b{display:inline}
+ #cv-bridge details:first-of-type p b:after{content:" · "}
+ #cv-bridge details:not(:first-of-type) .cv-data section small:after{content:" · "}
+ #cv-bridge details:not(:first-of-type) .cv-data section small{display:inline}
+ #cv-bridge details:not(:first-of-type) .cv-data section{margin-bottom:4pt}
+ #cv-bridge details:not(:first-of-type) .cv-data p{margin-bottom:3pt}
+ #cv-bridge details:not(:first-of-type) .cv-data b{display:inline}
+ #cv-bridge details:not(:first-of-type) .cv-data b:after{content:" · "}
+ #cv-bridge details:not(:first-of-type) .cv-data *{font-size:9.5pt!important;line-height:1.14!important}
+ #cv-bridge details:not(:first-of-type) summary{margin:6pt 0 3pt}
+ #cv-bridge .cv-data p{break-inside:avoid}
 }

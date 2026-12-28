@@ -15,10 +15,15 @@ function breakdown(title,columns,rows){
  const content=rows.map(([name,...values])=>'<tr><th scope="row">'+name+'</th>'+values.map(v=>'<td>'+nf(v)+'</td>').join('')+'</tr>').join('');
  return '<details class="breakdown"><summary>'+title+'</summary><div tabindex="0"><table><thead><tr>'+header+'</tr></thead><tbody>'+content+'</tbody></table></div></details>';
 }
-const publications=breakdown('Desglose por canal y mes',['Canal',...gm],[
+const channelRows=[
  ['Web',121,343,501,245],['Facebook',274,476,619,277],['Instagram',270,530,619,273],
- ['TikTok',271,480,611,274],['YouTube',105,195,177,70],['LinkedIn',51,100,128,44],
- ['X',98,312,368,160],['Total',1190,2436,3023,1343]
+ ['X',271,480,611,274],['TikTok',105,195,177,70],['YouTube',51,100,128,44],
+ ['LinkedIn',98,312,368,160]
+];
+const totals=gm.map((_,i)=>channelRows.reduce((sum,row)=>sum+row[i+1],0));
+const channelTotals=channelRows.map(([, ...counts])=>counts.reduce((sum,n)=>sum+n,0));
+const publications=breakdown('Desglose por canal y mes',['Canal',...gm,'Total'],[
+ ...channelRows.map((row,i)=>[...row,channelTotals[i]]),['Total',...totals,totals.reduce((sum,n)=>sum+n,0)]
 ]);
 const ads=breakdown('Comparar los cuatro meses',['Mes','Impresiones','Alcance','Registros'],[
  [uh[0],457560,234745,646],[uh[1],327782,194865,408],[uh[2],994188,499779,587],[uh[3],1205336,523404,904]
@@ -41,7 +46,7 @@ const media={
  "12-4": "12-4.jpg",
  "13-0": "13-0.webp",
  "13-1": "13-1.jpg",
- "13-2": "13-2.jpg",
+ "13-2": "escala-cobre.webp",
  "13-3": "13-3.jpg",
  "13-4": "13-4.webp",
  "13-5": "13-5.webp",
@@ -73,7 +78,7 @@ const media={
  "22-3": "22-3.jpg",
  "23-0": "23-0.jpg",
  "23-1": "23-1.jpg",
- "23-2": "23-2.jpg",
+ "23-2": "uha-mecanica.webp",
  "23-3": "23-3.jpg",
  "23-4": "23-4.jpg",
  "26-24": "26-24.webp",
@@ -177,7 +182,7 @@ const topics={
   hero:['13-0','13-3'],legend:'Planeta Marketiniano y After Food',
   tasks:[
    ['Planeta Marketiniano','Diseñé el logotipo de la agencia, su papelería básica, tarjetas, tickets, volantes, folletos y carteles. También trabajé la animación del logo en 3D y sus aplicaciones digitales.'],
-   ['Red Mundial de Jóvenes Políticos','Como coordinador de prensa en Tabasco preparé variantes del logotipo para medios digitales, convocatorias y materiales de difusión. También realicé cobertura audiovisual.'],
+   ['Red Mundial de Jóvenes Políticos','Como coordinador de prensa en Tabasco preparé variantes del logotipo para medios digitales, convocatorias y materiales de difusión. También realicé cobertura audiovisual y difundí iniciativas como «Hora de ayudar», una convocatoria de voluntariado por la emergencia estatal.'],
    ['Marcas y organizaciones','Adapté símbolos, tipografía y color al giro de cada proyecto, desde negocios de comida y belleza hasta bienes raíces y organizaciones juveniles.']
   ],
   groups:{
@@ -270,7 +275,7 @@ const topics={
  },
  enfoque:{
   name:'Cómo trabajo',role:'Alexis Enrique Pérez Escalante',date:'Mercadotecnia · Villahermosa, Tabasco',
-  intro:'Soy práctico, directo y autodidacta. Me gusta pensar, diseñar y construir herramientas. Antes de empezar un proyecto, aclaro qué se busca, qué voy a entregar y cómo vamos a medirlo.',
+  intro:'Soy práctico, directo y autodidacta. Prefiero trabajar a distancia y estoy abierto a colaborar de forma presencial o híbrida. Al empezar, acordamos qué necesitamos resolver, qué voy a entregar y cómo mediremos el resultado.',
   hero:['26-25'],legend:'AlexDom104',
   tasks:[
    ['Por proyecto','Como freelance acuerdo entregables, fechas, revisiones y honorarios por proyecto, hora o periodo. Organizo mis tiempos para cumplir con el alcance acordado.'],
@@ -280,6 +285,53 @@ const topics={
   groups:{'Marca personal':[['26-25','AlexDom104','Identidad de mi proyecto personal.']]}
  }
 };
+// Piezas individuales de las ediciones anteriores del portafolio.
+const archive={
+ identidad:{
+  'Marcas e ilustración':[
+   ['planeta-tierra','Planeta Marketiniano · Tierra','Primera variante con el globo terráqueo y un anillo.'],
+   ['planeta-papeleria','Planeta Marketiniano · Aplicación','Una composición cuadrada con las diagonales y los colores de la agencia.'],
+   ['honda-classic','The Honda Classic','Emblema de inspiración mecánica con pistones y llaves cruzadas.'],
+   ['mordern-house','Mordern House','Composición tipográfica y símbolo de vivienda.'],
+   ['frica','Frica','Símbolo de una gota enmarcada por tres colores.'],
+   ['guglar','Guglar','Logotipo ilustrado para una marca de servicios escolares.'],
+   ['iguana','Iguana','Ilustración de perfil construida con líneas y planos de color.']
+  ],
+  'Prensa y eventos':[
+   ['rmjp-cunduacan','Toma de protesta · Cunduacán','Convocatoria para la transmisión de la Red Mundial de Jóvenes Políticos.'],
+   ['rmjp-invitado','Celebrando con la Red · Invitado','Presentación del invitado y horario de la transmisión en Facebook Live.'],
+   ['rmjp-programa','Celebrando con la Red · Programa','Agenda de actividades de la edición 2019–2020.']
+  ]
+ },
+ anuncios:{
+  'Pozolazo':[
+   ['pozolazo-local','Antes de abrir','Anuncio de apertura en el espacio urbano de Villahermosa.'],
+   ['pozolazo-vaso','La felicidad es un pozolazo','Fotografía del envase con el mensaje de la marca.'],
+   ['pozolazo-ciudad','Un momento Pozolazo','El producto en primer plano y la ciudad como fondo.']
+  ],
+  'Archivo gráfico':[
+   ['canos-fest','Cano’s Fest','Invitación con motivos tropicales y tipografía de alto contraste.'],
+   ['planeta-formatos','Planeta Marketiniano · Formatos de impresión','Anuncio de archivo. El precio y los datos de la pieza corresponden a la campaña original.']
+  ]
+ },
+ uha:{
+  'Otras campañas':[
+   ['uha-home','Home Care en español','Una segunda versión para el programa de cuidados en casa, con énfasis en el acompañamiento.'],
+   ['uha-pasantia','Pasantía de asistente médico','Comunicación de las prácticas del programa de asistencia médica.']
+  ]
+ },
+ marca:{'Archivo de marca':[['avatar-inicial','AlexDom104 · Avatar anterior','Versión con retrato y firma del canal, previa al avatar ilustrado.']]},
+ ia:{'Retratos de archivo':[
+  ['ia-automovil','Escena en carretera','Retrato de cuerpo entero con automóvil y luz natural.'],
+  ['ia-ilustracion','Personaje ilustrado','Estudio de pose y vestuario con acabado ilustrado.'],
+  ['ia-armadura','Retrato con armadura','Variación de vestuario y textura en un entorno de ciencia ficción.']
+ ]}
+};
+for(const [id,groups] of Object.entries(archive)){
+ Object.assign(topics[id].groups,groups);
+ for(const entries of Object.values(groups))for(const [key] of entries)media[key]=key+'.webp';
+}
+
 const followers=[
  ['Instagram',1723,2125,2393,2661,100716],['Facebook',4891,4900,4922,4944,211302],
  ['TikTok',287,340,375,410,53000],['YouTube',11,12,13,15,2779],['LinkedIn',5,5,6,7,5282],['X',289,295,299,307,12000]
@@ -288,10 +340,10 @@ const reports={
  gremol:[
   ['Producción y distribución','Una nota, un video o una fotonota cuentan como una pieza. Si la publiqué en cinco canales, registré cinco enlaces. En promedio, cada pieza llegó a cuatro canales.',
    switcher('Producción',[
-    ['Publicaciones',bars('Publicaciones por mes',gm,[1190,2436,3023,1343])],
+    ['Publicaciones',bars('Publicaciones por mes',gm,totals)],
     ['Originales',bars('Piezas producidas',gm,[277,599,783,357])],
-    ['Canales',bars('Publicaciones acumuladas',['Web','Facebook','Instagram','TikTok','YouTube','LinkedIn','X'],[1210,1646,1692,1636,547,323,938])]
-   ])+publications+breakdown('Distribución por pieza',['Mes','Piezas','Publicaciones','Promedio'],gm.map((mes,i)=>[mes,[277,599,783,357][i],[1190,2436,3023,1343][i],['4.3×','4.1×','3.9×','3.8×'][i]]))],
+    ['Canales',bars('Publicaciones acumuladas',channelRows.map(row=>row[0]),channelTotals)]
+   ])+publications+breakdown('Distribución por pieza',['Mes','Piezas','Publicaciones','Promedio'],gm.map((mes,i)=>[mes,[277,599,783,357][i],totals[i],['4.3×','4.1×','3.9×','3.8×'][i]]))],
   ['Audiencia orgánica','Instagram pasó de 1,723 a 2,661 seguidores. Durante este periodo las cuentas crecieron sin publicidad pagada.',
    switcher('Seguidores por red',followers.map(([n,...v])=>[n,bars('Seguidores en '+n,gm,v.slice(0,4))]))+breakdown('Seguidores y máximo de vistas',['Red',...gm,'Vistas máx.'],followers)]
  ],
@@ -331,6 +383,41 @@ const disciplines=[
  ['Desarrollo web','Crear, mantener y optimizar sitios, gestores de contenido y complementos.'],
  ['Relaciones públicas','Coordinar la comunicación institucional, los medios y los eventos.']
 ];
+function projectMethod(section){
+ const formats=[
+  ['Web','Nota con contexto y fotografías.'],['Facebook','Texto breve y enlace a la nota.'],
+  ['Instagram','Carrusel o reel con los puntos principales.'],['TikTok','Video vertical con un inicio breve.'],
+  ['YouTube','Clip con título y descripción.'],['LinkedIn','Síntesis para una audiencia profesional.'],
+  ['X','Titular y datos clave en un hilo.']
+ ];
+ const picker='<div class="distribution"><div><h3>Una idea en varios canales</h3><p>Por ejemplo, una entrevista puede convertirse en una nota, un carrusel y un video. Elige dónde publicarla para ver qué prepararía para cada canal.</p><div class="filters">'+
+ formats.map(([name],i)=>'<button data-platform="'+i+'" aria-pressed="'+(i<3)+'">'+name+'</button>').join('')+
+ '</div></div><div class="demo"><output aria-live="polite"></output><ul>'+formats.map(([name,text])=>'<li><b>'+name+'</b> '+text+'</li>').join('')+'</ul><button data-next="gremol">Ver el caso de GREMOL →</button></div></div>';
+ return '<div id="process" tabindex="-1">'+section('Del encargo a la entrega',steps(
+  ['Definir el objetivo','Acordamos el público, el mensaje, los canales y el resultado esperado. Si se trata de una vacante, primero reviso las funciones del puesto para hablar de compensación.'],
+  ['Planear y producir','Preparo el calendario editorial, los textos y los formatos. En un proyecto mensual comparto la propuesta antes de iniciar el siguiente mes.'],
+  ['Revisar y publicar','Acordamos las rondas de cambios. Con las piezas aprobadas, programo las publicaciones, atiendo comentarios y doy seguimiento a la comunidad.'],
+  ['Medir y ajustar','Registro los enlaces y comparo el alcance, las interacciones y los registros. En campañas de captación verifico los formularios en el CRM y preparo el informe de resultados.']
+ ))+'</div><div id="channels" tabindex="-1">'+section('Contenido y publicaciones',picker)+'</div>'+
+ section('Qué acordamos antes de empezar','<div class="duties"><div><h3>Alcance y pagos</h3><p>Dejamos por escrito las piezas originales, adaptaciones, formatos, fechas de entrega, anticipo y calendario de pagos. Si hay una urgencia o cambios adicionales, revisamos el costo antes de avanzar.</p></div><div><h3>Publicidad</h3><p>La propuesta separa mis honorarios por configurar y gestionar las campañas del presupuesto que el cliente destina a las plataformas publicitarias.</p></div></div>');
+}
+function wireDistribution(container){
+ const panel=container.querySelector('.distribution');
+ if(!panel)return;
+ const platforms=[...panel.querySelectorAll('[data-platform]')];
+ function update(){
+  const picked=platforms.map(b=>b.getAttribute('aria-pressed')==='true');
+  panel.querySelectorAll('li').forEach((item,i)=>item.hidden=!picked[i]);
+  const n=picked.filter(Boolean).length;
+  panel.querySelector('output').textContent='1 contenido · '+n+(n===1?' publicación':' publicaciones');
+ }
+ platforms.forEach(btn=>btn.onclick=()=>{
+  btn.setAttribute('aria-pressed',btn.getAttribute('aria-pressed')!=='true');
+  update();
+ });
+ update();
+}
+
 function openProject(id,box){
  const project=topics[id],{name,role,date,intro,hero,legend,groups,tasks}=project;
  const pieces=Object.entries(groups).flatMap(([group,items])=>items.map(([file,title,text])=>({file,title,text,group})));
@@ -355,16 +442,17 @@ function openProject(id,box){
   const index=pieces.findIndex(x=>x.file===file);
   return '<button class="cover" data-piece="'+index+'" aria-label="Ampliar '+pieces[index].title+'">'+art(pieces[index])+'</button>';
  }).join('');
- const actions='<nav class="shortcuts">'+(showGallery?'<button data-jump="work">Ver piezas ↓</button>':'')+'<button data-jump="tasks">'+(showGallery?'Mis actividades':'Cómo colaboro')+' ↓</button>'+(stat?'<button data-jump="stats">Resultados ↓</button>':'')+'</nav>';
+ const actions='<nav class="shortcuts">'+(showGallery?'<button data-jump="work">Ver piezas ↓</button>':'<button data-jump="process">Proceso ↓</button><button data-jump="channels">Probar canales ↓</button>')+'<button data-jump="tasks">'+(showGallery?'Mis actividades':'Cómo colaboro')+' ↓</button>'+(stat?'<button data-jump="stats">Resultados ↓</button>':'')+'</nav>';
  const results=stat?'<div id="stats" tabindex="-1">'+section('Resultados','<p>'+stat[0]+(id==='gremol'?' · * Febrero incluye aproximadamente 14 días.':'')+'</p>'+figures(...stat.slice(1))+reports[id].map(([h,t,demo])=>'<div class="report"><div><h3>'+h+'</h3><p>'+t+'</p></div><div class="demo">'+demo+'</div></div>').join(''))+'</div>':'';
  const filters=['Todas',...Object.keys(groups)].map((g,i)=>'<button data-filter="'+i+'" aria-pressed="'+!i+'">'+g+'</button>').join('');
  const gallery='<div id="work" tabindex="-1">'+section('Piezas del proyecto','<nav class="filters" aria-label="Filtrar piezas">'+filters+'</nav><div class="pieces"></div>')+'</div>';
- const about=id!=='enfoque'?'':section('Quién hace qué','<p>Al definir un puesto, separo las funciones de cada disciplina. Así podemos acordar prioridades, responsabilidades y recursos desde el inicio.</p>'+steps(...disciplines))+
+ const about=id!=='enfoque'?'':projectMethod(section)+section('Quién hace qué','<p>Al definir un puesto, separo las funciones de cada disciplina. Así podemos acordar prioridades, responsabilidades y recursos desde el inicio.</p>'+steps(...disciplines))+
  section('Trabajemos juntos','<p>Busco proyectos con objetivos claros y espacio para proponer soluciones. Me interesa combinar estrategia, diseño y herramientas digitales en un equipo que valore el trabajo y sus resultados.</p><p>AlexDom104 · @AlexDom104 · AlexDom104.Oficial · AlexDom104#0411</p>');
  box.innerHTML='<article class="study" data-project="'+id+'"><header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div><figure><div class="feature">'+heroArt+'</div><figcaption>'+legend+'</figcaption></figure></header>'+
  (showGallery?gallery:'')+'<div id="tasks" tabindex="-1">'+section(showGallery?'Mis actividades':'Cómo colaboro',activity)+'</div>'+(showGallery?results:about)+
  '<footer><button data-next="'+next+'">'+(showGallery?'Siguiente · '+topics[next].name:'Explorar identidad visual')+' →</button><nav>'+contact+'</nav></footer></article>'+
  '<dialog id="detail" aria-labelledby="piece-title"><div class="light-tools"><span id="counter"></span><button id="enlarge">Ampliar +</button><button id="dismiss">Cerrar ×</button></div><div class="canvas"></div><div class="light-caption"><button id="previous" aria-label="Pieza anterior">‹</button><div aria-live="polite"><strong id="piece-title"></strong><span id="description"></span></div><button id="next" aria-label="Pieza siguiente">›</button></div></dialog>';
+ if(id==='enfoque')wireDistribution(box);
  let selected=pieces,active=0,start;
  const light=$('detail'),surface=light.querySelector('.canvas');
  function filter(i){
@@ -429,38 +517,74 @@ function openProject(id,box){
 
 
 const resume=[
- ['Innovation Workshop','Agosto 2026 – Actualidad','Community Manager y automatización con IA. Monitoreo de 30 cuentas de Meta, análisis de opiniones e informes de comunidad.'],
- ['Grupo Tecnopack','Junio – Agosto 2026','Asesoría de marketing, diseño de propuestas, gestión de redes y campañas en Meta Ads.'],
- ['UHA Global','Julio 2025 – Abril 2026','Administrador de Marketing. Integración de Facebook Lead Ads y Bitrix24. Registro de 2,545 prospectos en cuatro meses.'],
- ['Grupo GREMOL','Enero 2024 – Febrero 2025','Community Manager y gestor web. Redacción de notas políticas y regionales, diseño de publicaciones, edición de video y gestión de WordPress para Guinda y En Cambio Diario.'],
- ['620 AM Sin Reservas','Agosto 2022 – Enero 2024','Jefe de Edición. Dirección de cobertura digital, edición audiovisual y apoyo a producción en vivo.'],
- ['AlexDom104','Enero 2022 – Actualidad','Streamer y creador de contenido. Producción en vivo, diseño de identidad y edición de clips.'],
- ['DEPEC Seminuevos','Junio 2020 – Diciembre 2021','Diseño de catálogos, fotografía de vehículos y producción de videos promocionales.'],
- ['RMJP Tabasco','Agosto 2019 – Diciembre 2020','Coordinación de prensa y cobertura audiovisual.'],
- ['Universidad Juárez Autónoma de Tabasco','Febrero – Diciembre 2019','Asistente de investigación durante el servicio social.'],
- ['GAP Promotoría','Agosto 2018 – Enero 2019','Líder de promotoría en Sam’s Club.'],
- ['GAP Promotoría','Marzo 2017 – Junio 2018','Demostración de productos y ventas en Sam’s Club.'],
- ['Abogados Pérez Alonso y Asociados','Abril 2016 – Enero 2017','Apoyo administrativo y gestión documental.']
+ ['Innovation Workshop','Agosto 2026 – Actualidad','Community Manager y automatización con IA · Remoto',
+ 'Monitoreo 30 cuentas de Facebook e Instagram. Respondo mensajes y comentarios, participo en el manejo de crisis y preparo informes semanales y mensuales sobre la opinión de la comunidad. Automatizo procesos con Apps Script, Python y Claude.'],
+ ['Grupo Tecnopack','Junio – Agosto 2026','Asesor de marketing · Remoto',
+ 'Preparé diseños y maquetas para presentaciones a clientes. Gestioné campañas en Meta Ads y contenidos en Facebook, Instagram, TikTok y LinkedIn.'],
+ ['UHA Global','Julio 2025 – Abril 2026','Administrador de marketing · Estados Unidos, remoto',
+ 'Gestioné campañas en Meta y Google, correos segmentados en Brevo y Constant Contact y mantenimiento web. Conecté Facebook Lead Ads con Bitrix24 mediante Apps Script. El CRM recibió 2,545 prospectos entre noviembre de 2025 y febrero de 2026.','uha'],
+ ['Grupo GREMOL','Enero 2024 – Febrero 2025','Community Manager y gestor web · Remoto',
+ 'Redacté notas para Revista Guinda y En Cambio Diario en Tabasco y Quintana Roo. Diseñé publicaciones, edité videos y administré WordPress. Registré enlaces y medí la audiencia orgánica en seis redes.','gremol'],
+ ['Grupo Multimedios · 620 AM Sin Reservas','Agosto 2022 – Enero 2024','Jefe de Edición',
+ 'Dirigí la mesa digital de noticias locales, nacionales e internacionales. Produje recursos gráficos y audiovisuales, cubrí al operador de radio y apoyé la producción de programas en vivo.','radio'],
+ ['AlexDom104','Enero 2022 – Actualidad','Streamer y creador de contenido tecnológico',
+ 'Produzco y conduzco directos, gestiono la interacción con la comunidad y edito clips para redes. Configuro transmisiones simultáneas, alertas y sorteos. También exploro la producción con IA y la distribución musical digital.','marca'],
+ ['DEPEC Seminuevos','Junio 2020 – Diciembre 2021','Diseñador gráfico junior',
+ 'Fotografié el inventario vehicular y preparé catálogos digitales, volantes y videos promocionales. Administré las publicaciones en redes y en el portal web.'],
+ ['Red Mundial de Jóvenes Políticos Tabasco','Agosto 2019 – Diciembre 2020','Coordinador de medios y prensa',
+ 'Realicé coberturas audiovisuales y diseñé materiales para prensa regional, convocatorias y encuentros. En junio de 2020 impartí la ponencia «Marketing en tiempos de pandemia».','identidad'],
+ ['Universidad Juárez Autónoma de Tabasco','Febrero – Diciembre 2019','Asistente de investigación · Servicio social',
+ 'Elaboré oficios, organicé archivos de bases de datos y apoyé investigaciones académicas bajo supervisión docente.'],
+ ['GAP Promotoría · Sam’s Club','Agosto 2018 – Enero 2019','Líder de promotoría',
+ 'Capacité y coordiné al equipo de promotoría. Di seguimiento a los indicadores de ventas y a la atención al cliente.'],
+ ['GAP Promotoría','Marzo 2017 – Junio 2018','Demostrador de ventas',
+ 'Realicé demostraciones, degustaciones y activaciones de marca para impulsar la venta de productos en el punto de venta.'],
+ ['Abogados Pérez Alonso y Asociados','Abril 2016 – Enero 2017','Asistente administrativo',
+ 'Capturé datos administrativos y financieros, organicé expedientes y brindé apoyo con Microsoft Office.']
+];
+const education=[
+ ['2015 – 2020','Licenciatura en Mercadotecnia','Universidad Juárez Autónoma de Tabasco · División Académica de Ciencias Económico Administrativas.'],
+ ['Febrero – mayo 2021','Diplomado en Educación Financiera','CONDUSEF.'],
+ ['2020','Análisis y emprendimiento','Encuestas y Cubos Dinámicos del INEGI y Herramientas Digitales para Emprendedores, en la UJAT.'],
+ ['2020','Comunicación y desarrollo profesional','Comunicación Efectiva, Emprende como Freelance y Preparándote para el Mercado Laboral.'],
+ ['2018','Marketing e innovación','V Simposio Internacional de Marketing, Agroindustria y Turismo. Curso-taller WakeUpBrain sobre herramientas y metodología para la innovación, 10 horas.'],
+ ['2017 – 2020','Talleres complementarios de la UJAT','Kick boxing, Primer Respondiente en Primeros Auxilios (4 horas) y Taller de Cómic del Centro de Desarrollo de las Artes.']
+];
+const participation=[
+ ['Junio 2020 · Ponente','Marketing en tiempos de pandemia','Impartí una ponencia de dos horas por Zoom para la Red Mundial de Jóvenes Políticos Tabasco.'],
+ ['Abril 2019 · Participante','Ideal Bike en Jalisco Talent Land','Participé en las actividades de Startup Garden con Ideal Bike en Expo Guadalajara, del 22 al 26 de abril.'],
+ ['Octubre 2017 · Investigación','Comercio en el Centro Histórico de Villahermosa','Participé en la elaboración de un diagnóstico sobre la posible reubicación de vendedores ambulantes. El estudio de la UJAT con el sector público tuvo una duración de 180 horas.']
 ];
 function profileContent(){
  const section=(heading,summary,body)=>'<details><summary><strong>'+heading+'</strong><span>'+summary+'</span></summary><div class="cv-data">'+body+'</div></details>';
- const jobs=resume.map(([name,date,job])=>'<section><h3>'+name+'</h3><small>'+date+'</small><p>'+job+'</p></section>').join('');
+ const timeline=rows=>rows.map(([date,title,summary])=>'<section><small>'+date+'</small><h3>'+title+'</h3><p>'+summary+'</p></section>').join('');
+ const jobs=resume.map(([name,date,role,job,key])=>'<section><h3>'+name+'</h3><small>'+date+'</small><p><b>'+role+'</b>'+job+'</p>'+(key?'<a class="cv-case" href="#'+key+'">Ver trabajos de '+name+' →</a>':'')+'</section>').join('');
  const skills=[
-  ['Marketing y CRM','Meta Ads, Google Ads, Bitrix24, Brevo y Constant Contact.'],
-  ['Web y automatización','WordPress, HTML, CSS, JavaScript, Python, Google Apps Script, Google Sheets y Office.'],
-  ['Diseño e ilustración','CorelDRAW, Photoshop, Illustrator y Blender.'],
-  ['Producción audiovisual','Premiere Pro, After Effects, OBS Studio, Audacity, CapCut y Filmora.'],
-  ['Inteligencia artificial','Gemini, ChatGPT, Stable Diffusion y Claude.']
+  ['Marketing y análisis','Meta Business Suite, Meta Ads, Google Ads, Google Analytics, SEO y redacción publicitaria.'],
+  ['CRM, correo y automatización','Bitrix24, Brevo, Constant Contact, Google Apps Script, Google Sheets e integración de APIs.'],
+  ['Desarrollo web y CMS','WordPress, Wix, CM Moto, HTML y CSS. Nivel básico de JavaScript, Python y Apps Script. También desarrollo proyectos personales en C#.'],
+  ['Diseño e ilustración','CorelDRAW, Photoshop, Illustrator, Canva y nociones de modelado y renderizado 3D en Blender.'],
+  ['Producción audiovisual','Premiere Pro, After Effects, Audition, OBS Studio, Streambot, Audacity, CapCut y Filmora.'],
+  ['Inteligencia artificial','ChatGPT, Codex, Claude Code, Gemini, Antigravity, Stable Diffusion, Suno, Qwen3, DeepSeek, Copilot y Kimi.'],
+  ['Ofimática y nube','Word, Excel, PowerPoint, OneDrive, Google Drive e IONOS.'],
+  ['Plataformas','Facebook, Instagram, LinkedIn, X, TikTok, YouTube, Twitch y distribución musical digital.']
  ];
+ const strengths=[
+  ['Coordinación de equipos','He liderado equipos de promotoría y una mesa de redacción. Organizo prioridades y entregas entre áreas creativas, técnicas y comerciales.'],
+  ['Análisis de datos','Comparo los resultados que reporta cada plataforma con los enlaces publicados y los registros que llegan al CRM.'],
+  ['Trabajo remoto','Organizo calendarios, documento avances y acuerdo los tiempos de revisión con clientes y equipos. Prefiero el trabajo remoto y estoy abierto a esquemas mixtos o presenciales.'],
+  ['Aprendizaje autodidacta','Aprendo herramientas al construir soluciones concretas, desde el diseño de una campaña hasta la automatización de sus reportes.']
+ ];
+ const list=items=>items.map(([area,tools])=>'<p><b>'+area+'</b>'+tools+'</p>').join('');
  return '<header><h2 id="cv-name">Alexis Enrique Pérez Escalante</h2>'+
   '<p>Licenciado en Mercadotecnia<span>Villahermosa, Tabasco</span></p></header>'+
-  '<p class="cv-intro">Creo campañas y contenido editorial. Conecto anuncios y formularios con el CRM para dar seguimiento a los prospectos y medir resultados.</p>'+
-  section('Experiencia','Marketing digital, redes sociales y edición',jobs)+
-  section('Formación','Mercadotecnia en la UJAT y educación financiera',
-   '<p>Licenciatura en Mercadotecnia · Universidad Juárez Autónoma de Tabasco, 2015–2020.</p><p>Talleres de Herramientas Digitales para Emprendedores y Comunicación Efectiva · UJAT, 2020.</p><p>Diplomado en Educación Financiera · CONDUSEF, 2021.</p>')+
-  section('Herramientas','Meta Ads, Bitrix24, WordPress y CorelDRAW',
-   skills.map(([area,tools])=>'<p><b>'+area+'</b> '+tools+'</p>').join(''))+
+  '<p class="cv-intro">Gestiono comunidades, diseño campañas y produzco contenido editorial. Conecto anuncios y formularios con el CRM para dar seguimiento a los prospectos y medir resultados.</p>'+
+  section('Experiencia','Marketing, medios y automatización',jobs)+
+  section('Formación','Licenciatura, diplomado y talleres',timeline(education))+
+  section('Participaciones','Ponencia, Ideal Bike e investigación',timeline(participation))+
+  section('Herramientas','Publicidad, CRM, diseño, web e IA',list(skills))+
+  section('Competencias','Liderazgo, análisis y trabajo remoto',list(strengths))+
   section('Idiomas e intereses','Español nativo e inglés intermedio',
-   '<p>Me interesan la ilustración, la edición, la música, el cine, la astronomía, la ciencia, la inteligencia artificial y los videojuegos.</p>')+
+   '<p>Estimo mi comprensión lectora y auditiva en inglés entre el 60 y el 65 %. Sigo desarrollando la conversación.</p><p>Me interesan la ilustración, la edición, la música, el cine, la astronomía, la ciencia, la inteligencia artificial y los videojuegos.</p>')+
   '<footer><a href="mailto:alexis_enrique97@outlook.com">alexis_enrique97@outlook.com</a><button type="button" id="print-profile">Imprimir</button></footer>';
 }
