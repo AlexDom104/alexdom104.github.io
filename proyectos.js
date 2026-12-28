@@ -161,6 +161,18 @@ const topics={
    'Institución':[['22-0','UHA Educación en Línea','Identidad institucional aplicada a los contenidos.']]
   }
  },
+ iw:{
+  name:'Innovation Workshop (IW)',role:'Community Manager y automatización con IA',date:'3 de agosto de 2026 – Presente · Remoto',
+  intro:'En Innovation Workshop monitoreo 30 cuentas activas de Facebook e Instagram, atiendo mensajes y comentarios, participo en el manejo de crisis y elaboro reportes semanales y mensuales sobre la opinión de la comunidad. Además automatizo procesos internos combinando Python, Google Apps Script e inteligencia artificial.',
+  hero:[],legend:'Operación en curso · Confidencialidad de clientes',
+  tasks:[
+   ['Monitoreo de 30 cuentas de Meta','Seguimiento diario de páginas de Facebook y perfiles de Instagram (evolución documentada de 20 a 30 cuentas activas), revisando actividad, menciones y mensajes entrantes.'],
+   ['Comunidad y manejo de crisis','Respuesta oportuna a mensajes y comentarios, moderación de incidencias sensibles y escalamiento coordinado para proteger la reputación digital de cada marca.'],
+   ['Análisis de sentimiento y reportes','Elaboración de reportes semanales y mensuales de monitoreo y percepción de la audiencia para orientar decisiones editoriales y de atención.'],
+   ['Automatización con IA y código','Desarrollo de automatizaciones de procesos internos mediante Google Apps Script, Python y vibecoding con Claude / Claude Code para agilizar flujos repetitivos.']
+  ],
+  groups:{}
+ },
  radio:{
   name:'620 AM Sin Reservas',role:'Jefe de Edición',date:'Agosto 2022 – Enero 2024 · Grupo Multimedios',
   intro:'Dirigí la cobertura digital de la emisora en Tabasco. Combiné la edición de noticias de última hora con la producción de los programas en vivo.',
@@ -366,11 +378,21 @@ const reports={
   ['Redes sin pauta','Del 8 de diciembre de 2025 al 7 de marzo de 2026, los reels generaron el 85.9 % de las visualizaciones y el 87.1 % de las interacciones en Instagram. El 96.4 % del alcance de Facebook fue de audiencia nueva.',
    figures(['181,621','Vistas en Instagram'],['1,896,005','Vistas en Facebook'],['3,377','Vistas en YouTube'])+
    breakdown('Detalle de los 90 días',['Plataforma','Febrero','Dato destacado'],[['Instagram','55,964 de alcance','181,621 vistas'],['Facebook',355222,'+134 % de vistas'],['YouTube','3,377 vistas','+10 suscriptores'],['TikTok',563,'98.5 % de alcance orgánico']])]
+ ],
+ iw:[
+  ['Operación en curso','Trabajo remoto enfocado en seguimiento diario de comunidades en Meta y optimización de flujos internos. Las capturas y tableros internos de las cuentas gestionadas se mantienen privados por confidencialidad.',
+   steps(
+    ['Monitoreo continuo','Revisión diaria de 30 cuentas de Facebook e Instagram para detectar conversaciones relevantes y comentarios prioritarios.'],
+    ['Atención y manejo de crisis','Seguimiento a mensajes y respuestas con protocolos claros de moderación y escalamiento.'],
+    ['Reportes de opinión','Consolidación semanal y mensual del sentimiento de la comunidad y hallazgos clave.'],
+    ['Automatización con IA','Scripts en Python y Google Apps Script asistidos con Claude para reducir carga operativa manual.']
+   )]
  ]
 };
 const highlights={
  gremol:['Noviembre 2024 – Febrero 2025',['2,016','Piezas originales'],['7,992','Publicaciones'],['+54.4 %','Seguidores en Instagram']],
- uha:['Noviembre 2025 – Febrero 2026',['2,545','Prospectos en CRM'],['2,984,866','Impresiones'],['904','Registros en febrero']]
+ uha:['Noviembre 2025 – Febrero 2026',['2,545','Prospectos en CRM'],['2,984,866','Impresiones'],['904','Registros en febrero']],
+ iw:['3 de agosto de 2026 – Presente · Remoto',['30','Cuentas de Meta monitoreadas'],['Semanal / mensual','Reportes y sentimiento'],['IA + Código','Apps Script, Python y Claude']]
 };
 const disciplines=[
  ['Mercadotecnia','Definir estrategia, posicionamiento y captación.'],
@@ -422,24 +444,25 @@ function openProject(id,box){
  const project=topics[id],{name,role,date,intro,hero,legend,groups,tasks}=project;
  const pieces=Object.entries(groups).flatMap(([group,items])=>items.map(([file,title,text])=>({file,title,text,group})));
  const stat=highlights[id],list=maps.folio[2].map(b=>b[1]),idx=list.indexOf(id);
- const showGallery=id!=='enfoque';
- const caseBadge=showGallery?' ('+(idx+1)+'/'+list.length+')':'';
+ const isPortfolioCase=id!=='enfoque';
+ const hasGallery=isPortfolioCase && pieces.length>0;
+ const caseBadge=isPortfolioCase?' ('+(idx+1)+'/'+list.length+')':'';
  const journey='<nav class="cv-journey" aria-label="Secuencia del recorrido profesional">'+
   '<button type="button" data-next="cv">CV</button><span aria-hidden="true">→</span>'+
-  '<button type="button" data-next="folio"'+(showGallery?' aria-current="step"':'')+'>1. Portafolio'+caseBadge+'</button><span aria-hidden="true">→</span>'+
+  '<button type="button" data-next="folio"'+(isPortfolioCase?' aria-current="step"':'')+'>1. Portafolio'+caseBadge+'</button><span aria-hidden="true">→</span>'+
   '<button type="button" data-next="servicios.html">2. Servicios</button><span aria-hidden="true">→</span>'+
   '<button type="button" data-next="enfoque"'+(id==='enfoque'?' aria-current="step"':'')+'>3. Cómo trabajo</button><span aria-hidden="true">→</span>'+
   '<a href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener">4. WhatsApp ↗</a>'+
  '</nav>';
  let seqFooter='';
- if(showGallery){
+ if(isPortfolioCase){
   const prevId=idx>0?list[idx-1]:'folio';
   const prevLabel=idx>0?'← Anterior · '+topics[prevId].name:'← Mapa de Portafolio';
   const isLast=idx===list.length-1;
   const nextId=isLast?'servicios.html':list[idx+1];
   const nextLabel=isLast?'Siguiente paso · Servicios y Cotizador →':'Siguiente ('+(idx+2)+'/'+list.length+') · '+topics[nextId].name+' →';
   const jumpBtn=isLast
-   ?'<button type="button" class="seq-stage" data-next="folio">Ver los 8 casos</button>'
+   ?'<button type="button" class="seq-stage" data-next="folio">Ver los '+list.length+' casos</button>'
    :'<button type="button" class="seq-stage" data-next="servicios.html">Paso 2 · Ir a Servicios →</button>';
   seqFooter='<footer class="study-seq"><div class="seq-controls"><button type="button" data-next="'+prevId+'">'+prevLabel+'</button><button type="button" class="seq-primary" data-next="'+nextId+'">'+nextLabel+'</button>'+jumpBtn+'</div><nav>'+contact+'</nav></footer>';
  }else{
@@ -464,14 +487,17 @@ function openProject(id,box){
   const index=pieces.findIndex(x=>x.file===file);
   return '<button class="cover" data-piece="'+index+'" aria-label="Ampliar '+pieces[index].title+'">'+art(pieces[index])+'</button>';
  }).join('');
- const actions='<nav class="shortcuts">'+(showGallery?'<button data-jump="work">Ver piezas ↓</button>':'<button data-jump="process">Proceso ↓</button><button data-jump="channels">Probar canales ↓</button>')+'<button data-jump="tasks">'+(showGallery?'Mis actividades':'Cómo colaboro')+' ↓</button>'+(stat?'<button data-jump="stats">Resultados ↓</button>':'')+'</nav>';
- const results=stat?'<div id="stats" tabindex="-1">'+section('Resultados','<p>'+stat[0]+(id==='gremol'?' · * Febrero incluye aproximadamente 14 días.':'')+'</p>'+figures(...stat.slice(1))+reports[id].map(([h,t,demo])=>'<div class="report"><div><h3>'+h+'</h3><p>'+t+'</p></div><div class="demo">'+demo+'</div></div>').join(''))+'</div>':'';
+ const leadVisual=heroArt
+  ?'<figure><div class="feature">'+heroArt+'</div><figcaption>'+legend+'</figcaption></figure>'
+  :'<aside class="iw-card" aria-label="Resumen operativo de Innovation Workshop"><span class="iw-pill">● En curso · Desde el 3 de agosto de 2026</span><strong>30 cuentas de Meta</strong><p>Monitoreo continuo de Facebook e Instagram, manejo de crisis, análisis de opinión y automatización con Python, Google Apps Script y Claude.</p><div class="iw-tags"><span>Meta Business Suite</span><span>Apps Script</span><span>Python</span><span>Claude Code</span><span>Reportes</span></div><small>Materiales internos de clientes protegidos por confidencialidad.</small></aside>';
+ const actions='<nav class="shortcuts">'+(hasGallery?'<button data-jump="work">Ver piezas ↓</button>':isPortfolioCase?'':'<button data-jump="process">Proceso ↓</button><button data-jump="channels">Probar canales ↓</button>')+'<button data-jump="tasks">'+(isPortfolioCase?'Mis actividades':'Cómo colaboro')+' ↓</button>'+(stat?'<button data-jump="stats">'+(id==='iw'?'Operación y alcance':'Resultados')+' ↓</button>':'')+'</nav>';
+ const results=stat?'<div id="stats" tabindex="-1">'+section(id==='iw'?'Operación y alcance':'Resultados','<p>'+stat[0]+(id==='gremol'?' · * Febrero incluye aproximadamente 14 días.':'')+'</p>'+figures(...stat.slice(1))+reports[id].map(([h,t,demo])=>'<div class="report"><div><h3>'+h+'</h3><p>'+t+'</p></div><div class="demo">'+demo+'</div></div>').join(''))+'</div>':'';
  const filters=['Todas',...Object.keys(groups)].map((g,i)=>'<button data-filter="'+i+'" aria-pressed="'+!i+'">'+g+'</button>').join('');
  const gallery='<div id="work" tabindex="-1">'+section('Piezas del proyecto','<nav class="filters" aria-label="Filtrar piezas">'+filters+'</nav><div class="pieces"></div>')+'</div>';
  const about=id!=='enfoque'?'':projectMethod(section)+section('Quién hace qué','<p>Al definir un puesto, separo las funciones de cada disciplina. Así podemos acordar prioridades, responsabilidades y recursos desde el inicio.</p>'+steps(...disciplines))+
  section('Trabajemos juntos','<p>Busco proyectos con objetivos claros y espacio para proponer soluciones. Me interesa combinar estrategia, diseño y herramientas digitales en un equipo que valore el trabajo y sus resultados.</p><p>AlexDom104 · @AlexDom104 · AlexDom104.Oficial · AlexDom104#0411</p>');
- box.innerHTML='<article class="study" data-project="'+id+'">'+journey+'<header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div><figure><div class="feature">'+heroArt+'</div><figcaption>'+legend+'</figcaption></figure></header>'+
- (showGallery?gallery:'')+'<div id="tasks" tabindex="-1">'+section(showGallery?'Mis actividades':'Cómo colaboro',activity)+'</div>'+(showGallery?results:about)+
+ box.innerHTML='<article class="study" data-project="'+id+'">'+journey+'<header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div>'+leadVisual+'</header>'+
+ (hasGallery?gallery:'')+'<div id="tasks" tabindex="-1">'+section(isPortfolioCase?'Mis actividades':'Cómo colaboro',activity)+'</div>'+(isPortfolioCase?results:about)+
  seqFooter+'</article>'+
  '<dialog id="detail" aria-labelledby="piece-title"><div class="light-tools"><span id="counter"></span><button id="enlarge">Ampliar +</button><button id="dismiss">Cerrar ×</button></div><div class="canvas"></div><div class="light-caption"><button id="previous" aria-label="Pieza anterior">‹</button><div aria-live="polite"><strong id="piece-title"></strong><span id="description"></span></div><button id="next" aria-label="Pieza siguiente">›</button></div></dialog>';
  if(id==='enfoque')wireDistribution(box);
@@ -482,7 +508,7 @@ function openProject(id,box){
   box.querySelectorAll('[data-filter]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   box.querySelector('.pieces').innerHTML=selected.map(item=>'<button class="piece" data-piece="'+pieces.indexOf(item)+'"><span class="mat">'+art(item,true)+'</span><span class="meta">'+item.group+'</span><strong>'+item.title+'</strong><span>'+item.text+'</span></button>').join('');
  }
- if(showGallery)filter(0);
+ if(hasGallery)filter(0);
  function zoom(value){
   surface.classList.toggle('large',value);
   $('enlarge').textContent=value?'Ajustar −':'Ampliar +';
@@ -524,7 +550,7 @@ function openProject(id,box){
   }
   if(data.filter!==undefined)filter(+data.filter);
   if(data.piece!==undefined){
-   if(btn.classList.contains('cover')&&showGallery)filter(0);
+   if(btn.classList.contains('cover')&&hasGallery)filter(0);
    display(selected.indexOf(pieces[+data.piece]));
   }
   if(btn.closest('.choices')){
@@ -539,9 +565,9 @@ function openProject(id,box){
 
 
 const resume=[
- ['Innovation Workshop','Agosto 2026 – Actualidad','Community Manager y automatización con IA · Remoto',
- 'Monitoreo 30 cuentas de Facebook e Instagram. Respondo mensajes y comentarios, participo en el manejo de crisis y preparo informes semanales y mensuales sobre la opinión de la comunidad. Automatizo procesos con Apps Script, Python y Claude.'],
- ['Grupo Tecnopack','Junio – Agosto 2026','Asesor de marketing · Remoto',
+ ['Innovation Workshop (IW)','3 de agosto de 2026 – Presente','Community Manager y automatización con IA · Remoto',
+ 'Monitoreo 30 cuentas de Facebook e Instagram. Respondo mensajes y comentarios, participo en el manejo de crisis y preparo informes semanales y mensuales sobre la opinión de la comunidad. Automatizo procesos con Apps Script, Python y Claude.','iw'],
+ ['Grupo Tecnopack','28 de junio – 31 de agosto de 2026','Asesor de marketing · Remoto',
  'Preparé diseños y maquetas para presentaciones a clientes. Gestioné campañas en Meta Ads y contenidos en Facebook, Instagram, TikTok y LinkedIn.'],
  ['UHA Global','Julio 2025 – Abril 2026','Administrador de marketing · Estados Unidos, remoto',
  'Gestioné campañas en Meta y Google, correos segmentados en Brevo y Constant Contact y mantenimiento web. Conecté Facebook Lead Ads con Bitrix24 mediante Apps Script. El CRM recibió 2,545 prospectos entre noviembre de 2025 y febrero de 2026.','uha'],

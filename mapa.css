@@ -49,7 +49,7 @@ button:hover,a:hover{color:var(--c)}
 .node.core{font-size:clamp(13px,calc(var(--d)*.126),31px);letter-spacing:-.03em}
 .node.core small{font-size:clamp(10px,calc(var(--d)*.072),14px)}
 .node.leaf{font-size:clamp(11px,calc(var(--d)*.128),18px)}
-.node.leaf small{font-size:clamp(9.5px,calc(var(--d)*.076),12.5px);opacity:.92}
+.node.leaf small{font-size:clamp(8.5px,calc(var(--d)*.074),11.5px);max-width:calc(var(--d)*.86);line-height:1.18;opacity:.92}
 .node.leaf svg{width:calc(var(--d)*.21);height:calc(var(--d)*.21)}
 .node.core:after{border-style:dashed;animation:rotate 90s linear infinite}
 @keyframes rotate{to{rotate:360deg}}

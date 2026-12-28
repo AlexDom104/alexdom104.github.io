@@ -22,7 +22,7 @@ const maps={
  streams:['Streams','inicio',[
   ['Canales','canales.html','streams','Directos y videos'],['Música','musica.html','music','23 lanzamientos'],['Sorteos','sorteos.html','ticket','!ticket y premios'],['Redes','redes.html','chat','Todos los enlaces']]],
  folio:['Portafolio','cv',[
-  ['Identidad','identidad','pen','01 / 08'],['Publicidad','anuncios','case','02 / 08'],['620 AM','radio','radio','03 / 08'],['GREMOL','gremol','chart','04 / 08'],['UHA Global','uha','folder','05 / 08'],['AlexDom104','marca','streams','06 / 08'],['Tecnología','tecnologia','code','07 / 08'],['IA creativa','ia','fx','08 / 08']]]
+  ['Identidad','identidad','pen','Branding y diseño'],['Publicidad','anuncios','case','Campañas gráficas'],['620 AM','radio','radio','Ago 2022 – Ene 2024'],['GREMOL','gremol','chart','Ene 2024 – Feb 2025'],['UHA Global','uha','folder','Jul 2025 – Abr 2026'],['IW','iw','chat','3 Ago 2026 – Presente'],['AlexDom104','marca','streams','Ene 2022 – Presente'],['Tecnología','tecnologia','code','Web y código'],['IA creativa','ia','fx','Imagen, música e IA']]]
 };
 const embedded={'canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','tickets.html':'Tickets','servicios.html':'Servicios'};
 const streamPages=['canales.html','musica.html','sorteos.html','redes.html'];
@@ -140,7 +140,7 @@ function makeMap(key){
   sceneNext.hidden=true;
  }
  if(parent)node([title,parent,null,'← '+maps[parent][0]],'core',key==='streams');
- branches.forEach((b,i)=>node(b,parent?'leaf':'primary',key==='streams'||(!parent&&i===1)||(key==='folio'&&i>4)));
+ branches.forEach((b,i)=>node(b,parent?'leaf':'primary',key==='streams'||(!parent&&i===1)||(key==='folio'&&i>5)));
  warpBoost=paused?0:1;
  layout();
  applyLiveBadge();
@@ -215,16 +215,17 @@ function orbLayout(){
    const streamsScene=scene==='streams';
    const top=compact?Math.max(30,height*.105):(streamsScene?Math.min(Math.max(height*.155,112),142):Math.min(height*.115,102));
    const floor=height-(compact?16:height*.112);
-   const room=floor-top,rows=stacked?count/2:1;
+   const room=floor-top,rows=stacked?Math.ceil(count/2):1;
    const parent=Math.min(streamsScene?190:202,width*.32,room*(stacked?Math.min(.24,1/(rows+1.45)):.32));
-   const leaf=stacked?Math.min(134,width*.30,(room-parent)/(rows+.6)*.88):Math.min(162,width/(count*1.22),room*.29);
+   const leaf=stacked?Math.min(134,width*.30,(room-parent)/(rows+.45)*.88):Math.min(162,width/(count*1.18),room*.29);
    if(!i){d=parent;y=top+parent*.53}
    else{
     d=leaf;
     if(stacked){
      const row=Math.floor((i-1)/2);
+     const soloLast=(count%2===1)&&(i===count);
      const band=(room-parent-leaf*.24)/rows;
-     x+=((i-1)%2?1:-1)*Math.min(width*.255,183);
+     x+=soloLast?0:((i-1)%2?1:-1)*Math.min(width*.255,183);
      y=top+parent+leaf*.24+band*(row+.5);
     }else{
      const frac=(i-1)/(count-1)-.5;
