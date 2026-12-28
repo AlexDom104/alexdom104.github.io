@@ -132,6 +132,7 @@
       : 'Sin tickets registrados en este directo';
 
     field('spin-btn').disabled = !allEntries.length || spinning;
+    if (field('clear-winners')) field('clear-winners').disabled = !((s.winners && s.winners.length) || false) || spinning;
     if (!allEntries.length && !spinning) {
       field('wheel-name').textContent = 'Listo para sortear';
       field('wheel-sub').textContent = 'Registra participantes para activar la ruleta';
@@ -222,6 +223,17 @@
     };
     stepTick();
   };
+
+  if (field('clear-winners')) {
+    field('clear-winners').onclick = () => {
+      if (spinning) return;
+      save(list => { list[selected].winners = []; });
+      field('wheel-name').textContent = 'Listo para sortear';
+      field('wheel-sub').textContent = 'Historial de ganadores limpiado';
+      publishObs({ state: 'idle', currentName: '', currentPlatform: '' });
+      statusText('Historial de ganadores y banner de overlay limpiados.');
+    };
+  }
 
   field('redeem').onsubmit = e => {
     e.preventDefault();
