@@ -3,194 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#060a14">
-    <meta name="description" content="Sorteos de la comunidad de AlexDom104: acumula puntos, canjea !ticket en directo en Twitch y consulta reglas y fechas.">
+    <meta name="theme-color" content="#050611">
+    <meta name="description" content="Sorteos de la comunidad de AlexDom104: acumula puntos en orbes interactivos, canjea !ticket en directo en Twitch y consulta reglas y fechas.">
     <title>Sorteos &amp; !ticket | AlexDom104</title>
     <link rel="icon" href="Images/Logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="portal.css">
     <link rel="stylesheet" href="movimiento.css">
+    <link rel="stylesheet" href="streams-orbs.css">
     <script defer src="streams-data.js"></script>
+    <script defer src="orb-fx.js"></script>
+    <script defer src="streams-orbs.js"></script>
     <script defer src="movimiento.js"></script>
     <script defer src="enlaces.js"></script>
     <style>
-        :root {
-            --fondo: #060a14;
-            --contraste: #101930e6;
-            --rosa-principal: #EF5085;
-            --rosa-oscuro: #A64062;
-            --cian-brillo: #70DDD8;
-            --azul-boton: #0A315B;
-            --blanco: #ffffff;
-            --suave: #b9cadf;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body.ap-raffle {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background:
-              radial-gradient(ellipse 65% 38% at 15% 8%, #ef508526, transparent 60%),
-              radial-gradient(ellipse 60% 40% at 85% 12%, #70ddd81e, transparent 60%),
-              radial-gradient(ellipse 80% 55% at 50% 100%, #0a315b55, transparent 70%),
-              var(--fondo);
-            color: var(--blanco);
-            text-align: center;
-            padding: 0 0 56px;
-            min-height: 100dvh;
-        }
+        .raffle-wrap { width: min(880px, 92%); margin: 12px auto 0; padding-bottom: 56px; text-align: center; }
 
-        .raffle-wrap { width: min(760px, 92%); margin: 24px auto 0; }
-
-        .raffle-hero {
-            text-align: left;
-            padding: 22px 26px;
-            border-radius: 22px;
-            background: linear-gradient(135deg, #1d0d26e6, #0d162de6 60%, #0a2542e0);
-            border: 1px solid #ef508555;
-            box-shadow: 0 18px 46px #00000066;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-        .raffle-hero h1 { font-size: clamp(24px, 3.4vw, 34px); margin: 4px 0 6px; letter-spacing: -.03em; }
-        .raffle-hero p { color: var(--suave); max-width: 56ch; font-size: 14.5px; line-height: 1.5; }
-        .raffle-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .r-btn {
-            display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px;
-            font-weight: 700; font-size: 13.5px; text-decoration: none; cursor: pointer;
-            border: 1px solid #ffffff2e; background: #ffffff10; color: #fff; transition: all .22s;
-        }
-        .r-btn:hover { border-color: var(--cian-brillo); transform: translateY(-2px); }
-        .r-btn.primary { background: linear-gradient(135deg, var(--rosa-principal), #c72863); border-color: #ff94ba; }
-
-        #loading-screen { margin: 64px 0; }
+        #loading-screen { margin: 48px 0; }
         .spinner {
             border: 4px solid rgba(255,255,255,0.12);
-            width: 42px; height: 42px; border-radius: 50%;
-            border-left-color: var(--rosa-principal);
-            animation: spin 1s linear infinite; margin: 0 auto 16px;
+            width: 44px; height: 44px; border-radius: 50%;
+            border-left-color: var(--orb-rose);
+            animation: spin 1s linear infinite; margin: 0 auto 14px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .main-container, #no-sorteo, #sorteo-terminado { display: none; }
 
-        .state-card {
-            padding: 32px 24px;
-            border-radius: 22px;
-            background: var(--contraste);
-            border: 1px solid #ffffff20;
-            margin-bottom: 22px;
+        .state-pod {
+            padding: 28px 24px;
+            margin: 18px 0 24px;
         }
-        .state-card h2 { font-size: clamp(24px, 3.4vw, 34px); color: var(--rosa-principal); margin-bottom: 12px; }
-        .state-card p { color: var(--suave); font-size: 15px; line-height: 1.55; max-width: 54ch; margin: 0 auto 14px; }
-        .twitch-link { color: var(--cian-brillo); text-decoration: none; font-weight: 700; border-bottom: 1px solid var(--cian-brillo); }
+        .state-pod h2 { font-size: clamp(22px, 3vw, 32px); color: #ff8ab4; margin-bottom: 10px; }
+        .state-pod p { color: var(--orb-soft); font-size: 15px; line-height: 1.55; max-width: 56ch; margin: 0 auto 12px; }
+        .twitch-link { color: var(--orb-cyan); text-decoration: none; font-weight: 700; border-bottom: 1px solid var(--orb-cyan); }
 
-        .countdown-container { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-        .time-box {
-            background: #081020; padding: 14px 16px; border-radius: 14px;
-            border: 1px solid #ef50854a; min-width: 82px;
-            box-shadow: inset 0 0 18px #ef508518;
+        .countdown-orbs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 8px 0 18px;
         }
-        .time-box span { display: block; font-size: 1.9rem; font-weight: 800; color: var(--rosa-principal); font-variant-numeric: tabular-nums; }
-        .time-box label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--cian-brillo); }
 
         .local-time-msg {
-            background: #0a1429; color: var(--cian-brillo); font-size: 0.92rem; margin-bottom: 22px;
-            display: inline-block; padding: 8px 18px; border-radius: 999px;
-            border: 1px solid #70ddd84d; font-weight: 700;
+            background: #0a1328e6; color: var(--orb-cyan); font-size: 0.92rem; margin-bottom: 20px;
+            display: inline-block; padding: 8px 20px; border-radius: 999px;
+            border: 1px solid #70ddd855; font-weight: 700;
         }
 
-        /* Simulador educativo de !ticket */
-        .ticket-calc {
-            text-align: left;
-            padding: 22px 24px;
-            border-radius: 20px;
-            background: linear-gradient(145deg, #0d1a33e6, #091122f0);
-            border: 1px solid #70ddd840;
-            margin: 22px 0;
+        /* Orbe central de puntos acumulados */
+        .score-orb-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0 22px;
         }
-        .ticket-calc h3 { font-size: 19px; margin: 4px 0 6px; color: #fff; }
-        .ticket-calc p { font-size: 14px; color: var(--suave); margin-bottom: 14px; }
-        .calc-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: center; }
-        .calc-control label { display: block; font-size: 12.5px; color: var(--cian-brillo); font-weight: 700; margin-bottom: 6px; }
-        .calc-control input[type="range"] { width: 100%; accent-color: var(--rosa-principal); }
-        .calc-result {
-            padding: 12px 18px; border-radius: 14px; background: #070d1c; border: 1px solid #ef508555; text-align: center;
+        .score-orb {
+            --d: 168px;
+            --orb-accent: #70ddd8;
+            transition: transform .4s var(--orb-ease), box-shadow .4s;
         }
-        .calc-result strong { display: block; font-size: 26px; color: var(--rosa-principal); line-height: 1.1; }
-        .calc-result span { font-size: 12px; color: var(--cian-brillo); }
-
-        .rules-section {
-            text-align: left; background: #0a1224e6; padding: 22px 24px; border-radius: 18px;
-            border: 1px solid #ffffff1c; margin-bottom: 24px;
-        }
-        .rules-section h3 { color: var(--rosa-principal); margin-bottom: 12px; text-transform: uppercase; font-size: 14px; letter-spacing: .12em; }
-        .rules-section ul { list-style: none; }
-        .rules-section li { margin-bottom: 10px; font-size: 0.92rem; line-height: 1.45; position: relative; padding-left: 18px; color: var(--suave); }
-        .rules-section li::before { content: "•"; color: var(--cian-brillo); position: absolute; left: 0; font-weight: bold; }
-        .rules-section strong { color: #fff; }
-
-        .score-banner {
-            background: linear-gradient(135deg, var(--azul-boton), #1b0d24);
-            padding: 20px; border-radius: 20px; border: 1.5px solid var(--cian-brillo);
-            margin-bottom: 20px; box-shadow: 0 0 28px #70ddd824;
-        }
-        .score-banner p { font-size: 12px; letter-spacing: .14em; color: var(--cian-brillo); font-weight: 700; }
-        .score-banner h2 { font-size: 3.1rem; margin: 6px 0 0; color: #fff; }
+        .score-orb.pulse { transform: scale(1.1); }
+        .score-orb .orb-val { font-size: 46px; }
 
         .nick-input {
-            width: 100%; padding: 15px 18px; border-radius: 14px; border: 2px solid var(--rosa-principal);
-            background: #0a1224; color: white; font-size: 1.05rem; outline: none; margin-bottom: 18px;
+            width: min(480px, 100%);
+            padding: 14px 22px;
+            border-radius: 999px;
+            border: 2px solid var(--orb-rose);
+            background: #070c1be6;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 0 24px #ef508529;
         }
         .nick-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .actions-list { text-align: left; }
-        .action-item {
-            background: #0d162ae6; display: flex; align-items: center; justify-content: space-between;
-            padding: 14px 18px; border-radius: 16px; margin-bottom: 10px; border: 1px solid #ffffff1c; gap: 12px;
+        /* Constelación de orbes de actividades */
+        .activity-orb-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #070d1ccc;
+            color: var(--orb-cyan);
+            border: 1px solid #70ddd855;
         }
-        .action-info { display: flex; align-items: center; gap: 12px; font-size: 1rem; font-weight: 600; }
-        .action-info i { font-size: 1.35rem; color: var(--rosa-principal); width: 26px; text-align: center; }
-        .action-points { color: var(--cian-brillo); font-weight: 700; font-size: 0.82rem; display: block; }
-        .action-btns { display: flex; align-items: center; gap: 8px; }
-
-        .btn-action {
-            background: var(--azul-boton); color: white; border: 1px solid var(--cian-brillo);
-            padding: 9px 18px; border-radius: 999px; cursor: pointer; text-decoration: none;
-            font-size: 0.86rem; font-weight: 700; transition: .22s; white-space: nowrap;
+        .c-orb.waiting {
+            --orb-accent: #70ddd8 !important;
+            animation: act-pulse 1s ease-in-out infinite;
         }
-        .btn-action:hover { background: var(--cian-brillo); color: #061223; }
-        .btn-action.waiting { background: #26314a; border-color: #70ddd8; color: #70ddd8; cursor: wait; }
-        .btn-action.completed { background: var(--rosa-oscuro); border-color: var(--rosa-principal); pointer-events: none; opacity: 0.85; color: #fff; }
-
-        .btn-copy-mini {
-            width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ffffff26;
-            background: #ffffff0a; color: var(--suave); cursor: pointer; display: grid; place-items: center;
+        .c-orb.completed {
+            --orb-accent: #50d890 !important;
+            opacity: .92;
+            pointer-events: none;
         }
-        .btn-copy-mini:hover { border-color: var(--cian-brillo); color: var(--cian-brillo); }
+        @keyframes act-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
 
         .btn-submit {
-            background: linear-gradient(135deg, var(--rosa-principal), #c72863);
-            color: white; border: 1px solid #ff94ba; width: 100%; padding: 18px; font-weight: 800;
-            border-radius: 16px; cursor: pointer; font-size: 1.15rem; margin-top: 20px;
-            box-shadow: 0 8px 26px #ef50854d; transition: transform .2s;
+            background: linear-gradient(135deg, #ef5085, #c72863);
+            color: white; border: 1px solid #ff94ba; width: min(440px, 100%); padding: 17px 26px;
+            font-weight: 800; border-radius: 999px; cursor: pointer; font-size: 1.08rem;
+            margin-top: 22px; box-shadow: 0 10px 30px #ef508555; transition: transform .22s var(--orb-ease);
         }
-        .btn-submit:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn-submit:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); }
         .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; background: #3b4254; border-color: transparent; box-shadow: none; }
+        .raffle-status-msg { display: block; margin-top: 12px; min-height: 22px; color: var(--orb-cyan); font-weight: 600; font-size: 14px; }
 
-        .raffle-status-msg { margin-top: 12px; min-height: 22px; color: var(--cian-brillo); font-weight: 600; font-size: 14px; }
+        /* Simulador orbital !ticket */
+        .ticket-calc {
+            text-align: left;
+            padding: 24px 26px;
+            margin: 22px 0;
+        }
+        .ticket-calc h3 { font-size: 20px; margin: 4px 0 6px; color: #fff; }
+        .ticket-calc p { font-size: 14px; color: var(--orb-soft); margin-bottom: 16px; }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 18px; align-items: center; }
+        .calc-control label { display: block; font-size: 13px; color: var(--orb-cyan); font-weight: 700; margin-bottom: 8px; }
+        .calc-control input[type="range"] { width: 100%; accent-color: var(--orb-rose); }
+        .sim-orb {
+            --d: 122px;
+            --orb-accent: #ef5085;
+            cursor: default;
+        }
 
-        @media (max-width: 640px) {
-            .calc-grid { grid-template-columns: 1fr; }
-            .action-item { flex-direction: column; align-items: stretch; text-align: left; }
-            .action-btns { justify-content: space-between; }
-            .btn-action { flex: 1; text-align: center; }
+        .rules-pod {
+            text-align: left;
+            padding: 24px 26px;
+            margin-top: 18px;
+        }
+        .rules-pod h3 { color: #ff8ab4; margin-bottom: 12px; text-transform: uppercase; font-size: 13.5px; letter-spacing: .14em; }
+        .rules-pod ul { list-style: none; }
+        .rules-pod li { margin-bottom: 10px; font-size: 0.92rem; line-height: 1.48; position: relative; padding-left: 18px; color: var(--orb-soft); }
+        .rules-pod li::before { content: "•"; color: var(--orb-cyan); position: absolute; left: 0; font-weight: bold; }
+        .rules-pod strong { color: #fff; }
+
+        .r-btn {
+            display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 999px;
+            font-weight: 700; font-size: 13.5px; text-decoration: none; cursor: pointer;
+            border: 1px solid #ff94ba; background: linear-gradient(135deg,#ef5085,#c72863); color: #fff;
+        }
+
+        @media (max-width: 720px) {
+            .calc-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+            .calc-control { width: 100%; text-align: left; }
         }
     </style>
 </head>
-<body class="ap-legacy ap-raffle" data-zone="canal">
+<body class="ap-legacy orb-world ap-raffle" data-zone="canal">
 <div class="ap-bar"><div class="ap-inner">
   <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
   <nav class="ap-links" aria-label="Navegación">
@@ -202,121 +167,164 @@
 </div></div>
 
 <main class="raffle-wrap">
-    <section class="raffle-hero">
-        <div>
-            <div class="ap-kicker">Comunidad · Twitch · !ticket</div>
-            <h1>Sorteos del canal</h1>
-            <p>Durante los directos en Twitch escribe <strong>!ticket</strong> en el chat: cada canje suma <strong>2 puntos</strong> (máximo 5 tickets por persona y directo), y se combinan con las actividades del sorteo activo.</p>
+    <header class="orb-hero">
+        <div class="orb-core-stage">
+            <div class="orb-core" id="sorteos-core" data-orb-webgl style="--d:176px">
+                <svg class="orb-orbit-ring" aria-hidden="true" viewBox="0 0 160 160">
+                    <ellipse cx="80" cy="80" rx="72" ry="30" transform="rotate(-22 80 80)"/>
+                    <ellipse class="orb-orbit-2" cx="80" cy="80" rx="76" ry="34" transform="rotate(24 80 80)"/>
+                    <circle class="orb-orbit-dot" cx="145" cy="54" r="2.6"/>
+                </svg>
+                <div class="orb-core-content">
+                    <span style="font-size:28px;line-height:1;filter:drop-shadow(0 0 10px #ffd5e5)" aria-hidden="true">✦</span>
+                    <span class="orb-core-title">Sorteos</span>
+                    <span class="orb-core-sub">!ticket · +2 pts</span>
+                </div>
+            </div>
         </div>
-        <div class="raffle-hero-actions">
-            <a class="r-btn primary" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">Abrir Twitch ↗</a>
-            <a class="r-btn" href="tickets.html">Control local de moderación</a>
+        <div class="orb-hero-copy">
+            <div class="orb-kicker">Comunidad · Twitch · Premios en vivo</div>
+            <h1>Constelación de <em>Sorteos</em></h1>
+            <p>Durante los directos en Twitch escribe <strong>!ticket</strong> en el chat: cada canje suma <strong>2 puntos</strong> (máximo 5 por directo) y se acumulan junto a las actividades web del sorteo activo.</p>
         </div>
-    </section>
+    </header>
+
+    <!-- 3 orbes rápidos conectados al orbe núcleo -->
+    <nav class="orb-constellation" data-orb-hub="#sorteos-core" aria-label="Accesos rápidos de sorteos">
+        <div class="c-orb-slot sm">
+            <a class="c-orb" data-orb-node href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" style="--orb-accent:#9146ff">
+                <img class="orb-icon-img" src="Images/Twitch.png" alt="">
+            </a>
+            <div class="c-orb-caption"><strong>Twitch</strong><small>Canjea !ticket</small></div>
+        </div>
+        <div class="c-orb-slot sm">
+            <a class="c-orb" data-orb-node href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" style="--orb-accent:#5865f2">
+                <img class="orb-icon-img" src="Images/Discord.png" alt="">
+            </a>
+            <div class="c-orb-caption"><strong>Discord</strong><small>Anuncios</small></div>
+        </div>
+        <div class="c-orb-slot sm">
+            <a class="c-orb" data-orb-node href="tickets.html" style="--orb-accent:#70ddd8">
+                <i class="fas fa-sliders-h orb-icon-fa" aria-hidden="true"></i>
+            </a>
+            <div class="c-orb-caption"><strong>Moderación</strong><small>Panel local</small></div>
+        </div>
+    </nav>
 
     <div id="loading-screen">
         <div class="spinner"></div>
-        <p style="color:var(--suave)">Sincronizando fechas del sorteo con Google Sheets…</p>
+        <p style="color:var(--orb-soft)">Sincronizando fechas del sorteo con Google Sheets…</p>
     </div>
 
-    <section id="no-sorteo" class="state-card">
+    <section id="no-sorteo" class="orb-pod state-pod">
         <h2>Aún no hay un sorteo activo</h2>
         <p>Los avisos de nuevos sorteos se anuncian en vivo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y en el servidor oficial de <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
     </section>
 
-    <section id="sorteo-terminado" class="state-card">
-        <div class="countdown-container">
-            <div class="time-box"><span>00</span><label>Días</label></div>
-            <div class="time-box"><span>00</span><label>Horas</label></div>
-            <div class="time-box"><span>00</span><label>Min</label></div>
-            <div class="time-box"><span>00</span><label>Seg</label></div>
+    <section id="sorteo-terminado" class="orb-pod state-pod">
+        <div class="countdown-orbs">
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val">00</span><span class="orb-lbl">Días</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val">00</span><span class="orb-lbl">Horas</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val">00</span><span class="orb-lbl">Min</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val">00</span><span class="orb-lbl">Seg</span></div></div>
         </div>
         <h2>El sorteo reciente ha terminado</h2>
         <p id="ended-date-note">Espera el anuncio de ganadores y el próximo sorteo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
     </section>
 
     <section id="sorteo-activo" class="main-container">
-        <div class="countdown-container">
-            <div class="time-box"><span id="days">00</span><label>Días</label></div>
-            <div class="time-box"><span id="hours">00</span><label>Horas</label></div>
-            <div class="time-box"><span id="minutes">00</span><label>Min</label></div>
-            <div class="time-box"><span id="seconds">00</span><label>Seg</label></div>
+        <div class="countdown-orbs">
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="days">00</span><span class="orb-lbl">Días</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="hours">00</span><span class="orb-lbl">Horas</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val" id="minutes">00</span><span class="orb-lbl">Min</span></div></div>
+            <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val" id="seconds">00</span><span class="orb-lbl">Seg</span></div></div>
         </div>
 
         <div id="timezone-display" class="local-time-msg">Calculando hora…</div>
 
-        <div class="score-banner">
-            <p>PUNTOS ACUMULADOS EN ESTA ACTIVIDAD</p>
-            <h2 id="totalPoints">0</h2>
+        <div class="score-orb-wrap">
+            <div class="c-orb score-orb" id="score-orb">
+                <span class="orb-val" id="totalPoints">0</span>
+                <span class="orb-lbl">PUNTOS</span>
+            </div>
+            <input type="text" id="twitchNick" class="nick-input" placeholder="Tu usuario de Twitch sin @ (obligatorio)" maxlength="25" autocomplete="off">
         </div>
 
-        <input type="text" id="twitchNick" class="nick-input" placeholder="Tu usuario de Twitch sin @ (obligatorio)" maxlength="25" autocomplete="off">
+        <div class="orb-divider">Activa cada orbe para sumar puntos</div>
+        <p style="color:var(--orb-soft);font-size:14px;margin-bottom:8px">Haz clic en cada orbe para abrir la plataforma oficial. Al regresar, los puntos se validan automáticamente tras 5 segundos.</p>
 
-        <p style="color:var(--suave);font-size:14px;margin-bottom:14px;text-align:left">Haz clic en cada actividad para abrir la plataforma oficial en una nueva pestaña. Al completarla y volver, tus puntos se validan automáticamente tras 5 segundos.</p>
-
-        <div class="actions-list" id="actions-list">
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-twitch"></i> <div>Twitch <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-twc" onclick="validateWithTimer(10, 'btn-twc')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+        <div class="orb-constellation" id="actions-list">
+            <div class="c-orb-slot">
+                <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-twc" style="--orb-accent:#9146ff" onclick="validateWithTimer(10, 'btn-twc')">
+                    <img class="orb-icon-img" src="Images/Twitch.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Twitch</strong><small>Seguir canal</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-youtube"></i> <div>YouTube <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://www.youtube.com/@alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-yt" onclick="validateWithTimer(10, 'btn-yt')">SUSCRIBIRSE ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://www.youtube.com/@alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://www.youtube.com/@alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-yt" style="--orb-accent:#ff2b2b" onclick="validateWithTimer(10, 'btn-yt')">
+                    <img class="orb-icon-img" src="Images/Youtube.png" alt="">
+                    <span class="activity-orb-badge" data-label="SUSCRIBIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://www.youtube.com/@alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>YouTube</strong><small>Suscribirse</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-tiktok"></i> <div>TikTok <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-tk" onclick="validateWithTimer(10, 'btn-tk')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://www.tiktok.com/@alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-tk" style="--orb-accent:#00f2ea" onclick="validateWithTimer(10, 'btn-tk')">
+                    <img class="orb-icon-img" src="Images/TikTok.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://www.tiktok.com/@alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>TikTok</strong><small>Seguir cuenta</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-facebook"></i> <div>Facebook <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://www.facebook.com/AlexDom104.of" target="_blank" rel="noopener" class="btn-action" id="btn-fbs" onclick="validateWithTimer(10, 'btn-fbs')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://www.facebook.com/AlexDom104.of" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://www.facebook.com/AlexDom104.of" target="_blank" rel="noopener" class="c-orb" id="btn-fbs" style="--orb-accent:#1877f2" onclick="validateWithTimer(10, 'btn-fbs')">
+                    <img class="orb-icon-img" src="Images/Facebook.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://www.facebook.com/AlexDom104.of" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Facebook</strong><small>Seguir página</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-instagram"></i> <div>Instagram <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://instagram.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-igs" onclick="validateWithTimer(10, 'btn-igs')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://instagram.com/alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://instagram.com/alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-igs" style="--orb-accent:#e1306c" onclick="validateWithTimer(10, 'btn-igs')">
+                    <img class="orb-icon-img" src="Images/Instagram.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://instagram.com/alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Instagram</strong><small>Seguir perfil</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-x-twitter"></i> <div>X / Twitter <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://x.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-xtw" onclick="validateWithTimer(10, 'btn-xtw')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://x.com/alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://x.com/alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-xtw" style="--orb-accent:#70ddd8" onclick="validateWithTimer(10, 'btn-xtw')">
+                    <img class="orb-icon-img" src="Images/X.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://x.com/alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>X / Twitter</strong><small>Seguir cuenta</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fas fa-bolt"></i> <div>Kick <span class="action-points">+10 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://kick.com/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-kck" onclick="validateWithTimer(10, 'btn-kck')">SEGUIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://kick.com/alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://kick.com/alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-kck" style="--orb-accent:#53fc18" onclick="validateWithTimer(10, 'btn-kck')">
+                    <img class="orb-icon-img" src="Images/KICK.png" alt="">
+                    <span class="activity-orb-badge" data-label="SEGUIR">+10 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://kick.com/alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Kick</strong><small>Seguir canal</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-discord"></i> <div>Discord oficial <span class="action-points">+30 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="btn-action" id="btn-dsc" onclick="validateWithTimer(30, 'btn-dsc')">UNIRSE ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://discord.gg/mQMZhHz2SG" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="c-orb" id="btn-dsc" style="--orb-accent:#5865f2" onclick="validateWithTimer(30, 'btn-dsc')">
+                    <img class="orb-icon-img" src="Images/Discord.png" alt="">
+                    <span class="activity-orb-badge" data-label="UNIRSE">+30 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://discord.gg/mQMZhHz2SG" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Discord</strong><small>Unirse al servidor</small></div>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-facebook-f"></i> <div>Compartir directo <span class="action-points">+30 PTS</span></div></div>
-                <div class="action-btns">
-                    <a href="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR ↗</a>
-                    <button type="button" class="btn-copy-mini" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
-                </div>
+            <div class="c-orb-slot">
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="c-orb" id="btn-fbc" style="--orb-accent:#ef5085" onclick="validateWithTimer(30, 'btn-fbc')">
+                    <i class="fas fa-share-nodes orb-icon-fa" aria-hidden="true"></i>
+                    <span class="activity-orb-badge" data-label="COMPARTIR">+30 PTS</span>
+                </a>
+                <button type="button" class="c-orb-copy" data-copy="https://twitch.tv/alexdom104" title="Copiar enlace">⧉</button>
+                <div class="c-orb-caption"><strong>Compartir</strong><small>Difundir directo</small></div>
             </div>
         </div>
 
@@ -324,10 +332,12 @@
         <output id="submit-status" class="raffle-status-msg" aria-live="polite"></output>
     </section>
 
-    <section class="ticket-calc" aria-label="Calculadora de puntos con !ticket">
-        <div class="ap-kicker">Cómo funcionan los tickets en directo</div>
-        <h3>Simulador de puntos con <code>!ticket</code></h3>
-        <p>Además de las acciones del sorteo web (hasta 130 pts), cada directo de Twitch te permite canjear hasta 5 <strong>!ticket</strong> (2 puntos cada uno).</p>
+    <div class="orb-divider">Simulador !ticket</div>
+
+    <section class="orb-pod cyan ticket-calc" aria-label="Calculadora de puntos con !ticket">
+        <div class="orb-kicker" style="color:var(--orb-cyan);font:700 12px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase">Tickets acumulables en directo</div>
+        <h3>Calcula tus puntos con <code>!ticket</code></h3>
+        <p>Además de los orbes web (hasta 130 pts), cada directo de Twitch permite canjear hasta 5 <strong>!ticket</strong> (2 puntos cada uno).</p>
         <div class="calc-grid">
             <div class="calc-control">
                 <label for="sim-streams">Directos asistidos: <strong id="sim-streams-val">4</strong></label>
@@ -337,14 +347,14 @@
                 <label for="sim-tickets">Tickets por directo (máx. 5): <strong id="sim-tickets-val">5</strong></label>
                 <input id="sim-tickets" type="range" min="1" max="5" value="5">
             </div>
-            <div class="calc-result">
-                <strong id="sim-total">40 pts</strong>
-                <span id="sim-detail">20 tickets acumulados</span>
+            <div class="c-orb sim-orb" id="sim-orb">
+                <span class="orb-val" id="sim-total">40</span>
+                <span class="orb-lbl" id="sim-detail">20 tickets · pts</span>
             </div>
         </div>
     </section>
 
-    <section class="rules-section">
+    <section class="orb-pod rules-pod">
         <h3>Reglas oficiales de los sorteos</h3>
         <ul>
             <li><strong>Solo es válido rellenar el formulario 1 sola vez</strong> por sorteo activo.</li>
@@ -360,20 +370,31 @@
 <script>
     const scriptURL = 'https://script.google.com/macros/s/AKfycbzd7jS6iSwd6z4sCVJW-DLtTzwq12a1s8JI2uCpnsFJug7_dP1FTzJ5Wg9kWjM7cJ8emg/exec';
 
-    // Simulador !ticket
     const sStreams = document.getElementById('sim-streams');
     const sTickets = document.getElementById('sim-tickets');
     function updateSim() {
         const d = Number(sStreams.value);
         const t = Number(sTickets.value);
+        const pts = d * t * 2;
         document.getElementById('sim-streams-val').textContent = d;
         document.getElementById('sim-tickets-val').textContent = t;
-        document.getElementById('sim-total').textContent = (d * t * 2) + ' pts';
-        document.getElementById('sim-detail').textContent = (d * t) + ' tickets acumulados';
+        document.getElementById('sim-total').textContent = pts;
+        document.getElementById('sim-detail').textContent = (d * t) + ' tickets · pts';
+        const simOrb = document.getElementById('sim-orb');
+        if (simOrb) {
+            const scale = 0.94 + Math.min(pts, 150) / 150 * 0.16;
+            simOrb.style.transform = `scale(${scale.toFixed(3)})`;
+            simOrb.style.setProperty('--orb-accent', pts >= 80 ? '#70ddd8' : '#ef5085');
+        }
     }
     sStreams.oninput = updateSim;
     sTickets.oninput = updateSim;
     updateSim();
+
+    function setOrbBadge(orbEl, text) {
+        const badge = orbEl?.querySelector('.activity-orb-badge');
+        if (badge) badge.textContent = text;
+    }
 
     async function loadConfig() {
         try {
@@ -421,7 +442,7 @@
             }
         } catch (e) {
             document.querySelector('#no-sorteo h2').textContent = 'No se pudieron consultar las fechas';
-            document.querySelector('#no-sorteo p').innerHTML = '<button class="r-btn primary" onclick="location.reload()">Volver a intentar</button>';
+            document.querySelector('#no-sorteo p').innerHTML = '<button class="r-btn" onclick="location.reload()">Volver a intentar</button>';
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('no-sorteo').style.display = 'block';
         }
@@ -449,7 +470,7 @@
 
         completed.forEach(id => {
             const b = document.getElementById(id);
-            if (b) { b.innerText = '✓ LISTO'; b.classList.add('completed'); }
+            if (b) { b.classList.add('completed'); setOrbBadge(b, '✓ LISTO'); }
         });
 
         if (yaParticipo) {
@@ -457,7 +478,7 @@
             const btn = document.getElementById('mainSubmit');
             btn.disabled = true;
             btn.innerText = 'YA ESTÁS PARTICIPANDO';
-            document.querySelectorAll('.btn-action').forEach(b => {
+            document.querySelectorAll('#actions-list .c-orb').forEach(b => {
                 if (!b.classList.contains('completed')) {
                     b.classList.add('completed');
                     b.style.opacity = '0.45';
@@ -484,7 +505,6 @@
         const interval = setInterval(tick, 1000);
     }
 
-    // Inicia la validación tanto al volver a la pestaña como con respaldo automático si el iframe no pierde foco.
     function validateWithTimer(pts, id) {
         const btn = document.getElementById(id);
         if (!btn || completed.includes(id) || yaParticipo || btn.dataset.busy) return;
@@ -495,14 +515,14 @@
             started = true;
             let timeLeft = 5;
             btn.classList.add('waiting');
-            btn.innerText = `VALIDANDO ${timeLeft}s`;
+            setOrbBadge(btn, `${timeLeft}s…`);
             const timer = setInterval(() => {
                 timeLeft--;
                 if (timeLeft <= 0) {
                     clearInterval(timer);
                     addPoints(pts, id);
                 } else {
-                    btn.innerText = `VALIDANDO ${timeLeft}s`;
+                    setOrbBadge(btn, `${timeLeft}s…`);
                 }
             }, 1000);
         };
@@ -517,10 +537,15 @@
         localStorage.setItem('alexdom_pts', totalPoints);
         localStorage.setItem('alexdom_done', JSON.stringify(completed));
         document.getElementById('totalPoints').innerText = totalPoints;
+        const scoreOrb = document.getElementById('score-orb');
+        if (scoreOrb) {
+            scoreOrb.classList.add('pulse');
+            setTimeout(() => scoreOrb.classList.remove('pulse'), 450);
+        }
         const b = document.getElementById(id);
-        b.innerText = '✓ LISTO';
         b.classList.remove('waiting');
         b.classList.add('completed');
+        setOrbBadge(b, '✓ LISTO');
     }
 
     function enviarSorteo() {
@@ -531,7 +556,7 @@
             return;
         }
         if (totalPoints === 0) {
-            statusEl.textContent = 'Completa al menos una actividad para acumular puntos antes de confirmar.';
+            statusEl.textContent = 'Activa al menos un orbe para acumular puntos antes de confirmar.';
             return;
         }
 

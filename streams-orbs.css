@@ -1,0 +1,500 @@
+/* Sistema cósmico compartido de Orbes 3D y Constelaciones — Universo Streams (AlexDom104)
+   Replica y fusiona el lenguaje visual de mapa.css (#EF5085 rosa · #70DDD8 turquesa · #0A315B azul marino)
+   dentro de canales.html, musica.html, sorteos.html y redes.html. */
+
+:root{
+  --orb-bg:#050611;
+  --orb-rose:#ef5085;
+  --orb-rose-rgb:239,80,133;
+  --orb-rose-deep:#641836;
+  --orb-cyan:#70ddd8;
+  --orb-cyan-rgb:112,221,216;
+  --orb-navy:#0a315b;
+  --orb-glass:#0b1126cc;
+  --orb-line:#ffffff22;
+  --orb-soft:#c5d6eb;
+  --orb-ease:cubic-bezier(.32,.72,0,1);
+}
+
+body.orb-world{
+  margin:0;
+  background:var(--orb-bg);
+  color:#fff;
+  font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;
+  min-height:100dvh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* Lienzo cósmico fijo de estrellas, nebulosa y filamentos de conexión */
+canvas.orb-cosmos{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Capa SVG de conexiones luminosas entre el orbe núcleo y los orbes satélites */
+svg.orb-links-layer{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+  overflow:visible;
+}
+
+.orb-world .ap-bar,
+.orb-world main,
+.orb-world footer,
+.orb-world header.orb-hero-band{
+  position:relative;
+  z-index:2;
+}
+
+/* ── Cabecera de Constelación con Orbe Núcleo 3D (WebGL plasma + halo SVG) ── */
+.orb-hero{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:22px 0 18px;
+}
+
+.orb-core-stage{
+  position:relative;
+  display:grid;
+  place-items:center;
+  margin-bottom:14px;
+}
+
+.orb-core{
+  --rgb:239,80,133;
+  --shine:255,221,244;
+  --base:#641836;
+  --d:172px;
+  position:relative;
+  width:var(--d);
+  height:var(--d);
+  border-radius:50%;
+  isolation:isolate;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  text-align:center;
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 48% 105%,rgba(var(--rgb),.78),transparent 32%),
+    radial-gradient(ellipse at 46% 39%,#060c1a 2%,var(--base) 72%,rgb(var(--rgb)));
+  box-shadow:
+    0 0 3px 1px rgba(var(--shine),.92),
+    0 0 26px rgba(var(--rgb),.42),
+    0 0 88px rgba(var(--rgb),.26),
+    inset 0 0 10px rgba(var(--shine),.65),
+    inset 0 0 28px rgba(var(--rgb),.72);
+  text-shadow:0 2px 10px #030713;
+  transition:transform .42s var(--orb-ease), box-shadow .42s ease;
+}
+
+.orb-core.cyan{
+  --rgb:112,221,216;
+  --shine:206,255,255;
+  --base:#0a315b;
+}
+
+.orb-core:hover{
+  transform:scale(1.045);
+}
+
+.orb-core::before,
+.orb-core::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.orb-core::before{
+  z-index:1;
+  background:
+    radial-gradient(ellipse 60% 18% at 48% 5%,rgba(var(--shine),.42),transparent),
+    radial-gradient(ellipse 26% 6% at 48% 2.5%,rgba(var(--shine),.85),transparent),
+    radial-gradient(ellipse 45% 18% at 49% 94%,rgba(var(--rgb),.42),transparent);
+  transform:rotate(-30deg);
+  mix-blend-mode:screen;
+}
+
+.orb-core::after{
+  z-index:-1;
+  inset:-11%;
+  border:1px dashed rgba(var(--rgb),.42);
+  box-shadow:0 0 34px rgba(var(--rgb),.14);
+  animation:orb-spin 70s linear infinite;
+}
+
+.orb-core .orb-gl{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  opacity:.92;
+}
+
+.orb-core .orb-core-content{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:10px;
+}
+
+.orb-core .orb-core-avatar{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid rgba(var(--shine),.8);
+  box-shadow:0 0 18px rgba(var(--rgb),.65);
+}
+
+.orb-core .orb-core-title{
+  font-size:clamp(20px,2.2vw,26px);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-.03em;
+}
+
+.orb-core .orb-core-sub{
+  font-size:11.5px;
+  font-weight:600;
+  color:rgb(var(--shine));
+  opacity:.94;
+}
+
+.orb-core .orb-orbit-ring{
+  position:absolute;
+  inset:-24%;
+  pointer-events:none;
+  z-index:-1;
+  width:148%;
+  height:148%;
+  overflow:visible;
+}
+
+.orb-core .orb-orbit-ring ellipse{
+  fill:none;
+  stroke:rgba(var(--rgb),.45);
+  stroke-width:.85;
+}
+
+.orb-core .orb-orbit-ring .orb-orbit-2{
+  stroke:rgba(112,221,216,.38);
+  stroke-dasharray:3 5;
+}
+
+.orb-core .orb-orbit-dot{
+  fill:#fff;
+  filter:drop-shadow(0 0 6px rgb(var(--rgb)));
+}
+
+@keyframes orb-spin{to{transform:rotate(360deg)}}
+
+.orb-hero-copy{
+  max-width:680px;
+  margin:0 auto;
+}
+
+.orb-hero-copy .orb-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--orb-cyan);
+  font:700 12px/1.2 Consolas,monospace;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.orb-hero-copy h1{
+  margin:6px 0 8px;
+  font-size:clamp(28px,3.8vw,44px);
+  letter-spacing:-.04em;
+  line-height:1.05;
+}
+
+.orb-hero-copy h1 em{color:var(--orb-rose);font-style:normal}
+
+.orb-hero-copy p{
+  margin:0 auto;
+  color:var(--orb-soft);
+  font-size:14.5px;
+  max-width:60ch;
+}
+
+/* ── Orbes Satélite Interactivos 3D (.c-orb) ── */
+.orb-constellation{
+  position:relative;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:flex-start;
+  gap:22px 26px;
+  padding:22px 8px 10px;
+}
+
+.c-orb-slot{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  width:136px;
+  z-index:2;
+}
+
+.c-orb-slot.lg{width:154px}
+.c-orb-slot.sm{width:112px}
+
+.c-orb{
+  --orb-accent:#ef5085;
+  --d:112px;
+  position:relative;
+  width:var(--d);
+  height:var(--d);
+  border-radius:50%;
+  isolation:isolate;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  text-align:center;
+  color:#fff;
+  text-decoration:none;
+  border:0;
+  padding:8px;
+  cursor:pointer;
+  background:
+    radial-gradient(ellipse at 48% 106%, color-mix(in srgb, var(--orb-accent) 72%, transparent), transparent 34%),
+    radial-gradient(ellipse at 46% 38%, #070b1a 4%, color-mix(in srgb, var(--orb-accent) 34%, #081226) 72%, var(--orb-accent));
+  box-shadow:
+    0 0 2px 1px color-mix(in srgb, var(--orb-accent) 75%, #fff),
+    0 0 24px color-mix(in srgb, var(--orb-accent) 32%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--orb-accent) 44%, transparent);
+  text-shadow:0 2px 8px #02050e;
+  transition:transform .38s var(--orb-ease), box-shadow .35s ease;
+}
+
+.c-orb-slot.lg .c-orb{--d:132px}
+.c-orb-slot.sm .c-orb{--d:92px}
+
+.c-orb::before,
+.c-orb::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.c-orb::before{
+  z-index:2;
+  background:
+    radial-gradient(ellipse 62% 20% at 48% 5%, rgba(255,255,255,.42), transparent),
+    radial-gradient(ellipse 26% 7% at 48% 2.5%, rgba(255,255,255,.86), transparent),
+    radial-gradient(ellipse 46% 18% at 50% 94%, color-mix(in srgb, var(--orb-accent) 55%, transparent), transparent);
+  transform:rotate(-32deg);
+  mix-blend-mode:screen;
+}
+
+.c-orb::after{
+  z-index:-1;
+  inset:-7%;
+  border:1px solid color-mix(in srgb, var(--orb-accent) 36%, transparent);
+  box-shadow:0 0 28px color-mix(in srgb, var(--orb-accent) 18%, transparent);
+  transition:inset .36s var(--orb-ease), border-color .3s;
+}
+
+.c-orb:hover,
+.c-orb:focus-visible{
+  transform:scale(1.085) translateY(-4px);
+  color:#fff;
+  text-decoration:none;
+  box-shadow:
+    0 0 3px 1px #fff,
+    0 0 38px color-mix(in srgb, var(--orb-accent) 56%, transparent),
+    inset 0 0 24px color-mix(in srgb, var(--orb-accent) 62%, transparent);
+}
+
+.c-orb:hover::after,
+.c-orb:focus-visible::after{
+  inset:-12%;
+  border-color:color-mix(in srgb, var(--orb-accent) 82%, #fff);
+}
+
+.c-orb:active{transform:scale(.96)}
+
+.c-orb img.orb-icon-img{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  object-fit:cover;
+  position:relative;
+  z-index:1;
+  filter:drop-shadow(0 4px 12px #0008);
+  transition:transform .34s var(--orb-ease);
+}
+
+.c-orb:hover img.orb-icon-img{transform:scale(1.1) rotate(-4deg)}
+
+.c-orb i.orb-icon-fa{
+  font-size:28px;
+  position:relative;
+  z-index:1;
+  color:#fff;
+  filter:drop-shadow(0 0 10px var(--orb-accent));
+}
+
+.c-orb .orb-glyph{
+  font-size:24px;
+  line-height:1;
+  color:#fff;
+  filter:drop-shadow(0 0 10px var(--orb-accent));
+  margin-bottom:3px;
+}
+
+.c-orb .orb-val{
+  font-size:clamp(22px,2.8vw,30px);
+  font-weight:800;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+
+.c-orb .orb-lbl{
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:#e8f7ff;
+  margin-top:3px;
+}
+
+.c-orb-caption{
+  text-align:center;
+  line-height:1.25;
+  max-width:100%;
+}
+
+.c-orb-caption strong{
+  display:block;
+  font-size:14px;
+  color:#fff;
+  font-weight:700;
+}
+
+.c-orb-caption small{
+  display:block;
+  font-size:11.5px;
+  color:var(--orb-soft);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Satélite flotante de copiar enlace en el borde del orbe */
+.c-orb-copy{
+  position:absolute;
+  top:2px;
+  right:10px;
+  z-index:4;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1px solid #ffffff40;
+  background:#091124eb;
+  color:var(--orb-cyan);
+  font-size:12px;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  box-shadow:0 4px 12px #0008;
+  transition:transform .22s var(--orb-ease), background .2s, border-color .2s;
+}
+
+.c-orb-copy:hover{
+  transform:scale(1.16);
+  background:var(--orb-cyan);
+  color:#061223;
+  border-color:#fff;
+}
+
+/* Cápsulas de cristal cósmico para paneles de contenido */
+.orb-pod{
+  position:relative;
+  border-radius:30px;
+  background:linear-gradient(155deg,#121734d9,#080c1de8 58%,#1a0d26d9);
+  border:1px solid #ef50854d;
+  box-shadow:
+    0 20px 58px #00000078,
+    0 0 36px #ef50851a,
+    inset 0 0 28px #ef508514;
+  backdrop-filter:blur(14px);
+}
+
+.orb-pod.cyan{
+  border-color:#70ddd84d;
+  background:linear-gradient(155deg,#0d1f3ad9,#070d1ee8 60%,#111936d9);
+  box-shadow:
+    0 20px 58px #00000078,
+    0 0 36px #70ddd81a,
+    inset 0 0 28px #70ddd814;
+}
+
+/* Divisor luminoso estilo hint de mapa.css */
+.orb-divider{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin:36px 0 18px;
+  color:var(--orb-soft);
+  font:700 12px/1.2 Consolas,monospace;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  text-align:center;
+}
+
+.orb-divider::before,
+.orb-divider::after{
+  content:"";
+  flex:1;
+  max-width:180px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--orb-cyan));
+}
+
+.orb-divider::after{
+  background:linear-gradient(90deg,var(--orb-rose),transparent);
+}
+
+@media (max-width:640px){
+  .orb-core{--d:146px}
+  .orb-constellation{gap:16px 14px}
+  .c-orb-slot{width:108px}
+  .c-orb-slot.lg{width:122px}
+  .c-orb{--d:92px}
+  .c-orb-slot.lg .c-orb{--d:106px}
+  .c-orb-copy{right:4px;top:0}
+  .orb-pod{border-radius:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .orb-core::after,.c-orb,.c-orb::after,.c-orb img.orb-icon-img,.c-orb-copy{animation:none!important;transition:none!important}
+}

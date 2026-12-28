@@ -191,36 +191,39 @@
     box.replaceChildren(iframe);
   });
 
-  // ── 4. Plataformas con animaciones diferenciadas (abrir directo + copiar enlace) ──
+  // ── 4. Constelación de plataformas en orbes 3D (abrir directo + satélite copiar) ──
   function renderPlatforms() {
     const grid = $('platforms-grid');
     if (!grid) return;
     const list = [...data.platforms.streams, ...data.platforms.social];
     grid.replaceChildren();
     for (const item of list) {
-      const card = document.createElement('div');
-      card.className = 'sh-plat';
-      card.style.setProperty('--plat-accent', item.accent || '#ef5085');
+      const slot = document.createElement('div');
+      slot.className = 'c-orb-slot';
 
-      const link = document.createElement('a');
-      link.className = 'sh-plat-main';
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.innerHTML =
-        '<span class="sh-plat-icon"><img src="' + item.icon + '" alt="" loading="lazy"></span>' +
-        '<span class="sh-plat-info"><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.desc) + '</small></span>';
+      const orb = document.createElement('a');
+      orb.className = 'c-orb';
+      orb.style.setProperty('--orb-accent', item.accent || '#ef5085');
+      orb.href = item.url;
+      orb.target = '_blank';
+      orb.rel = 'noopener';
+      orb.title = 'Abrir ' + item.name + ' (' + item.handle + ')';
+      orb.innerHTML = '<img class="orb-icon-img" src="' + item.icon + '" alt="" loading="lazy">';
 
       const copy = document.createElement('button');
       copy.type = 'button';
-      copy.className = 'sh-copy-btn';
+      copy.className = 'c-orb-copy';
       copy.dataset.copy = item.url;
       copy.title = 'Copiar enlace de ' + item.name;
       copy.setAttribute('aria-label', 'Copiar enlace de ' + item.name);
       copy.textContent = '⧉';
 
-      card.append(link, copy);
-      grid.append(card);
+      const cap = document.createElement('div');
+      cap.className = 'c-orb-caption';
+      cap.innerHTML = '<strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.desc) + '</small>';
+
+      slot.append(orb, copy, cap);
+      grid.append(slot);
     }
   }
 

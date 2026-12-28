@@ -3,284 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060a14" />
-  <meta name="description" content="Directorio oficial de redes, canales de transmisión, plataformas de música y apoyo de AlexDom104.">
+  <meta name="theme-color" content="#050611" />
+  <meta name="description" content="Galaxia oficial de redes, canales de transmisión, plataformas de música y apoyo de AlexDom104 en orbes 3D.">
   <meta property="og:title" content="Redes & Enlaces Oficiales · AlexDom104">
-  <meta property="og:description" content="Todos los canales, música, comunidad Discord y formas de apoyar a AlexDom104 en un solo lugar.">
+  <meta property="og:description" content="Todos los canales, música, comunidad Discord y formas de apoyar a AlexDom104 en un universo de orbes interactivos.">
   <meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
   <title>Redes &amp; Enlaces | AlexDom104</title>
   <link rel="icon" href="Images/Logo.png" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="movimiento.css">
+  <link rel="stylesheet" href="streams-orbs.css">
   <script defer src="streams-data.js"></script>
+  <script defer src="orb-fx.js"></script>
+  <script defer src="streams-orbs.js"></script>
   <script defer src="movimiento.js"></script>
   <script defer src="enlaces.js"></script>
   <style>
-    :root {
-      --rd-bg: #060a14;
-      --rd-card: #101930e0;
-      --rd-border: #ffffff1f;
-      --rd-rose: #EF5085;
-      --rd-rose-dark: #A64062;
-      --rd-cyan: #70DDD8;
-      --rd-navy: #0A315B;
-      --rd-text: #f5f9ff;
-      --rd-muted: #b6c8de;
-      --rd-ease: cubic-bezier(.32,.72,0,1);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body.redes-universe {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: var(--rd-text);
-      min-height: 100dvh;
-      overflow-x: hidden;
-      background:
-        radial-gradient(ellipse 68% 36% at 20% 8%, #ef508526, transparent 60%),
-        radial-gradient(ellipse 62% 38% at 84% 12%, #70ddd820, transparent 60%),
-        radial-gradient(ellipse 80% 55% at 50% 100%, #0a315b55, transparent 70%),
-        var(--rd-bg);
-    }
-
-    .rd-grid-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      background-image:
-        linear-gradient(rgba(239,80,133,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(112,221,216,.04) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: radial-gradient(ellipse at 50% 25%, #000 35%, transparent 90%);
-    }
-
-    .hero {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 36px 20px 22px;
-      overflow: hidden;
-    }
-
-    .avatar-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      margin-bottom: 14px;
-      display: grid;
-      place-items: center;
-    }
-
-    .avatar-wrap::before,
-    .avatar-wrap::after {
-      content: '';
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
-      border: 1.5px solid #ef508588;
-      animation: rd-spin 16s linear infinite;
-    }
-
-    .avatar-wrap::after {
-      inset: -13px;
-      border-style: dashed;
-      border-color: #70ddd866;
-      animation-direction: reverse;
-      animation-duration: 24s;
-    }
-
-    @keyframes rd-spin { to { transform: rotate(360deg); } }
-
-    .avatar-img {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2.5px solid var(--rd-rose);
-      box-shadow: 0 0 26px rgba(239,80,133,0.55);
-      position: relative;
-      z-index: 1;
-      cursor: pointer;
-    }
-
-    .hero h1 {
-      font-size: clamp(28px, 4vw, 38px);
-      font-weight: 800;
-      letter-spacing: -.03em;
-    }
-
-    .hero h1 em { color: var(--rd-rose); font-style: normal; }
-
-    .hero-sub {
-      font-size: 12px;
-      color: var(--rd-cyan);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-top: 6px;
-      font-weight: 700;
+    .rd-wrap {
+      width: min(980px, 92%);
+      margin: 0 auto;
+      padding: 12px 0 60px;
     }
 
     .hero-live-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 10px;
-      padding: 5px 13px;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 6px 15px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      background: #0c162be0;
-      border: 1px solid var(--rd-border);
-      color: var(--rd-muted);
+      background: #0c142be6;
+      border: 1px solid #ffffff29;
+      color: var(--orb-soft);
       text-decoration: none;
     }
-
-    .hero-live-badge i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #7c8da6;
-    }
-
+    .hero-live-badge i { width: 8px; height: 8px; border-radius: 50%; background: #7c8da6; }
     .hero-live-badge.is-live {
       background: linear-gradient(135deg, #ef5085, #b81c59);
       border-color: #ffd5e5;
       color: #fff;
-      box-shadow: 0 0 20px #ef508566;
+      box-shadow: 0 0 22px #ef508566;
     }
+    .hero-live-badge.is-live i { background: #fff; box-shadow: 0 0 8px #fff; }
 
-    .hero-live-badge.is-live i {
-      background: #fff;
-      box-shadow: 0 0 8px #fff;
-    }
-
-    .main-content {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 8px 16px 64px;
-    }
-
-    .top-actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn-contacto {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: linear-gradient(135deg, var(--rd-rose-dark), var(--rd-rose));
-      color: #fff;
-      border: 1px solid #ff94ba;
-      border-radius: 16px;
-      padding: 15px 20px;
-      font-size: 15.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform .25s var(--rd-ease), box-shadow .25s;
-      box-shadow: 0 6px 24px rgba(239,80,133,0.38);
-      font-family: inherit;
-    }
-
-    .btn-contacto:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 30px rgba(239,80,133,0.56);
-    }
-
-    .btn-beacons {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 16px;
-      border-radius: 16px;
-      background: #0d162be0;
-      border: 1px solid var(--rd-cyan);
-      color: var(--rd-cyan);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13.5px;
-      transition: all .22s;
-    }
-
-    .btn-beacons:hover {
-      background: var(--rd-cyan);
-      color: #061223;
-    }
-
-    .search-filter {
-      margin-bottom: 16px;
+    .rd-search-pod {
+      margin: 14px auto 22px;
+      max-width: 720px;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .rd-search {
       width: 100%;
-      padding: 12px 15px;
-      border-radius: 14px;
-      background: #0a1224e6;
-      border: 1px solid #ffffff29;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: #070c1be6;
+      border: 1px solid #ffffff2b;
       color: #fff;
       font: inherit;
       font-size: 14.5px;
     }
+    .rd-search:focus { outline: 2px solid var(--orb-cyan); border-color: transparent; }
 
-    .rd-search:focus {
-      outline: 2px solid var(--rd-cyan);
-      border-color: transparent;
-    }
-
-    .rd-chips {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
+    .rd-chips { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
     .rd-chip {
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid #ffffff24;
-      background: #0c1528;
-      color: var(--rd-muted);
+      background: #0c1428;
+      color: var(--orb-soft);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
-      transition: all .2s;
+      transition: all .22s;
     }
-
-    .rd-chip:hover { color: #fff; border-color: var(--rd-cyan); }
+    .rd-chip:hover { color: #fff; border-color: var(--orb-cyan); }
     .rd-chip[aria-pressed="true"] {
-      background: linear-gradient(135deg, var(--rd-rose), var(--rd-rose-dark));
+      background: linear-gradient(135deg, #ef5085, #a64062);
       border-color: #ff94ba;
       color: #fff;
+      box-shadow: 0 0 16px #ef508544;
     }
 
-    /* ── Cajones de categorías ── */
     .drawer {
-      margin-bottom: 12px;
-      border-radius: 18px;
+      margin-bottom: 18px;
       overflow: hidden;
-      border: 1px solid var(--rd-border);
-      background: var(--rd-card);
       transition: border-color .28s;
     }
-
-    .drawer.open { border-color: #ef508566; }
+    .drawer.open { border-color: #ef508577; }
 
     .drawer-header {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 15px 18px;
+      padding: 16px 22px;
       cursor: pointer;
       background: none;
       border: 0;
@@ -288,96 +111,25 @@
       font: inherit;
       text-align: left;
     }
-
     .drawer-header:hover { background: #ffffff08; }
-    .drawer-icon { font-size: 1.05rem; min-width: 22px; text-align: center; }
-    .drawer-title { flex: 1; font-size: 15px; font-weight: 700; color: #fff; }
+    .drawer-icon { font-size: 1.1rem; min-width: 24px; text-align: center; }
+    .drawer-title { flex: 1; font-size: 17px; font-weight: 700; color: #fff; }
     .drawer-count {
-      font-size: 11px;
-      padding: 3px 9px;
+      font-size: 11.5px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: #0a315b99;
-      color: var(--rd-cyan);
+      color: var(--orb-cyan);
       border: 1px solid #70ddd84d;
       font-weight: 700;
     }
-    .drawer-chevron { color: var(--rd-cyan); font-size: 12px; transition: transform .3s var(--rd-ease); }
+    .drawer-chevron { color: var(--orb-cyan); font-size: 12px; transition: transform .3s var(--orb-ease); }
     .drawer.open .drawer-chevron { transform: rotate(180deg); }
 
-    .drawer-body { display: none; padding: 4px 12px 12px; }
+    .drawer-body { display: none; padding: 6px 18px 24px; }
     .drawer.open .drawer-body { display: block; }
 
-    .link-row {
-      --plat-accent: #70ddd8;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #0a1224d9;
-      border: 1px solid #ffffff16;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      transition: transform .22s var(--rd-ease), border-color .22s, box-shadow .22s;
-    }
-
-    .link-row:last-child { margin-bottom: 0; }
-    .link-row:hover {
-      transform: translateY(-2px);
-      border-color: var(--plat-accent);
-      box-shadow: 0 8px 22px color-mix(in srgb, var(--plat-accent) 24%, transparent);
-    }
-
-    .link-main {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-      min-width: 0;
-      text-decoration: none;
-      color: #fff;
-    }
-
-    .link-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-      overflow: hidden;
-      background: #070d1c;
-      border: 1px solid #ffffff1c;
-    }
-
-    .link-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .link-info { flex: 1; min-width: 0; }
-    .link-name { font-size: 14.5px; font-weight: 700; color: #fff; }
-    .link-handle { font-size: 12px; color: var(--rd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .link-open-arrow { color: var(--rd-cyan); font-size: 13px; margin-right: 4px; }
-
-    .copy-pill {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid #ffffff22;
-      background: #ffffff0a;
-      color: var(--rd-muted);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      transition: all .2s;
-    }
-
-    .copy-pill:hover {
-      border-color: var(--rd-cyan);
-      color: var(--rd-cyan);
-      background: #70ddd81a;
-    }
-
-    /* ── Gate +18 ── */
+    /* Gate +18 */
     .age-gate {
       display: flex;
       flex-direction: column;
@@ -386,14 +138,14 @@
       padding: 20px 14px;
       text-align: center;
     }
-    .age-gate h4 { font-size: 16px; color: #ff80aa; }
-    .age-gate p { font-size: 13px; color: var(--rd-muted); max-width: 36ch; }
+    .age-gate h4 { font-size: 16px; color: #ff8ab4; }
+    .age-gate p { font-size: 13.5px; color: var(--orb-soft); max-width: 40ch; }
     .age-gate-confirm {
-      background: linear-gradient(135deg, #6d0e33, #c41d58);
+      background: linear-gradient(135deg, #6d0e33, #ef5085);
       color: #fff;
-      border: 1px solid #ff8ab4;
-      border-radius: 12px;
-      padding: 10px 22px;
+      border: 1px solid #ff94ba;
+      border-radius: 999px;
+      padding: 11px 24px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
@@ -402,20 +154,20 @@
     .age-gate-deny {
       background: none;
       border: 0;
-      color: var(--rd-muted);
+      color: var(--orb-soft);
       font-size: 12.5px;
       cursor: pointer;
       text-decoration: underline;
       font-family: inherit;
     }
 
-    /* ── Modal Contacto ── */
+    /* Modal Contacto */
     .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: rgba(3, 7, 16, 0.78);
-      backdrop-filter: blur(8px);
+      background: rgba(3, 6, 16, 0.8);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -423,61 +175,60 @@
     }
     .modal-overlay.visible { display: flex; }
     .modal-box {
-      background: #0e1629;
-      border: 1px solid #ef508555;
-      border-radius: 20px;
+      background: linear-gradient(155deg, #141936, #090e20);
+      border: 1px solid #ef508566;
+      border-radius: 26px;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       overflow: hidden;
-      box-shadow: 0 24px 60px #0009;
+      box-shadow: 0 24px 60px #000a, 0 0 36px #ef50852a;
     }
     .modal-header {
       padding: 18px 22px 14px;
-      border-bottom: 1px solid var(--rd-border);
+      border-bottom: 1px solid #ffffff1c;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
     }
     .modal-header h3 { font-size: 18px; color: #fff; }
-    .modal-header p { font-size: 13px; color: var(--rd-muted); margin-top: 2px; }
-    .modal-close { background: none; border: 0; color: var(--rd-muted); font-size: 18px; cursor: pointer; }
-    .modal-close:hover { color: var(--rd-rose); }
-    .modal-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 9px; }
+    .modal-header p { font-size: 13px; color: var(--orb-soft); margin-top: 2px; }
+    .modal-close { background: none; border: 0; color: var(--orb-soft); font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: var(--orb-rose); }
+    .modal-body { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 9px; }
 
     .contact-opt {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: #081020;
+      background: #080e20;
       border: 1px solid #ffffff1c;
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 999px;
+      padding: 10px 16px;
       text-decoration: none;
       color: #fff;
       cursor: pointer;
-      transition: border-color .2s, transform .2s;
+      transition: border-color .22s, transform .22s;
       font: inherit;
       text-align: left;
       width: 100%;
     }
-    .contact-opt:hover { border-color: var(--rd-cyan); transform: translateX(3px); }
-    .contact-opt-icon { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; background: var(--rd-navy); }
+    .contact-opt:hover { border-color: var(--orb-cyan); transform: translateX(3px); }
+    .contact-opt-icon { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; background: var(--orb-navy); }
     .contact-opt-icon img { width: 100%; height: 100%; object-fit: cover; }
     .contact-opt-label { font-size: 14.5px; font-weight: 700; }
-    .contact-opt-sub { font-size: 12px; color: var(--rd-muted); }
+    .contact-opt-sub { font-size: 12px; color: var(--orb-soft); }
 
-    /* Contraste corregido en pie de página */
     .page-footer {
       text-align: center;
       padding: 20px 16px 36px;
       font-size: 13.5px;
-      color: var(--rd-muted);
-      border-top: 1px solid var(--rd-border);
-      max-width: 640px;
+      color: var(--orb-soft);
+      border-top: 1px solid #ffffff1e;
+      width: min(980px, 92%);
       margin: 0 auto;
     }
-    .page-footer a { color: var(--rd-cyan); text-decoration: none; font-weight: 600; }
+    .page-footer a { color: var(--orb-cyan); text-decoration: none; font-weight: 600; }
     .page-footer a:hover { text-decoration: underline; }
 
     #toast {
@@ -497,19 +248,9 @@
       transition: opacity .25s, transform .25s;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 520px) {
-      .top-actions { grid-template-columns: 1fr; }
-      .btn-beacons { justify-content: center; padding: 12px 16px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .avatar-wrap::before, .avatar-wrap::after { animation: none !important; }
-      .link-row, .btn-contacto { transition: none !important; }
-    }
   </style>
 </head>
-<body class="ap-legacy redes-universe" data-zone="canal">
-<div class="rd-grid-bg" aria-hidden="true"></div>
+<body class="ap-legacy orb-world" data-zone="canal">
 
 <div class="ap-bar"><div class="ap-inner">
   <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
@@ -521,27 +262,60 @@
   </nav>
 </div></div>
 
-<header class="hero">
-  <div class="avatar-wrap">
-    <img src="Images/Logo.png" alt="AlexDom104" class="avatar-img" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-  </div>
-  <h1>AlexDom<em>104</em></h1>
-  <div class="hero-sub">Streamer · Creador · Música · Marketing</div>
-  <a class="hero-live-badge" id="redes-live-badge" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">
-    <i aria-hidden="true"></i><span id="redes-live-text">Comprobando señal de Twitch…</span>
-  </a>
-</header>
+<main class="rd-wrap">
+  <header class="orb-hero">
+    <div class="orb-core-stage">
+      <div class="orb-core" id="redes-core" data-orb-webgl style="--d:176px">
+        <svg class="orb-orbit-ring" aria-hidden="true" viewBox="0 0 160 160">
+          <ellipse cx="80" cy="80" rx="72" ry="30" transform="rotate(-24 80 80)"/>
+          <ellipse class="orb-orbit-2" cx="80" cy="80" rx="76" ry="34" transform="rotate(22 80 80)"/>
+          <circle class="orb-orbit-dot" cx="144" cy="56" r="2.6"/>
+        </svg>
+        <div class="orb-core-content">
+          <img class="orb-core-avatar" src="Images/Logo.png" alt="AlexDom104">
+          <span class="orb-core-title">Redes</span>
+          <span class="orb-core-sub">AlexDom104</span>
+        </div>
+      </div>
+    </div>
 
-<main class="main-content">
-  <div class="top-actions">
-    <button type="button" class="btn-contacto" id="open-contact-btn">
-      <i class="fas fa-paper-plane" aria-hidden="true"></i> Contáctame
-    </button>
-    <a class="btn-beacons" href="canales.html">Escenario 3D →</a>
+    <div class="orb-hero-copy">
+      <div class="orb-kicker">Streamer · Creador · Música · Marketing</div>
+      <h1>Galaxia de <em>Enlaces</em></h1>
+      <p>Haz clic en cualquier orbe para abrir la plataforma oficial o usa el botón satélite ⧉ para copiar el enlace al instante.</p>
+      <a class="hero-live-badge" id="redes-live-badge" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">
+        <i aria-hidden="true"></i><span id="redes-live-text">Comprobando señal de Twitch…</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 3 orbes satélite principales conectados al núcleo -->
+  <div class="orb-constellation" data-orb-hub="#redes-core" style="margin-bottom:8px">
+    <div class="c-orb-slot">
+      <button type="button" class="c-orb" data-orb-node id="open-contact-btn" style="--orb-accent:#ef5085">
+        <i class="fas fa-paper-plane orb-icon-fa" aria-hidden="true"></i>
+        <span class="orb-lbl">Contáctame</span>
+      </button>
+      <div class="c-orb-caption"><strong>Contacto directo</strong><small>WhatsApp · Correo</small></div>
+    </div>
+    <div class="c-orb-slot">
+      <a class="c-orb" data-orb-node href="canales.html" style="--orb-accent:#70ddd8">
+        <i class="fas fa-broadcast-tower orb-icon-fa" aria-hidden="true"></i>
+        <span class="orb-lbl">Escenario 3D</span>
+      </a>
+      <div class="c-orb-caption"><strong>Canales</strong><small>Directos y videos</small></div>
+    </div>
+    <div class="c-orb-slot">
+      <a class="c-orb" data-orb-node href="musica.html" style="--orb-accent:#1db954">
+        <i class="fas fa-music orb-icon-fa" aria-hidden="true"></i>
+        <span class="orb-lbl">Música</span>
+      </a>
+      <div class="c-orb-caption"><strong>Discografía</strong><small>276 canciones</small></div>
+    </div>
   </div>
 
-  <div class="search-filter">
-    <input type="search" id="rd-search" class="rd-search" placeholder="Filtrar plataformas (Twitch, Spotify, Discord, Patreon…)" aria-label="Filtrar redes y plataformas">
+  <div class="orb-pod cyan rd-search-pod">
+    <input type="search" id="rd-search" class="rd-search" placeholder="Filtrar plataformas en la galaxia (Twitch, Spotify, Discord, Patreon…)" aria-label="Filtrar redes y plataformas">
     <div class="rd-chips" role="group" aria-label="Filtrar por categoría">
       <button type="button" class="rd-chip" data-cat="all" aria-pressed="true">Todas</button>
       <button type="button" class="rd-chip" data-cat="streams" aria-pressed="false">Streams &amp; Video</button>
@@ -585,7 +359,7 @@
         <div class="contact-opt-icon"><img src="Images/Email.png" alt="" loading="lazy"></div>
         <div><div class="contact-opt-label">Correo electrónico</div><div class="contact-opt-sub">alexis_enrique97@outlook.com (clic para copiar)</div></div>
       </button>
-      <a href="servicios.html" class="contact-opt" style="border-color:rgba(112,221,216,0.4);background:rgba(10,49,91,0.45)">
+      <a href="servicios.html" class="contact-opt" style="border-color:rgba(112,221,216,0.45);background:rgba(10,49,91,0.45)">
         <div class="contact-opt-icon"><i class="fas fa-rocket" style="color:#70ddd8"></i></div>
         <div><div class="contact-opt-label" style="color:#70ddd8">Cotizar un servicio</div><div class="contact-opt-sub">Ver servicios freelance y paquetes</div></div>
       </a>
@@ -602,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = [
     { key: 'streams', title: 'Streams & Videos', icon: 'fas fa-broadcast-tower', color: '#9146ff', openByDefault: true },
     { key: 'social',  title: 'Redes Sociales', icon: 'fas fa-share-alt', color: '#70ddd8', openByDefault: true },
-    { key: 'music',   title: 'Música Oficial', icon: 'fas fa-music', color: '#1db954', openByDefault: false },
+    { key: 'music',   title: 'Música Oficial', icon: 'fas fa-music', color: '#1db954', openByDefault: true },
     { key: 'support', title: 'Apoyo al Creador', icon: 'fas fa-heart', color: '#ff424d', openByDefault: false },
     { key: 'adult18', title: 'Zona Picante 🔞', icon: 'fas fa-fire', color: '#ff3366', openByDefault: false, gated: true }
   ];
@@ -621,55 +395,47 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => t.classList.remove('show'), 2400);
   }
 
-  function makeLinkRow(item) {
-    const row = document.createElement('div');
-    row.className = 'link-row';
-    row.style.setProperty('--plat-accent', item.accent || '#70ddd8');
+  function makeOrbNode(item) {
+    const slot = document.createElement('div');
+    slot.className = 'c-orb-slot';
 
     const a = document.createElement('a');
-    a.className = 'link-main';
+    a.className = 'c-orb';
+    a.style.setProperty('--orb-accent', item.accent || '#70ddd8');
     a.href = item.url;
     a.target = '_blank';
     a.rel = 'noopener';
+    a.title = 'Abrir ' + item.name + ' (' + item.handle + ')';
 
-    const iconWrap = document.createElement('div');
-    iconWrap.className = 'link-icon';
     if (item.icon) {
       const img = document.createElement('img');
+      img.className = 'orb-icon-img';
       img.src = item.icon;
       img.alt = '';
       img.loading = 'lazy';
-      iconWrap.append(img);
+      a.append(img);
     } else if (item.faIcon) {
       const ic = document.createElement('i');
-      ic.className = item.faIcon;
-      ic.style.color = item.accent || '#70ddd8';
-      iconWrap.append(ic);
+      ic.className = item.faIcon + ' orb-icon-fa';
+      a.append(ic);
     }
-
-    const info = document.createElement('div');
-    info.className = 'link-info';
-    info.innerHTML = '<div class="link-name"></div><div class="link-handle"></div>';
-    info.querySelector('.link-name').textContent = item.name;
-    info.querySelector('.link-handle').textContent = (item.desc ? item.desc + ' · ' : '') + item.handle;
-
-    const arrow = document.createElement('span');
-    arrow.className = 'link-open-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
-
-    a.append(iconWrap, info, arrow);
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'copy-pill';
+    copyBtn.className = 'c-orb-copy';
     copyBtn.dataset.copy = item.url;
     copyBtn.title = 'Copiar enlace de ' + item.name;
     copyBtn.setAttribute('aria-label', 'Copiar enlace de ' + item.name);
-    copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+    copyBtn.textContent = '⧉';
 
-    row.append(a, copyBtn);
-    return row;
+    const cap = document.createElement('div');
+    cap.className = 'c-orb-caption';
+    cap.innerHTML = '<strong></strong><small></small>';
+    cap.querySelector('strong').textContent = item.name;
+    cap.querySelector('small').textContent = item.handle || item.desc || '';
+
+    slot.append(a, copyBtn, cap);
+    return slot;
   }
 
   function renderDrawers() {
@@ -685,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!items.length) return;
 
       const drawer = document.createElement('section');
-      drawer.className = 'drawer' + (q || activeCat !== 'all' || sec.openByDefault ? ' open' : '');
+      drawer.className = 'drawer orb-pod' + (q || activeCat !== 'all' || sec.openByDefault ? ' open' : '');
 
       const head = document.createElement('button');
       head.type = 'button';
@@ -694,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
       head.innerHTML =
         '<i class="' + sec.icon + ' drawer-icon" style="color:' + sec.color + '" aria-hidden="true"></i>' +
         '<span class="drawer-title">' + sec.title + '</span>' +
-        '<span class="drawer-count">' + items.length + ' enlaces</span>' +
+        '<span class="drawer-count">' + items.length + ' orbes</span>' +
         '<i class="fas fa-chevron-down drawer-chevron" aria-hidden="true"></i>';
 
       head.onclick = () => {
@@ -716,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const okBtn = document.createElement('button');
         okBtn.type = 'button';
         okBtn.className = 'age-gate-confirm';
-        okBtn.textContent = 'Soy mayor de 18 años — Mostrar enlaces';
+        okBtn.textContent = 'Soy mayor de 18 años — Mostrar orbes';
         okBtn.onclick = () => {
           ageUnlocked = true;
           try { localStorage.setItem(EDAD_KEY, '1'); } catch {}
@@ -730,7 +496,10 @@ document.addEventListener('DOMContentLoaded', () => {
         gate.append(okBtn, noBtn);
         body.append(gate);
       } else {
-        items.forEach(item => body.append(makeLinkRow(item)));
+        const cluster = document.createElement('div');
+        cluster.className = 'orb-constellation';
+        items.forEach(item => cluster.append(makeOrbNode(item)));
+        body.append(cluster);
       }
 
       drawer.append(head, body);
@@ -739,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!root.children.length) {
       const empty = document.createElement('p');
-      empty.style.cssText = 'text-align:center;color:#b6c8de;padding:28px 0';
+      empty.style.cssText = 'text-align:center;color:#c5d6eb;padding:28px 0';
       empty.textContent = 'No se encontraron plataformas con ese filtro.';
       root.append(empty);
     }
@@ -755,7 +524,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   searchInput.oninput = renderDrawers;
 
-  // Modal contacto
   const modal = document.getElementById('modal-contacto');
   const openModal = () => { modal.classList.add('visible'); document.body.style.overflow = 'hidden'; };
   const closeModal = () => { modal.classList.remove('visible'); document.body.style.overflow = ''; };
@@ -772,7 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Señal real de Twitch en cabecera
   if (typeof fetchAlexDomLiveStatus === 'function') {
     fetchAlexDomLiveStatus().then(st => {
       const badge = document.getElementById('redes-live-badge');

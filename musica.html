@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#060a14">
+  <meta name="theme-color" content="#050611">
   <meta name="description" content="Discografía oficial interactiva de AlexDom104: 10 álbumes y EP, 13 sencillos (276 canciones) con reproductores oficiales de Spotify y YouTube, fechas verificadas y versiones español/inglés.">
   <meta property="og:title" content="Discografía Interactiva · AlexDom104">
   <meta property="og:description" content="Escucha los 23 lanzamientos oficiales de AlexDom104 con reproductor de YouTube y Spotify, filtros por idioma y versiones ES/EN.">
@@ -12,13 +12,15 @@
   <link rel="icon" href="Images/Logo.png">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="movimiento.css">
+  <link rel="stylesheet" href="streams-orbs.css">
   <link rel="stylesheet" href="discos.css">
   <script defer src="streams-data.js"></script>
+  <script defer src="orb-fx.js"></script>
+  <script defer src="streams-orbs.js"></script>
   <script defer src="movimiento.js"></script>
   <script defer src="enlaces.js"></script>
 </head>
-<body class="ap-site music-universe" data-zone="canal">
-<div class="music-grid-bg" aria-hidden="true"></div>
+<body class="ap-site orb-world music-universe" data-zone="canal">
 
 <div class="ap-bar"><div class="ap-inner">
   <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
@@ -31,21 +33,58 @@
 </div></div>
 
 <main class="ap-page music">
-  <header class="mast music-hero">
-    <div>
-      <div class="ap-kicker">AlexDom104 · Discografía oficial verificada</div>
-      <h1>Escucha<em>.</em></h1>
-      <p class="music-sub" id="catalog-stats">Cargando catálogo oficial…</p>
+  <!-- Orbe núcleo musical + 4 orbes satélite de plataformas -->
+  <header class="orb-hero">
+    <div class="orb-core-stage">
+      <div class="orb-core" id="musica-core" data-orb-webgl style="--d:176px">
+        <svg class="orb-orbit-ring" aria-hidden="true" viewBox="0 0 160 160">
+          <ellipse cx="80" cy="80" rx="72" ry="29" transform="rotate(-20 80 80)"/>
+          <ellipse class="orb-orbit-2" cx="80" cy="80" rx="76" ry="35" transform="rotate(24 80 80)"/>
+          <circle class="orb-orbit-dot" cx="146" cy="56" r="2.6"/>
+        </svg>
+        <div class="orb-core-content">
+          <span style="font-size:30px;line-height:1;filter:drop-shadow(0 0 10px #ffd5e5)" aria-hidden="true">♫</span>
+          <span class="orb-core-title">Música</span>
+          <span class="orb-core-sub">23 lanzamientos</span>
+        </div>
+      </div>
     </div>
-    <div class="artist-links">
-      <a class="plat-pill sp" href="https://open.spotify.com/intl-es/artist/7kD3un8373bNUjDK2dQYKt" target="_blank" rel="noopener">Spotify ↗</a>
-      <a class="plat-pill yt" href="https://music.youtube.com/channel/UCANqZo-6QJBdv3mSHog1pzw" target="_blank" rel="noopener">YouTube Music ↗</a>
-      <a class="plat-pill ap" href="https://music.apple.com/mx/artist/alexdom104/1771783840" target="_blank" rel="noopener">Apple Music ↗</a>
-      <a class="plat-pill dz" href="https://www.deezer.com/es/artist/284377331" target="_blank" rel="noopener">Deezer ↗</a>
+
+    <div class="orb-hero-copy">
+      <div class="orb-kicker">AlexDom104 · Discografía oficial verificada</div>
+      <h1>Universo <em>Sonoro</em></h1>
+      <p id="catalog-stats">Cargando catálogo oficial…</p>
     </div>
   </header>
 
-  <section class="filter-bar" aria-label="Filtros del catálogo">
+  <nav class="orb-constellation" data-orb-hub="#musica-core" aria-label="Escuchar en plataformas musicales" style="margin-bottom:10px">
+    <div class="c-orb-slot sm">
+      <a class="c-orb" data-orb-node href="https://open.spotify.com/intl-es/artist/7kD3un8373bNUjDK2dQYKt" target="_blank" rel="noopener" style="--orb-accent:#1db954" title="Abrir Spotify">
+        <img class="orb-icon-img" src="Images/Spotify.png" alt="">
+      </a>
+      <div class="c-orb-caption"><strong>Spotify</strong></div>
+    </div>
+    <div class="c-orb-slot sm">
+      <a class="c-orb" data-orb-node href="https://music.youtube.com/channel/UCANqZo-6QJBdv3mSHog1pzw" target="_blank" rel="noopener" style="--orb-accent:#ff0033" title="Abrir YouTube Music">
+        <img class="orb-icon-img" src="Images/youtube Music.png" alt="">
+      </a>
+      <div class="c-orb-caption"><strong>YT Music</strong></div>
+    </div>
+    <div class="c-orb-slot sm">
+      <a class="c-orb" data-orb-node href="https://music.apple.com/mx/artist/alexdom104/1771783840" target="_blank" rel="noopener" style="--orb-accent:#fa2d55" title="Abrir Apple Music">
+        <img class="orb-icon-img" src="Images/Apple Music.png" alt="">
+      </a>
+      <div class="c-orb-caption"><strong>Apple Music</strong></div>
+    </div>
+    <div class="c-orb-slot sm">
+      <a class="c-orb" data-orb-node href="https://www.deezer.com/es/artist/284377331" target="_blank" rel="noopener" style="--orb-accent:#a238ff" title="Abrir Deezer">
+        <img class="orb-icon-img" src="Images/Deezer.png" alt="">
+      </a>
+      <div class="c-orb-caption"><strong>Deezer</strong></div>
+    </div>
+  </nav>
+
+  <section class="filter-bar orb-pod cyan" aria-label="Filtros del catálogo">
     <div class="filter-group" role="group" aria-label="Filtrar por tipo de lanzamiento">
       <span class="filter-label">Tipo</span>
       <button type="button" class="f-chip" data-type="all" aria-pressed="true">Todos</button>
@@ -63,14 +102,14 @@
   </section>
 
   <div class="deck">
-    <aside id="player" aria-label="Reproductor musical">
+    <aside id="player" class="orb-pod" aria-label="Reproductor musical">
       <div class="now">
         <span class="ap-kicker" id="release-badge">Lanzamiento</span>
         <span id="position"></span>
       </div>
 
       <div class="mode-switch" role="group" aria-label="Modo de reproducción">
-        <button type="button" id="mode-vinyl" aria-pressed="true">◉ Portada</button>
+        <button type="button" id="mode-vinyl" aria-pressed="true">◉ Orbe Vinilo</button>
         <button type="button" id="mode-yt" aria-pressed="false">▶ YouTube</button>
         <button type="button" id="mode-sp" aria-pressed="false">♫ Spotify</button>
         <button type="button" id="mode-sp-album" aria-pressed="false" hidden>💿 Álbum Spotify</button>
@@ -95,9 +134,9 @@
       <output id="message" aria-live="polite"></output>
     </aside>
 
-    <section class="songs" aria-label="Lista de pistas">
+    <section class="songs orb-pod cyan" aria-label="Lista de pistas">
       <div class="choose">
-        <button type="button" id="pick">Explorar lanzamientos ↓</button>
+        <button type="button" id="pick">Galaxia de lanzamientos ↓</button>
         <span id="total"></span>
       </div>
       <input id="query" type="search" placeholder="Buscar canción, álbum, versión (ES/EN, Remix)…" aria-label="Buscar en toda la discografía">
@@ -114,10 +153,11 @@
     </section>
   </div>
 
+  <div class="orb-divider">Galaxia de lanzamientos</div>
+
   <section class="rack-section" aria-labelledby="albums">
     <div class="rack-nav">
       <div>
-        <div class="ap-kicker">Cinta 3D de lanzamientos</div>
         <h2 id="albums">Explorar álbumes, EP y sencillos</h2>
       </div>
       <div class="rack-controls">

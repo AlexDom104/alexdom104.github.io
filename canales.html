@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060a14">
-<meta name="description" content="Hub interactivo de streams y comunidad de AlexDom104: estado real en Twitch, últimos videos de YouTube, música oficial, sorteos y canales.">
+<meta name="theme-color" content="#050611">
+<meta name="description" content="Hub interactivo de streams y comunidad de AlexDom104: estado real en Twitch, constelación de canales en orbes 3D, últimos videos de YouTube, música y sorteos.">
 <meta property="og:title" content="Canales & Directos · AlexDom104">
 <meta property="og:description" content="Directos en Twitch y Kick, videos recientes de YouTube, música oficial y comunidad de AlexDom104.">
 <meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
@@ -12,14 +12,16 @@
 <link rel="icon" href="Images/Logo.png">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="movimiento.css">
+<link rel="stylesheet" href="streams-orbs.css">
 <link rel="stylesheet" href="streams-hub.css">
 <script defer src="streams-data.js"></script>
+<script defer src="orb-fx.js"></script>
+<script defer src="streams-orbs.js"></script>
 <script defer src="movimiento.js"></script>
 <script defer src="enlaces.js"></script>
 <script defer src="streams-hub.js"></script>
 </head>
-<body class="ap-site streams-universe" data-zone="canal">
-<div class="sh-grid-bg" aria-hidden="true"></div>
+<body class="ap-site orb-world streams-universe" data-zone="canal">
 
 <div class="ap-bar"><div class="ap-inner">
   <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
@@ -32,16 +34,30 @@
 </div></div>
 
 <main class="sh-wrap">
-  <section class="sh-hero" aria-label="Identidad y estado en vivo">
-    <div class="sh-avatar-ring">
-      <img src="Images/Logo.png" alt="Avatar de AlexDom104">
+  <!-- Cabecera orbital con Orbe Núcleo WebGL + señal real de Twitch -->
+  <section class="orb-hero sh-orb-hero" aria-label="Identidad y estado en vivo">
+    <div class="orb-core-stage">
+      <div class="orb-core" id="canales-core" data-orb-webgl style="--d:186px">
+        <svg class="orb-orbit-ring" aria-hidden="true" viewBox="0 0 160 160">
+          <ellipse cx="80" cy="80" rx="72" ry="30" transform="rotate(-22 80 80)"/>
+          <ellipse class="orb-orbit-2" cx="80" cy="80" rx="76" ry="36" transform="rotate(24 80 80)"/>
+          <circle class="orb-orbit-dot" cx="146" cy="54" r="2.6"/>
+        </svg>
+        <div class="orb-core-content">
+          <img class="orb-core-avatar" src="Images/Logo.png" alt="Avatar de AlexDom104">
+          <span class="orb-core-title">Canales</span>
+          <span class="orb-core-sub">AlexDom104</span>
+        </div>
+      </div>
     </div>
-    <div>
-      <div class="sh-kicker">Universo Streams · Comunidad</div>
+
+    <div class="orb-hero-copy">
+      <div class="orb-kicker">Universo Streams · Comunidad</div>
       <h1>AlexDom<em>104</em></h1>
-      <p class="sh-bio">Directos de gaming con mods (RimWorld, GTA VI, Stellaris, ARC Raiders), tecnología, música original y sorteos en vivo. Todo conectado en un solo lugar, sin depender de enlaces externos genéricos.</p>
+      <p>Directos de gaming con mods (RimWorld, GTA VI, Stellaris, ARC Raiders), tecnología, música original y sorteos en vivo dentro de una constelación interactiva.</p>
     </div>
-    <aside class="sh-live-card" id="live-card" aria-live="polite">
+
+    <aside class="sh-live-pod orb-pod" id="live-card" aria-live="polite">
       <span class="sh-status-pill"><i aria-hidden="true"></i><span id="live-pill-text">Comprobando Twitch…</span></span>
       <div class="sh-live-meta" id="live-meta"><strong>Twitch · alexdom104</strong>Consultando señal real del canal.</div>
       <div class="sh-cta-row">
@@ -51,17 +67,42 @@
     </aside>
   </section>
 
-  <nav class="sh-quickbar" aria-label="Accesos rápidos de comunidad">
-    <a class="sh-quick" href="musica.html"><span><strong>Discografía</strong><small>23 lanzamientos · Spotify y YT</small></span><b>♫</b></a>
-    <a class="sh-quick" href="sorteos.html"><span><strong>Sorteos &amp; !ticket</strong><small>Puntos de comunidad</small></span><b>✦</b></a>
-    <a class="sh-quick" href="redes.html"><span><strong>Todas las redes</strong><small>Directorio completo + apoyo</small></span><b>↗</b></a>
-    <a class="sh-quick" href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener"><span><strong>Discord oficial</strong><small>Avisos de directo y chat</small></span><b>▶</b></a>
+  <!-- Constelación de 4 orbes rápidos conectados al orbe núcleo -->
+  <nav class="orb-constellation sh-quick-orbs" data-orb-hub="#canales-core" aria-label="Accesos rápidos de comunidad">
+    <div class="c-orb-slot lg">
+      <a class="c-orb" data-orb-node href="musica.html" style="--orb-accent:#ef5085">
+        <span class="orb-glyph" aria-hidden="true">♫</span>
+        <span class="orb-lbl">Discografía</span>
+      </a>
+      <div class="c-orb-caption"><strong>Música</strong><small>23 lanzamientos</small></div>
+    </div>
+    <div class="c-orb-slot lg">
+      <a class="c-orb" data-orb-node href="sorteos.html" style="--orb-accent:#ff6fa5">
+        <span class="orb-glyph" aria-hidden="true">✦</span>
+        <span class="orb-lbl">Sorteos</span>
+      </a>
+      <div class="c-orb-caption"><strong>!ticket</strong><small>Puntos y premios</small></div>
+    </div>
+    <div class="c-orb-slot lg">
+      <a class="c-orb" data-orb-node href="redes.html" style="--orb-accent:#70ddd8">
+        <span class="orb-glyph" aria-hidden="true">◎</span>
+        <span class="orb-lbl">Redes</span>
+      </a>
+      <div class="c-orb-caption"><strong>Directorio</strong><small>Todos los enlaces</small></div>
+    </div>
+    <div class="c-orb-slot lg">
+      <a class="c-orb" data-orb-node href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" style="--orb-accent:#5865f2">
+        <img class="orb-icon-img" src="Images/Discord.png" alt="">
+      </a>
+      <div class="c-orb-caption"><strong>Discord</strong><small>Avisos en vivo</small></div>
+    </div>
   </nav>
+
+  <div class="orb-divider">Escenario interactivo 3D</div>
 
   <section aria-labelledby="stage-heading">
     <div class="sh-section-head">
       <div>
-        <div class="sh-kicker">Escenario interactivo 3D</div>
         <h2 id="stage-heading">Directos, últimos videos y estrenos</h2>
       </div>
       <div class="sh-stage-controls" role="group" aria-label="Elegir panel del escenario">
@@ -123,8 +164,8 @@
             </div>
           </div>
           <div class="sh-media-frame" id="music-stage-frame">
-            <div style="display:flex;align-items:center;gap:20px;padding:22px;flex-wrap:wrap;justify-content:center">
-              <img src="https://i.scdn.co/image/ab67616d0000b273d8808b1e7ba5253c038007a7" alt="Portada del álbum Podría" style="width:155px;height:155px;border-radius:14px;box-shadow:0 12px 30px #0009;object-fit:cover" loading="lazy">
+            <div style="display:flex;align-items:center;gap:22px;padding:22px;flex-wrap:wrap;justify-content:center">
+              <img src="https://i.scdn.co/image/ab67616d0000b273d8808b1e7ba5253c038007a7" alt="Portada del álbum Podría" style="width:155px;height:155px;border-radius:50%;border:2px solid #ef5085;box-shadow:0 0 32px #ef508566;object-fit:cover" loading="lazy">
               <div style="text-align:left;max-width:340px">
                 <strong style="display:block;font-size:21px;margin-bottom:4px">Podría — AlexDom104</strong>
                 <p style="margin:0 0 12px;color:#b9cadf;font-size:14px">Explora los 10 álbumes/EP y 13 sencillos con reproductor oficial de Spotify y YouTube, filtros por idioma y versiones espejo ES/EN.</p>
@@ -145,7 +186,7 @@
           </div>
           <div class="sh-media-frame">
             <div style="padding:26px;text-align:center;max-width:440px">
-              <img src="Images/proyectos/26-28.jpg" alt="Clip vertical de AlexDom104" style="width:110px;height:160px;object-fit:cover;border-radius:12px;border:1px solid #ef508566;margin-bottom:12px;box-shadow:0 10px 26px #0008" loading="lazy">
+              <img src="Images/proyectos/26-28.jpg" alt="Clip vertical de AlexDom104" style="width:110px;height:160px;object-fit:cover;border-radius:14px;border:1px solid #ef508566;margin-bottom:12px;box-shadow:0 10px 26px #0008" loading="lazy">
               <p style="margin:0 0 14px;color:#ccdded;font-size:14.5px">Clips de partidas con mods, momentos de directo y adelantos de lanzamientos musicales en formato vertical.</p>
               <div class="sh-cta-row" style="justify-content:center">
                 <a class="sh-btn primary" href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener">Ver @alexdom104 ↗</a>
@@ -163,27 +204,30 @@
     </div>
   </section>
 
+  <div class="orb-divider">Constelación de canales</div>
+
   <section aria-labelledby="platforms-heading">
     <div class="sh-section-head">
       <div>
-        <div class="sh-kicker">Ecosistema AlexDom104</div>
-        <h2 id="platforms-heading">Canales y redes principales</h2>
+        <h2 id="platforms-heading">Explora cada plataforma</h2>
       </div>
-      <a class="sh-btn cyan" href="redes.html">Ver directorio completo y apoyo →</a>
+      <a class="sh-btn cyan" href="redes.html">Galaxia completa de redes →</a>
     </div>
-    <div class="sh-platforms" id="platforms-grid"></div>
+    <div class="orb-constellation" id="platforms-grid"></div>
   </section>
 
+  <div class="orb-divider">Sorteos y tablero comunitario</div>
+
   <section class="sh-bottom-grid" aria-label="Sorteos y comunidad">
-    <div class="sh-panel rose">
+    <div class="sh-panel orb-pod">
       <div class="sh-kicker">Sorteos en vivo · !ticket</div>
       <h3>Participa en los sorteos del canal</h3>
       <p id="raffle-status-text">Consultando fechas del sorteo…</p>
-      <div class="sh-raffle-timer" id="raffle-timer" hidden>
-        <div><strong id="rt-d">00</strong><span>Días</span></div>
-        <div><strong id="rt-h">00</strong><span>Horas</span></div>
-        <div><strong id="rt-m">00</strong><span>Min</span></div>
-        <div><strong id="rt-s">00</strong><span>Seg</span></div>
+      <div class="sh-raffle-orbs" id="raffle-timer" hidden>
+        <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="rt-d">00</span><span class="orb-lbl">Días</span></div></div>
+        <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="rt-h">00</span><span class="orb-lbl">Horas</span></div></div>
+        <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val" id="rt-m">00</span><span class="orb-lbl">Min</span></div></div>
+        <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val" id="rt-s">00</span><span class="orb-lbl">Seg</span></div></div>
       </div>
       <div class="sh-cta-row">
         <a class="sh-btn primary" href="sorteos.html">Ver sorteos y reglas →</a>
@@ -191,7 +235,7 @@
       </div>
     </div>
 
-    <div class="sh-panel">
+    <div class="sh-panel orb-pod cyan">
       <div class="sh-kicker">Tablero de la comunidad</div>
       <h3>Actividades y avisos</h3>
       <div class="sh-board-list" id="community-board"></div>
