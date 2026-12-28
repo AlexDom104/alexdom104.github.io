@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07101e">
+<meta name="description" content="Universo digital interactivo de Alexis Enrique Pérez Escalante (AlexDom104): perfil profesional, portafolio de marketing y automatización, directos, discografía y comunidad.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alexis Pérez · AlexDom104 — Universo Digital Interactivo">
+<meta property="og:description" content="Explora mi perfil profesional (CV, Portafolio, Servicios) y mi universo de comunidad (Streams, Música, Sorteos y Redes).">
+<meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
+<meta property="og:url" content="https://alexdom104.github.io/">
 <title>Alexis Pérez · AlexDom104</title>
 <link rel="icon" href="Images/Logo.png">
 <link rel="stylesheet" href="mapa.css">
 <link rel="stylesheet" href="proyectos.css">
+<script defer src="streams-data.js"></script>
+<script defer src="orb-fx.js"></script>
 <script defer src="proyectos.js"></script>
 <script defer src="mapa.js"></script>
 </head>
@@ -22,7 +30,11 @@
 <div id="hint" aria-live="polite"></div>
 </main>
 <dialog id="viewer" aria-labelledby="caption">
-<div class="rail"><button id="close">← Mapa</button><span id="caption"></span><a href="mailto:alexis_enrique97@outlook.com">Correo ↗</a></div>
+<div class="rail">
+<button id="close">← Mapa</button>
+<div class="rail-center"><span id="caption"></span><nav id="rail-tabs" class="rail-tabs" hidden aria-label="Secciones de Streams"></nav></div>
+<a id="rail-action" href="mailto:alexis_enrique97@outlook.com">Correo ↗</a>
+</div>
 <div id="inside"></div>
 </dialog>
 <noscript><a href="sobremi.html">CV</a> · <a href="canales.html">Streams</a></noscript>
