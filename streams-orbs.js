@@ -36,11 +36,20 @@ const StreamsOrbs = (() => {
       bctx.fillRect(x - r, y - r, r * 2, r * 2);
     };
 
-    // Nebulosa característica Streams (rosa + azul profundo + destello turquesa)
-    mist(w * 0.5, h * 0.22, Math.max(w, h) * 0.52, '92,20,64', 0.34);
-    mist(w * 0.16, h * 0.62, Math.max(w, h) * 0.42, '10,49,91', 0.36);
-    mist(w * 0.84, h * 0.58, Math.max(w, h) * 0.38, '112,221,216', 0.12);
-    mist(w * 0.5, h * 0.86, Math.max(w, h) * 0.45, '239,80,133', 0.14);
+    const isPro = document.body?.dataset?.zone === 'pro';
+
+    // Nebulosa característica según zona (Profesional: azul marino + turquesa | Streams: rosa + azul + turquesa)
+    if (isPro) {
+      mist(w * 0.5, h * 0.2, Math.max(w, h) * 0.54, '10,49,91', 0.48);
+      mist(w * 0.18, h * 0.58, Math.max(w, h) * 0.44, '14,72,110', 0.34);
+      mist(w * 0.82, h * 0.46, Math.max(w, h) * 0.4, '112,221,216', 0.18);
+      mist(w * 0.52, h * 0.88, Math.max(w, h) * 0.42, '239,80,133', 0.08);
+    } else {
+      mist(w * 0.5, h * 0.22, Math.max(w, h) * 0.52, '92,20,64', 0.34);
+      mist(w * 0.16, h * 0.62, Math.max(w, h) * 0.42, '10,49,91', 0.36);
+      mist(w * 0.84, h * 0.58, Math.max(w, h) * 0.38, '112,221,216', 0.12);
+      mist(w * 0.5, h * 0.86, Math.max(w, h) * 0.45, '239,80,133', 0.14);
+    }
 
     dust = [];
     const starCount = Math.min(420, Math.floor((w * h) / 2600));
@@ -77,6 +86,8 @@ const StreamsOrbs = (() => {
 
     ctx.drawImage(bg, 0, 0, w, h);
 
+    const isPro = document.body?.dataset?.zone === 'pro';
+
     // Anillos orbitales de fondo con paralaje suave
     const cx = w * 0.5 + smouse[0] * 26;
     const cy = h * 0.24 + smouse[1] * 18;
@@ -85,7 +96,9 @@ const StreamsOrbs = (() => {
     for (let i = 0; i < 4; i++) {
       const rx = w * (0.22 + i * 0.18);
       const ry = h * (0.16 + i * 0.14);
-      ctx.strokeStyle = i % 2 ? 'rgba(112,221,216,0.06)' : 'rgba(239,80,133,0.075)';
+      ctx.strokeStyle = isPro
+        ? (i % 2 ? 'rgba(168,236,255,0.055)' : 'rgba(112,221,216,0.085)')
+        : (i % 2 ? 'rgba(112,221,216,0.06)' : 'rgba(239,80,133,0.075)');
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, (i - 1.5) * 0.08, 0, Math.PI * 2);
       ctx.stroke();
@@ -93,11 +106,13 @@ const StreamsOrbs = (() => {
     ctx.restore();
 
     // Polvo estelar parpadeante
-    for (const [x, y, phase, r, rose] of dust) {
+    for (const [x, y, phase, r, accent] of dust) {
       const px = x + smouse[0] * phase * 3.2;
       const py = y + smouse[1] * phase * 3.2;
       const alpha = 0.35 + 0.42 * Math.sin(clock * 1.3 + phase);
-      ctx.fillStyle = rose ? `rgba(255,165,204,${alpha})` : `rgba(218,244,255,${alpha})`;
+      ctx.fillStyle = accent
+        ? (isPro ? `rgba(148,244,240,${alpha})` : `rgba(255,165,204,${alpha})`)
+        : `rgba(218,244,255,${alpha})`;
       ctx.beginPath();
       ctx.arc(px, py, r * 1.45, 0, Math.PI * 2);
       ctx.fill();
@@ -136,9 +151,10 @@ const StreamsOrbs = (() => {
         const bx = x1;
         const by = y0 + dy * 0.36;
 
+        const isPro = document.body?.dataset?.zone === 'pro';
         const grad = ctx.createLinearGradient(x0, y0, x1, y1);
-        grad.addColorStop(0, 'rgba(239,80,133,0.68)');
-        grad.addColorStop(1, 'rgba(112,221,216,0.58)');
+        grad.addColorStop(0, isPro ? 'rgba(112,221,216,0.75)' : 'rgba(239,80,133,0.68)');
+        grad.addColorStop(1, isPro ? 'rgba(190,255,252,0.58)' : 'rgba(112,221,216,0.58)');
         ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.bezierCurveTo(ax, ay, bx, by, x1, y1);
@@ -152,7 +168,7 @@ const StreamsOrbs = (() => {
         const px = u ** 3 * x0 + 3 * u * u * t * ax + 3 * t * t * u * bx + t ** 3 * x1;
         const py = u ** 3 * y0 + 3 * u * u * t * ay + 3 * t * t * u * by + t ** 3 * y1;
         ctx.fillStyle = '#fff';
-        ctx.shadowColor = '#ef5085';
+        ctx.shadowColor = isPro ? '#70ddd8' : '#ef5085';
         ctx.shadowBlur = 9;
         ctx.beginPath();
         ctx.arc(px, py, 2.2, 0, Math.PI * 2);

@@ -965,24 +965,72 @@
     /* ═══════════════════════════════════════════════════════════ */
   </style>
 <link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><style>
-.deliverables{max-width:980px;margin:20px auto 35px;padding:0 14px;text-align:left}
-.deliverables h2{font-size:clamp(18px,2vw,23px);color:var(--cian-brillo);margin:0 0 14px}
-.deliverables details{border-top:1px solid #70ddd842}
-.deliverables summary{cursor:pointer;color:#fff;font-size:15px;font-weight:600;padding:12px 0}
-.deliverables summary:hover,.deliverables details[open] summary{color:var(--cian-brillo)}
-.deliverables p{color:#cddce5;font-size:14px;line-height:1.6;margin:0 0 15px}
-.deliverables>p{border-top:1px solid #70ddd842;padding-top:14px}
-</style>
+<link rel="stylesheet" href="movimiento.css">
+<link rel="stylesheet" href="streams-orbs.css">
+<link rel="stylesheet" href="servicios-orbs.css">
+<script defer src="movimiento.js"></script>
+<script defer src="orb-fx.js"></script>
+<script defer src="streams-orbs.js"></script>
 </head>
-<body class="ap-legacy " data-zone="pro">
+<body class="ap-legacy orb-world" data-zone="pro">
 <div class="ap-bar"><div class="ap-inner">
 <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="portafolio.html">Portafolio</a><a href="servicios.html">Servicios</a></nav></div></div>
+<nav class="ap-links" aria-label="Navegación"><a href="sobremi.html">CV</a><a href="portafolio.html">Portafolio</a><a href="servicios.html" aria-current="page">Servicios</a><a href="index.html#enfoque">Cómo trabajo</a></nav></div></div>
 
   
 
   <main>
+    <!-- ══ CABECERA CÓSMICA DE ORBES (MUNDO PROFESIONAL) ══ -->
+    <section class="orb-hero srv-hero" aria-labelledby="srv-title">
+      <div class="orb-core-stage">
+        <div class="orb-core cyan" id="srv-core" data-orb-webgl>
+          <svg class="orb-orbit-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <ellipse cx="100" cy="100" rx="92" ry="38" transform="rotate(-22 100 100)"/>
+            <ellipse class="orb-orbit-2" cx="100" cy="100" rx="84" ry="44" transform="rotate(26 100 100)"/>
+            <circle class="orb-orbit-dot" cx="185" cy="70" r="3.2"/>
+          </svg>
+          <div class="orb-core-content">
+            <i class="fas fa-rocket srv-core-ico" aria-hidden="true"></i>
+            <span class="orb-core-title">Servicios</span>
+            <span class="orb-core-sub">Cotizador &amp; Paquetes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="orb-hero-copy">
+        <span class="orb-kicker">RECORRIDO CV · PASO 2 DE 4 · SERVICIOS FREELANCE</span>
+        <h1 id="srv-title">Soluciones digitales <em>a la medida</em></h1>
+        <p>Explora los paquetes mensuales, personaliza tu propio plan o cotiza servicios individuales sin compromiso. La mayoría de los servicios son remotos; para casos presenciales puedes consultar costos de viáticos.</p>
+      </div>
+
+      <nav class="orb-constellation srv-quick-orbs" data-orb-hub="#srv-core" aria-label="Accesos rápidos de servicios">
+        <div class="c-orb-slot sm">
+          <button type="button" class="c-orb" onclick="document.getElementById('paquetes-sec')?.scrollIntoView({behavior:'smooth'})" data-orb-node style="--orb-accent:#70ddd8;">
+            <i class="fas fa-layer-group orb-icon-fa" aria-hidden="true"></i>
+          </button>
+          <div class="c-orb-caption"><strong>Paquetes</strong><small>5 planes mensuales</small></div>
+        </div>
+        <div class="c-orb-slot sm">
+          <button type="button" class="c-orb" onclick="abrirConfigurador()" data-orb-node style="--orb-accent:#45c6e8;">
+            <i class="fas fa-sliders-h orb-icon-fa" aria-hidden="true"></i>
+          </button>
+          <div class="c-orb-caption"><strong>Armar plan</strong><small>Cotizador en vivo</small></div>
+        </div>
+        <div class="c-orb-slot sm">
+          <button type="button" class="c-orb" onclick="document.getElementById('catalogo-dinamico')?.scrollIntoView({behavior:'smooth'})" data-orb-node style="--orb-accent:#59b8ff;">
+            <i class="fas fa-th-list orb-icon-fa" aria-hidden="true"></i>
+          </button>
+          <div class="c-orb-caption"><strong>Catálogo</strong><small>Servicios individuales</small></div>
+        </div>
+        <div class="c-orb-slot sm">
+          <button type="button" class="c-orb" onclick="abrirModal('')" data-orb-node style="--orb-accent:#ef5085;">
+            <i class="fas fa-paper-plane orb-icon-fa" aria-hidden="true"></i>
+          </button>
+          <div class="c-orb-caption"><strong>Cotizar</strong><small>Respuesta &lt; 24 h</small></div>
+        </div>
+      </nav>
+    </section>
+
     <!-- ══ BANNER BIENVENIDA ══ -->
     <div class="banner-fb" id="banner-fb">
       <div class="banner-fb-icon">🎯</div>
@@ -998,26 +1046,7 @@
       </button>
     </div>
 
-    <div class="page-header">
-      <div style="display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:6px;">
-        <h1 style="margin:0;"><i class="fas fa-rocket" style="margin-right:8px; font-size:1.6rem;"></i>Servicios Freelance</h1>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <a href="index.html#cv"
-             style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
-             onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
-            <i class="fas fa-id-card" style="font-size:1.2rem; color:var(--cian-brillo);"></i> CV
-          </a>
-          <a href="portafolio.html"
-             style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
-             onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
-            <i class="fas fa-briefcase" style="font-size:1.2rem; color:var(--cian-brillo);"></i> Portafolio
-          </a>
-          
-        </div>
-      </div>
-      <p>Soluciones digitales a la medida. Explora los paquetes o servicios individuales y cotiza sin compromiso.</p>
-      <p>La mayoria de servicios son remotos, para casos presenciales puede consultar, ya que se sumaria el costo de viaticos.</p>
-    </div>
+    <div class="orb-divider">Alcance y entregables</div>
 
     <section class="deliverables" aria-labelledby="service-overview">
       <h2 id="service-overview">¿Qué puedo preparar para tu proyecto?</h2>
@@ -1029,10 +1058,12 @@
       <p>La cotización final especifica cantidades, plazos y revisiones. El presupuesto que pagas a las plataformas por tus anuncios se acuerda aparte de los honorarios de gestión.</p>
     </section>
 
+    <div class="orb-divider">Paquetes Community Manager</div>
+
     <!-- ══════════════════════════════════════════════════════
          SECCIÓN 1: PAQUETES COMMUNITY MANAGER (SIEMPRE VISIBLES)
     ══════════════════════════════════════════════════════ -->
-    <div style="margin-bottom: 6px;">
+    <div id="paquetes-sec" style="margin-bottom: 6px;">
       <div class="paquetes-section-header">
         <div>
           <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:2px; color:var(--rosa-principal); margin-bottom:4px;"><i class="fas fa-users" style="margin-right:6px;"></i>Community Manager</div>
@@ -1555,6 +1586,8 @@
       </div><!-- /cfg-box -->
     </div><!-- /cfg-overlay -->
 
+    <div class="orb-divider">Catálogo de servicios individuales</div>
+
     <!-- ══════════════════════════════════════════════════════
          SERVICIOS INDIVIDUALES — generados dinámicamente desde el Sheet
     ══════════════════════════════════════════════════════ -->
@@ -1571,6 +1604,19 @@
     <div class="leyenda">
       <strong>Acerca de los precios:</strong> Todos los precios están en pesos mexicanos (MXN) y son referencias base. El costo final puede variar según alcance y urgencia. Los servicios marcados como <strong style="color:#f0a060;">Cotizable</strong> requieren una reunión breve para generar una propuesta personalizada.
     </div>
+
+    <!-- ══ NAVEGACIÓN SECUENCIAL DEL RECORRIDO CV ══ -->
+    <nav class="cv-seq-footer orb-pod cyan" aria-label="Recorrido secuencial del CV">
+      <div class="cv-seq-meta">
+        <small>RECORRIDO CV · PASO 2 DE 4</small>
+        <strong>Continúa conociendo cómo trabajo</strong>
+      </div>
+      <div class="cv-seq-actions">
+        <a class="cv-seq-btn" href="portafolio.html">← Anterior · Portafolio</a>
+        <a class="cv-seq-btn primary" href="index.html#enfoque">Siguiente · Cómo trabajo →</a>
+        <a class="cv-seq-btn" href="https://wa.me/message/HWRBARPCG3FXI1" target="_blank" rel="noopener">WhatsApp ↗</a>
+      </div>
+    </nav>
   </main>
 
   <!-- ══ AVISO PRECIOS ══ -->
