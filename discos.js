@@ -1,166 +1,441 @@
 'use strict';
-const el = id => document.getElementById(id);
-const songs = discografia.flatMap((album,a)=>album.tracks.map((t,i)=>({...t,a,i,key:a+'-'+i})));
-const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/remix/g,'alternate mix');
-let current, albumIndex, visible=[];
-function create(tag, text, cls) {
-  const node=document.createElement(tag);
-  if(text) node.textContent=text;
-  if(cls) node.className=cls;
-  return node;
-}
-function link(label,url){
-  const a=create('a',label);
-  a.dataset.copy=url;a.setAttribute('role','button');a.tabIndex=0;a.title='Copiar enlace';
-  return a;
-}
-discografia.forEach((album,i)=>{
-  el('jump').append(new Option(album.name,i));
-  const b=create('button');
-  const art=create('span',null,'sleeve');
-  const img=create('img');
-  img.alt='';img.onerror=()=>{if(album.fallback && img.src!==album.fallback)img.src=album.fallback;else img.remove()};img.src=album.cover;
-  art.append(create('b',String(i+1).padStart(2,'0')),img);
-  b.append(art,create('strong',album.name),create('small',album.tracks.length+' pistas'));
-  b.onclick=()=>choose(i);
-  el('shelf').append(b);
-});
-const shelf=el('shelf');
-const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
-function slide(dir){
-  shelf.scrollBy({left:dir*(shelf.children[0].offsetWidth+14)*Math.max(1,Math.floor(shelf.clientWidth/(shelf.children[0].offsetWidth+14))),behavior:smooth});
-}
-function limits(){
-  el('left').disabled=shelf.scrollLeft<1;
-  el('right').disabled=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-2;
-}
-el('left').onclick=()=>slide(-1);
-el('right').onclick=()=>slide(1);
-shelf.addEventListener('scroll',limits);
-new ResizeObserver(limits).observe(shelf);
-function showPlayer(){
-  el('player').scrollIntoView({behavior:smooth,block:'start'});
-  el('listen').focus({preventScroll:true});
-}
-function choose(i){
-  select(songs.find(s=>s.a===i),false);
-  el('tracks').scrollTop=0;
-  showPlayer();
-}
-el('jump').onchange=()=>choose(Number(el('jump').value));
-el('pick').onclick=()=>{
-  el('albums').scrollIntoView({behavior:smooth,block:'start'});
-  el('jump').focus({preventScroll:true});
-};
-function render(){
-  const q=normalize(el('query').value),album=discografia[albumIndex];
-  visible=songs.filter(s=>(q?normalize(s.title+' '+discografia[s.a].name).includes(q):s.a===albumIndex));
-  el('heading').textContent=q?'Resultados':album.name;
-  el('total').textContent=visible.length+' de '+songs.length+' pistas';
-  el('release').replaceChildren();
-  if(!q&&album.playlist)el('release').append(link('Copiar álbum de YouTube Music','https://music.youtube.com/playlist?list='+album.playlist));
-  el('albumurl').hidden=!!q||!album.spotify;
-  el('albumurl').dataset.copy='https://open.spotify.com/album/'+album.spotify;
-  [...el('shelf').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===albumIndex));
-  const list=el('tracks');
-  list.replaceChildren();
-  for(const t of visible){
-    const row=create('div',null,'track');
-    const b=create('button');
-    b.append(create('small',String(t.i+1).padStart(2,'0')),create('span',t.title));
-    if(q)b.lastChild.append(create('small',discografia[t.a].name));
-    if(t===current)b.append(create('b','▮▮▮'));
-    b.setAttribute('aria-label',('Seleccionar ')+t.title);
-    b.onclick=()=>{select(t,false,true);if(matchMedia('(max-width:740px)').matches)showPlayer()};
-    row.append(b);
-    if(t.youtube){
-      const quick=create('button','▶','play-row');
-      quick.setAttribute('aria-label','Reproducir '+t.title);
-      quick.onclick=()=>select(t,true,true);
-      row.append(quick);
+(() => {
+  const el = id => document.getElementById(id);
+  const songs = discografia.flatMap((album, a) =>
+    album.tracks.map((t, i) => ({
+      ...t,
+      a,
+      i,
+      key: a + '-' + i,
+      releaseType: album.type || 'album',
+      releaseName: album.name,
+      releaseLang: t.language || album.language || 'es'
+    }))
+  );
+  const byYoutube = new Map(songs.map(s => [s.youtube, s]));
+  const normalize = text =>
+    String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/remix/g, 'alternate mix');
+
+  const typeLabel = { album: 'Álbum', ep: 'EP', single: 'Sencillo' };
+  const langLabel = { es: 'Español', en: 'Inglés', bilingue: 'Bilingüe' };
+
+  const formatDate = iso => {
+    if (!iso) return '';
+    const d = new Date(iso + 'T12:00:00');
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  let current = songs[0];
+  let albumIndex = 0;
+  let visible = [];
+  let playerMode = 'vinyl'; // 'vinyl' | 'youtube' | 'spotify' | 'spotify-album'
+  let filterType = 'all';
+  let filterLang = 'all';
+
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  const shelf = el('shelf');
+
+  function create(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function extLink(label, url, cls) {
+    const a = create('a', label, cls);
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+
+  // Resumen real del catálogo en cabecera
+  const albumsCount = discografia.filter(a => a.type === 'album').length;
+  const epCount = discografia.filter(a => a.type === 'ep').length;
+  const singlesCount = discografia.find(a => a.type === 'single')?.tracks.length || 0;
+  const enTracks = songs.filter(s => s.releaseLang === 'en').length;
+  const esTracks = songs.filter(s => s.releaseLang === 'es').length;
+  if (el('catalog-stats')) {
+    el('catalog-stats').textContent =
+      `${albumsCount} álbumes · ${epCount} EP · ${singlesCount} sencillos · ${songs.length} canciones (${esTracks} en español, ${enTracks} en inglés)`;
+  }
+
+  // ── Construir cinta 3D de lanzamientos ──
+  function buildShelf() {
+    el('jump').replaceChildren();
+    shelf.replaceChildren();
+    discografia.forEach((album, i) => {
+      const year = album.releaseDate ? ' (' + album.releaseDate.slice(0, 4) + ')' : '';
+      el('jump').append(new Option(album.name + year, i));
+
+      const b = create('button');
+      b.type = 'button';
+      b.dataset.albumIndex = i;
+      const art = create('span', null, 'sleeve');
+      const img = create('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = () => {
+        if (album.fallback && img.src !== album.fallback) img.src = album.fallback;
+        else img.remove();
+      };
+      img.src = album.cover || album.fallback || 'Images/Logo.png';
+      art.append(create('b', String(i + 1).padStart(2, '0')), img);
+
+      const tags = create('div', null, 'shelf-tags');
+      tags.append(create('span', typeLabel[album.type] || 'Lanzamiento'));
+      if (album.releaseDate) tags.append(create('span', album.releaseDate.slice(0, 4)));
+      if (album.language) tags.append(create('span', langLabel[album.language] || album.language));
+
+      b.append(
+        art,
+        create('strong', album.name),
+        create('small', album.tracks.length + ' pistas'),
+        tags
+      );
+      b.onclick = () => choose(i);
+      shelf.append(b);
+    });
+  }
+
+  function slide(dir) {
+    const first = shelf.children[0];
+    if (!first) return;
+    shelf.scrollBy({
+      left: dir * (first.offsetWidth + 14) * Math.max(1, Math.floor(shelf.clientWidth / (first.offsetWidth + 14))),
+      behavior: smooth
+    });
+  }
+
+  function limits() {
+    el('left').disabled = shelf.scrollLeft < 2;
+    el('right').disabled = shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 2;
+  }
+
+  el('left').onclick = () => slide(-1);
+  el('right').onclick = () => slide(1);
+  shelf.addEventListener('scroll', limits);
+  new ResizeObserver(limits).observe(shelf);
+
+  function showPlayer() {
+    el('player').scrollIntoView({ behavior: smooth, block: 'start' });
+  }
+
+  function choose(i) {
+    const match = songs.find(s => s.a === i && (filterLang === 'all' || filterLang === 'bilingue' || s.releaseLang === filterLang)) || songs.find(s => s.a === i);
+    if (!match) return;
+    filterType = 'all';
+    syncFilterButtons();
+    select(match, playerMode === 'spotify-album' ? 'spotify-album' : 'vinyl', false);
+    el('tracks').scrollTop = 0;
+    showPlayer();
+  }
+
+  el('jump').onchange = () => choose(Number(el('jump').value));
+  el('pick').onclick = () => {
+    el('albums').scrollIntoView({ behavior: smooth, block: 'start' });
+    el('jump').focus({ preventScroll: true });
+  };
+
+  function syncFilterButtons() {
+    document.querySelectorAll('[data-type]').forEach(b => b.setAttribute('aria-pressed', b.dataset.type === filterType ? 'true' : 'false'));
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === filterLang ? 'true' : 'false'));
+  }
+
+  document.querySelectorAll('[data-type]').forEach(btn => {
+    btn.onclick = () => {
+      filterType = btn.dataset.type;
+      syncFilterButtons();
+      if (filterType !== 'all') {
+        const firstAlbum = discografia.findIndex(a => a.type === filterType);
+        if (firstAlbum >= 0 && discografia[albumIndex].type !== filterType) {
+          albumIndex = firstAlbum;
+          const firstTrack = songs.find(s => s.a === albumIndex);
+          if (firstTrack) select(firstTrack, 'vinyl', true);
+          return;
+        }
+      }
+      render();
+      el('tracks').scrollTop = 0;
+    };
+  });
+
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.onclick = () => {
+      filterLang = btn.dataset.lang;
+      syncFilterButtons();
+      render();
+      el('tracks').scrollTop = 0;
+    };
+  });
+
+  function renderMonitor() {
+    const monitor = el('monitor');
+    const album = discografia[current.a];
+    monitor.replaceChildren();
+    monitor.classList.remove('spotify-mode', 'spotify-album-mode');
+
+    el('mode-vinyl').setAttribute('aria-pressed', playerMode === 'vinyl' ? 'true' : 'false');
+    el('mode-yt').setAttribute('aria-pressed', playerMode === 'youtube' ? 'true' : 'false');
+    el('mode-sp').setAttribute('aria-pressed', playerMode === 'spotify' ? 'true' : 'false');
+    el('mode-sp').disabled = !current.spotify;
+    el('mode-sp-album').hidden = !album.spotify;
+    el('mode-sp-album').setAttribute('aria-pressed', playerMode === 'spotify-album' ? 'true' : 'false');
+
+    if (playerMode === 'youtube' && current.youtube) {
+      const frame = create('iframe');
+      frame.title = 'YouTube · ' + current.title;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + current.youtube + '?autoplay=1&rel=0';
+      monitor.append(frame);
+      el('listen').textContent = '■ Volver a portada';
+      if (location.protocol === 'file:') {
+        el('message').textContent = 'Si YouTube restringe vistas en file://, abre el enlace oficial de YouTube o prueba Spotify.';
+      }
+    } else if (playerMode === 'spotify' && current.spotify) {
+      monitor.classList.add('spotify-mode');
+      const frame = create('iframe');
+      frame.title = 'Spotify · ' + current.title;
+      frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      frame.loading = 'lazy';
+      frame.src = 'https://open.spotify.com/embed/track/' + current.spotify + '?utm_source=generator&theme=0';
+      monitor.append(frame);
+      el('listen').textContent = '▶ Reproducir en YouTube';
+    } else if (playerMode === 'spotify-album' && album.spotify) {
+      monitor.classList.add('spotify-album-mode');
+      const frame = create('iframe');
+      frame.title = 'Spotify · Álbum ' + album.name;
+      frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      frame.loading = 'lazy';
+      frame.src = 'https://open.spotify.com/embed/album/' + album.spotify + '?utm_source=generator&theme=0';
+      monitor.append(frame);
+      el('listen').textContent = '▶ Reproducir pista en YouTube';
+    } else {
+      playerMode = 'vinyl';
+      const cover = create('img', null, 'artwork');
+      cover.alt = 'Portada de ' + (current.cover ? current.title : album.name);
+      const sources = [...new Set([current.cover, album.cover, album.fallback, 'Images/Logo.png'].filter(Boolean))];
+      cover.onerror = () => { if (sources.length) cover.src = sources.shift(); else cover.remove(); };
+      cover.src = sources.shift();
+      const disc = create('div', null, 'record');
+      const launch = create('button', null, 'launch');
+      launch.type = 'button';
+      launch.setAttribute('aria-label', 'Escuchar ' + current.title + ' en YouTube');
+      launch.append(disc, cover);
+      launch.onclick = () => { playerMode = 'youtube'; renderMonitor(); };
+      monitor.append(launch);
+      el('listen').textContent = '▶ Escuchar en YouTube';
     }
-    else if(!t.youtube)row.append(create('small','Pendiente'));
-    if(current===t)row.classList.add('picked');
-    list.append(row);
   }
-  if(!visible.length)list.append(create('p','Sin coincidencias. Prueba otro título o quita el filtro de video.'));
-  const off=!visible.some(t=>t.youtube&&t!==current);
-  el('prev').disabled=el('next').disabled=off;
-}
-function select(t,play,keep=false,changeURL=true){
-  if(!t)return;
-  current=t;albumIndex=t.a;
-  if(!keep)el('query').value='';
-  el('jump').value=albumIndex;
-  const card=shelf.children[albumIndex];
-  shelf.scrollTo({left:card.offsetLeft-(shelf.clientWidth-card.offsetWidth)/2,behavior:changeURL?smooth:'instant'});
-  if(changeURL)history.replaceState(null,'','#pista-'+t.key);
-  el('selected').textContent=t.title;
-  el('position').textContent=(t.i+1)+' / '+discografia[t.a].tracks.length;
-  el('listen').textContent=play?'■ Cerrar':'▶ Escuchar';
-  el('listen').onclick=()=>select(t,!play,true);
-  el('message').textContent='';
-  const monitor=el('monitor'),details=el('details');
-  monitor.replaceChildren();details.replaceChildren();
-  details.append(create('small',discografia[t.a].name));
-  if(t.youtube)details.append(link('Copiar YouTube','https://www.youtube.com/watch?v='+t.youtube));
-  const playlist=t.playlist||discografia[t.a].playlist;
-  if(playlist)details.append(link('YouTube Music ⧉','https://music.youtube.com/watch?v='+(t.releaseVideo||t.youtube)+'&list='+playlist));
-  if(t.alternate)details.append(link('Otro video ⧉','https://www.youtube.com/watch?v='+t.alternate));
-  if(t.spotify){
-    const sp=link('Spotify ⧉','https://open.spotify.com/track/'+t.spotify);
-    sp.className='sp-link';details.prepend(sp);
+
+  el('mode-vinyl').onclick = () => { playerMode = 'vinyl'; renderMonitor(); };
+  el('mode-yt').onclick = () => { if (current.youtube) { playerMode = 'youtube'; renderMonitor(); } };
+  el('mode-sp').onclick = () => { if (current.spotify) { playerMode = 'spotify'; renderMonitor(); } };
+  el('mode-sp-album').onclick = () => { if (discografia[current.a].spotify) { playerMode = 'spotify-album'; renderMonitor(); } };
+  el('listen').onclick = () => {
+    playerMode = playerMode === 'youtube' ? 'vinyl' : 'youtube';
+    renderMonitor();
+  };
+
+  function render() {
+    const q = normalize(el('query').value);
+    const album = discografia[albumIndex];
+    const isGlobalFilter = !!q || filterType !== 'all' || filterLang !== 'all';
+
+    visible = songs.filter(s => {
+      const aObj = discografia[s.a];
+      if (filterType !== 'all' && aObj.type !== filterType) return false;
+      if (filterLang === 'es' && s.releaseLang !== 'es') return false;
+      if (filterLang === 'en' && s.releaseLang !== 'en') return false;
+      if (filterLang === 'bilingue' && aObj.language !== 'bilingue') return false;
+      if (q) {
+        const hay = normalize(s.title + ' ' + aObj.name + ' ' + (s.releaseLang === 'en' ? 'ingles english' : 'espanol spanish') + ' ' + (typeLabel[aObj.type] || ''));
+        return hay.includes(q);
+      }
+      return isGlobalFilter ? true : s.a === albumIndex;
+    });
+
+    if (q) {
+      el('heading').textContent = 'Resultados de búsqueda';
+      el('album-desc').textContent = 'Coincidencias en toda la discografía oficial de AlexDom104.';
+    } else if (filterType !== 'all' || filterLang !== 'all') {
+      const parts = [];
+      if (filterType !== 'all') parts.push(typeLabel[filterType] + 's');
+      if (filterLang !== 'all') parts.push(langLabel[filterLang]);
+      el('heading').textContent = 'Filtro: ' + parts.join(' · ');
+      el('album-desc').textContent = 'Mostrando canciones verificadas que cumplen los criterios seleccionados.';
+    } else {
+      el('heading').textContent = album.name;
+      const dateStr = album.releaseDate ? formatDate(album.releaseDate) + ' · ' : '';
+      el('album-desc').textContent = dateStr + (album.description || '');
+    }
+
+    el('total').textContent = visible.length + ' de ' + songs.length + ' pistas';
+
+    const relBox = el('release');
+    relBox.replaceChildren();
+    if (!isGlobalFilter) {
+      if (album.spotify) relBox.append(extLink('Spotify ↗', 'https://open.spotify.com/album/' + album.spotify));
+      if (album.playlist) relBox.append(extLink('YT Music ↗', 'https://music.youtube.com/playlist?list=' + album.playlist));
+      if (album.appleMusic) relBox.append(extLink('Apple Music ↗', album.appleMusic));
+      if (album.deezer) relBox.append(extLink('Deezer ↗', album.deezer));
+    }
+
+    [...shelf.children].forEach((b, i) => {
+      const aObj = discografia[i];
+      const matchType = filterType === 'all' || aObj.type === filterType;
+      const matchLang = filterLang === 'all' || aObj.language === filterLang || (filterLang === 'es' && aObj.language === 'bilingue') || (filterLang === 'en' && aObj.language === 'bilingue');
+      b.hidden = !(matchType && matchLang);
+      b.setAttribute('aria-pressed', i === albumIndex ? 'true' : 'false');
+    });
+
+    const list = el('tracks');
+    list.replaceChildren();
+    for (const t of visible) {
+      const row = create('div', null, 'track' + (current === t ? ' picked' : ''));
+      const b = create('button', null, 'track-btn');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Seleccionar ' + t.title);
+
+      const num = create('span', String(t.i + 1).padStart(2, '0'), 'track-num');
+      const wrap = create('span', null, 'track-title-wrap');
+      wrap.append(create('span', t.title, 'track-title'));
+
+      const meta = create('span', null, 'track-meta');
+      if (isGlobalFilter) meta.append(create('span', discografia[t.a].name));
+      if (t.releaseDate) meta.append(create('span', formatDate(t.releaseDate)));
+      meta.append(create('span', t.releaseLang === 'en' ? 'EN' : 'ES', 'mini-lang ' + (t.releaseLang === 'en' ? 'en' : 'es')));
+      if (t.pairLabel) meta.append(create('span', '⇄ ' + t.pairLabel, 'mini-pair'));
+      wrap.append(meta);
+
+      b.append(num, wrap);
+      b.onclick = () => {
+        select(t, playerMode === 'spotify' && t.spotify ? 'spotify' : (playerMode === 'youtube' ? 'youtube' : 'vinyl'), true);
+        if (matchMedia('(max-width:960px)').matches) showPlayer();
+      };
+      row.append(b);
+
+      if (t.spotify) {
+        const spBtn = create('button', '♫', 'sp-mini');
+        spBtn.type = 'button';
+        spBtn.title = 'Vista previa oficial en Spotify';
+        spBtn.setAttribute('aria-label', 'Abrir ' + t.title + ' en reproductor Spotify');
+        spBtn.onclick = () => { select(t, 'spotify', true); if (matchMedia('(max-width:960px)').matches) showPlayer(); };
+        row.append(spBtn);
+      }
+
+      if (t.youtube) {
+        const quick = create('button', '▶', 'play-row');
+        quick.type = 'button';
+        quick.title = 'Reproducir en YouTube';
+        quick.setAttribute('aria-label', 'Reproducir ' + t.title + ' en YouTube');
+        quick.onclick = () => { select(t, 'youtube', true); if (matchMedia('(max-width:960px)').matches) showPlayer(); };
+        row.append(quick);
+      }
+
+      list.append(row);
+    }
+
+    if (!visible.length) {
+      list.append(create('p', 'Sin coincidencias. Prueba con otro título o limpia los filtros de tipo e idioma.'));
+    }
+    const off = visible.length <= 1;
+    el('prev').disabled = el('next').disabled = off;
   }
-  if(play && t.youtube){
-    const frame=create('iframe');
-    frame.title='YouTube · '+t.title;
-    frame.referrerPolicy='strict-origin-when-cross-origin';
-    frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.src='https://www.youtube-nocookie.com/embed/'+t.youtube+'?autoplay=1&rel=0';
-    monitor.append(frame);
-    if(location.protocol==='file:')el('message').textContent='Si YouTube bloquea la vista local, copia el enlace de YouTube.';
-  }else{
-    const cover=create('img',null,'artwork');
-    const a=discografia[t.a];
-    cover.alt='Portada de '+(t.cover?t.title:a.name);
-    const sources=[...new Set([t.cover,a.cover,a.fallback,'Images/Logo.png'].filter(Boolean))];
-    cover.onerror=()=>{if(sources.length)cover.src=sources.shift();else cover.remove()};
-    cover.src=sources.shift();
-    const disc=create('div',null,'record');
-    const launch=create('button',null,'launch');
-    launch.setAttribute('aria-label','Escuchar '+t.title);
-    launch.append(disc,cover);
-    launch.onclick=()=>select(t,true,true);
-    monitor.append(launch);
+
+  function select(t, nextMode = 'vinyl', keepQuery = false, changeURL = true) {
+    if (!t) return;
+    current = t;
+    albumIndex = t.a;
+    if (nextMode === 'spotify' && !t.spotify) nextMode = 'vinyl';
+    playerMode = nextMode;
+
+    if (!keepQuery) el('query').value = '';
+    el('jump').value = albumIndex;
+    const card = shelf.children[albumIndex];
+    if (card && !card.hidden) {
+      shelf.scrollTo({ left: card.offsetLeft - (shelf.clientWidth - card.offsetWidth) / 2, behavior: changeURL ? smooth : 'instant' });
+    }
+    if (changeURL) history.replaceState(null, '', '#pista-' + t.key);
+
+    const album = discografia[t.a];
+    el('release-badge').textContent = (typeLabel[album.type] || 'Lanzamiento') + ' · ' + album.name;
+    el('position').textContent = (t.i + 1) + ' / ' + album.tracks.length;
+    el('selected').textContent = t.title;
+    el('message').textContent = '';
+
+    // Badges de metadatos verificados
+    const badges = el('track-badges');
+    badges.replaceChildren();
+    badges.append(create('span', typeLabel[album.type] || 'Lanzamiento', 'tag-pill type'));
+    badges.append(create('span', t.releaseLang === 'en' ? 'Versión en inglés (EN)' : 'Versión en español (ES)', 'tag-pill ' + (t.releaseLang === 'en' ? 'lang-en' : 'lang-es')));
+    const dateVal = t.releaseDate || album.releaseDate;
+    if (dateVal) badges.append(create('span', 'Lanzamiento: ' + formatDate(dateVal), 'tag-pill'));
+
+    // Botón de salto directo a contraparte ES <-> EN si existe
+    const pairSlot = el('pair-slot');
+    pairSlot.replaceChildren();
+    if (t.pairYoutube && byYoutube.has(t.pairYoutube)) {
+      const twin = byYoutube.get(t.pairYoutube);
+      const jumpBtn = create('button', '⇄ Escuchar versión alternativa: ' + (t.pairLabel || twin.title), 'pair-jump');
+      jumpBtn.type = 'button';
+      jumpBtn.onclick = () => select(twin, playerMode === 'spotify' && twin.spotify ? 'spotify' : (playerMode === 'youtube' ? 'youtube' : 'vinyl'), false);
+      pairSlot.append(jumpBtn);
+    }
+
+    // Enlaces directos oficiales por plataforma
+    const details = el('details');
+    details.replaceChildren();
+    details.append(create('small', 'Escuchar en plataformas oficiales:'));
+    if (t.spotify) details.append(extLink('Spotify ↗', 'https://open.spotify.com/track/' + t.spotify, 'sp-link'));
+    if (t.youtube) details.append(extLink('YouTube ↗', 'https://www.youtube.com/watch?v=' + t.youtube));
+    const playlist = t.playlist || album.playlist;
+    if (playlist) details.append(extLink('YT Music ↗', 'https://music.youtube.com/watch?v=' + (t.releaseVideo || t.youtube) + '&list=' + playlist));
+    if (t.appleMusic || album.appleMusic) details.append(extLink('Apple Music ↗', t.appleMusic || album.appleMusic));
+    if (t.deezer || album.deezer) details.append(extLink('Deezer ↗', t.deezer || album.deezer));
+    if (t.alternate) details.append(extLink('Otro video ↗', 'https://www.youtube.com/watch?v=' + t.alternate));
+
+    renderMonitor();
+
+    const oldScroll = el('tracks').scrollTop;
+    render();
+    el('tracks').scrollTop = oldScroll;
   }
-  const oldScroll=el('tracks').scrollTop;
-  render();
-  el('tracks').scrollTop=oldScroll;
-  if(play && matchMedia('(max-width:740px)').matches)el('player').scrollIntoView({block:'start',behavior:smooth});
-}
-function step(d){
-  const queue=visible.filter(t=>t.youtube);
-  const i=queue.indexOf(current);
-  select(queue[(i<0?(d>0?0:queue.length-1):(i+d+queue.length)%queue.length)],!!el('monitor').querySelector('iframe'),true);
-  const picked=el('tracks').querySelector('.picked');
-  if(picked)el('tracks').scrollTop=picked.offsetTop-el('tracks').clientHeight/2+picked.clientHeight/2;
-}
-el('prev').onclick=()=>step(-1);
-el('next').onclick=()=>step(1);
-el('query').oninput=()=>{render();el('tracks').scrollTop=0};
-el('share').onclick=async()=>{
-  const url=location.href.split('#')[0]+'#pista-'+current.key;
-  if(location.protocol==='file:'){
-    const direct='https://www.youtube.com/watch?v='+current.youtube;
-    try{await navigator.clipboard.writeText(direct);el('message').textContent='Enlace de YouTube copiado.'}
-    catch{el('message').textContent=direct}
-    return;
+
+  function step(dir) {
+    if (!visible.length) return;
+    const i = visible.indexOf(current);
+    const nextTrack = visible[(i < 0 ? (dir > 0 ? 0 : visible.length - 1) : (i + dir + visible.length) % visible.length)];
+    select(nextTrack, playerMode, true);
+    const picked = el('tracks').querySelector('.picked');
+    if (picked) el('tracks').scrollTop = picked.offsetTop - el('tracks').clientHeight / 2 + picked.clientHeight / 2;
   }
-  try{await navigator.clipboard.writeText(url);el('message').textContent='Enlace de la pista copiado.'}
-  catch{el('message').textContent=url}
-};
-function loadSelection(){
-  select(songs.find(t=>'#pista-'+t.key===location.hash)||songs[0],false,false,false);
-}
-window.addEventListener('hashchange',loadSelection);
-loadSelection();
+
+  el('prev').onclick = () => step(-1);
+  el('next').onclick = () => step(1);
+  el('query').oninput = () => { render(); el('tracks').scrollTop = 0; };
+
+  el('share').onclick = async () => {
+    const url = location.protocol === 'file:'
+      ? 'https://www.youtube.com/watch?v=' + current.youtube
+      : location.href.split('#')[0] + '#pista-' + current.key;
+    try {
+      await navigator.clipboard.writeText(url);
+      el('message').textContent = 'Enlace directo copiado al portapapeles.';
+    } catch {
+      el('message').textContent = url;
+    }
+  };
+
+  function loadSelection() {
+    const target = songs.find(t => '#pista-' + t.key === location.hash) || songs[0];
+    select(target, 'vinyl', false, false);
+  }
+
+  buildShelf();
+  window.addEventListener('hashchange', loadSelection);
+  loadSelection();
+})();

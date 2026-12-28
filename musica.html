@@ -2,27 +2,135 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Música | AlexDom104</title>
-  
-  <link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="discos.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><script src="enlaces.js" defer></script></head><body class="ap-site" data-zone="canal">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#060a14">
+  <meta name="description" content="Discografía oficial interactiva de AlexDom104: 10 álbumes y EP, 13 sencillos (276 canciones) con reproductores oficiales de Spotify y YouTube, fechas verificadas y versiones español/inglés.">
+  <meta property="og:title" content="Discografía Interactiva · AlexDom104">
+  <meta property="og:description" content="Escucha los 23 lanzamientos oficiales de AlexDom104 con reproductor de YouTube y Spotify, filtros por idioma y versiones ES/EN.">
+  <meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
+  <title>Música · Discografía | AlexDom104</title>
+  <link rel="icon" href="Images/Logo.png">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="movimiento.css">
+  <link rel="stylesheet" href="discos.css">
+  <script defer src="streams-data.js"></script>
+  <script defer src="movimiento.js"></script>
+  <script defer src="enlaces.js"></script>
+</head>
+<body class="ap-site music-universe" data-zone="canal">
+<div class="music-grid-bg" aria-hidden="true"></div>
+
 <div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="streams.html">Comunidad</a><a href="redes.html">Redes</a></nav></div></div>
+  <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+  <nav class="ap-links" aria-label="Navegación">
+    <a href="streams.html">Mapa Streams</a>
+    <a href="canales.html">Canales</a>
+    <a href="sorteos.html">Sorteos</a>
+    <a href="redes.html">Redes</a>
+  </nav>
+</div></div>
+
 <main class="ap-page music">
-<div class="mast"><div><div class="ap-kicker">AlexDom104 · Discografía</div><h1>Escucha<em>.</em></h1></div>
-<a role="button" tabindex="0" title="Copiar enlace" data-copy="https://beacons.ai/alexdom104">Copiar enlace de Beacons</a></div>
-<div class="deck"><aside id="player">
-<div class="now"><span class="ap-kicker">Selección actual</span><span id="position"></span></div>
-<div id="monitor"><div class="record"></div></div>
-<h2 id="selected"></h2><div id="details"></div>
-<div class="controls"><button id="prev" aria-label="Pista anterior">❮</button><button id="listen" class="ap-btn">▶ Escuchar</button><button id="next" aria-label="Pista siguiente">❯</button><button id="share">Copiar enlace</button></div>
-<output id="message" aria-live="polite"></output>
-</aside>
-<section class="songs"><div class="choose"><button id="pick">Elegir álbum ↓</button><span id="total"></span></div><input id="query" type="search" placeholder="Buscar en todos los álbumes…" aria-label="Buscar en todos los álbumes">
-<div class="mast"><h2 id="heading"></h2><a id="albumurl" role="button" tabindex="0">Copiar álbum de Spotify</a></div>
-<div id="release"></div>
-<div id="tracks" tabindex="0" aria-label="Lista de canciones"></div></section></div><h2 id="albums">Explorar lanzamientos</h2><div class="rack-nav"><label>Álbum <select id="jump" aria-label="Elegir lanzamiento"></select></label><div><button id="left" aria-label="Ver lanzamientos anteriores">‹</button><button id="right" aria-label="Ver más lanzamientos">›</button></div></div>
-<section id="shelf" aria-label="Elegir álbum"></section>
+  <header class="mast music-hero">
+    <div>
+      <div class="ap-kicker">AlexDom104 · Discografía oficial verificada</div>
+      <h1>Escucha<em>.</em></h1>
+      <p class="music-sub" id="catalog-stats">Cargando catálogo oficial…</p>
+    </div>
+    <div class="artist-links">
+      <a class="plat-pill sp" href="https://open.spotify.com/intl-es/artist/7kD3un8373bNUjDK2dQYKt" target="_blank" rel="noopener">Spotify ↗</a>
+      <a class="plat-pill yt" href="https://music.youtube.com/channel/UCANqZo-6QJBdv3mSHog1pzw" target="_blank" rel="noopener">YouTube Music ↗</a>
+      <a class="plat-pill ap" href="https://music.apple.com/mx/artist/alexdom104/1771783840" target="_blank" rel="noopener">Apple Music ↗</a>
+      <a class="plat-pill dz" href="https://www.deezer.com/es/artist/284377331" target="_blank" rel="noopener">Deezer ↗</a>
+    </div>
+  </header>
+
+  <section class="filter-bar" aria-label="Filtros del catálogo">
+    <div class="filter-group" role="group" aria-label="Filtrar por tipo de lanzamiento">
+      <span class="filter-label">Tipo</span>
+      <button type="button" class="f-chip" data-type="all" aria-pressed="true">Todos</button>
+      <button type="button" class="f-chip" data-type="album" aria-pressed="false">Álbumes</button>
+      <button type="button" class="f-chip" data-type="ep" aria-pressed="false">EP</button>
+      <button type="button" class="f-chip" data-type="single" aria-pressed="false">Sencillos</button>
+    </div>
+    <div class="filter-group" role="group" aria-label="Filtrar por idioma">
+      <span class="filter-label">Idioma</span>
+      <button type="button" class="f-chip" data-lang="all" aria-pressed="true">Todos</button>
+      <button type="button" class="f-chip" data-lang="es" aria-pressed="false">Español</button>
+      <button type="button" class="f-chip" data-lang="en" aria-pressed="false">Inglés</button>
+      <button type="button" class="f-chip" data-lang="bilingue" aria-pressed="false">Bilingüe</button>
+    </div>
+  </section>
+
+  <div class="deck">
+    <aside id="player" aria-label="Reproductor musical">
+      <div class="now">
+        <span class="ap-kicker" id="release-badge">Lanzamiento</span>
+        <span id="position"></span>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Modo de reproducción">
+        <button type="button" id="mode-vinyl" aria-pressed="true">◉ Portada</button>
+        <button type="button" id="mode-yt" aria-pressed="false">▶ YouTube</button>
+        <button type="button" id="mode-sp" aria-pressed="false">♫ Spotify</button>
+        <button type="button" id="mode-sp-album" aria-pressed="false" hidden>💿 Álbum Spotify</button>
+      </div>
+
+      <div id="monitor"><div class="record"></div></div>
+
+      <div class="selected-head">
+        <h2 id="selected"></h2>
+        <div class="meta-pills" id="track-badges"></div>
+      </div>
+
+      <div id="pair-slot"></div>
+      <div id="details"></div>
+
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Pista anterior">❮</button>
+        <button type="button" id="listen" class="ap-btn">▶ Escuchar en YouTube</button>
+        <button type="button" id="next" aria-label="Pista siguiente">❯</button>
+        <button type="button" id="share" title="Copiar enlace directo a esta canción">Copiar pista ⧉</button>
+      </div>
+      <output id="message" aria-live="polite"></output>
+    </aside>
+
+    <section class="songs" aria-label="Lista de pistas">
+      <div class="choose">
+        <button type="button" id="pick">Explorar lanzamientos ↓</button>
+        <span id="total"></span>
+      </div>
+      <input id="query" type="search" placeholder="Buscar canción, álbum, versión (ES/EN, Remix)…" aria-label="Buscar en toda la discografía">
+
+      <div class="album-banner">
+        <div>
+          <h2 id="heading"></h2>
+          <p id="album-desc"></p>
+        </div>
+        <div id="release" class="release-links"></div>
+      </div>
+
+      <div id="tracks" tabindex="0" aria-label="Lista de canciones"></div>
+    </section>
+  </div>
+
+  <section class="rack-section" aria-labelledby="albums">
+    <div class="rack-nav">
+      <div>
+        <div class="ap-kicker">Cinta 3D de lanzamientos</div>
+        <h2 id="albums">Explorar álbumes, EP y sencillos</h2>
+      </div>
+      <div class="rack-controls">
+        <label>Ir a <select id="jump" aria-label="Elegir lanzamiento"></select></label>
+        <button type="button" id="left" aria-label="Ver lanzamientos anteriores">‹</button>
+        <button type="button" id="right" aria-label="Ver más lanzamientos">›</button>
+      </div>
+    </div>
+    <div id="shelf" aria-label="Elegir lanzamiento"></div>
+  </section>
 </main>
-<script src="catalogo.js"></script><script src="discos.js"></script></body></html>
+
+<script src="catalogo.js"></script>
+<script src="discos.js"></script>
+</body>
+</html>
