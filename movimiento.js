@@ -5,8 +5,8 @@
   const nav=$('.ap-links');
   if(!nav)return;
   const shortcuts=[
-    ['Perfil y CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
-    ['Directos','streams','Twitch y comunidad'],['Música','musica','Álbumes y videos'],['Sorteos','sorteos','Fechas y participación'],['Redes','redes','Todos los canales']
+    ['Inicio','index','Alexis Pérez'],['Perfil y CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
+    ['Comunidad','streams','AlexDom104 y directos de Twitch'],['Música','musica','Álbumes y videos'],['Sorteos','sorteos','Fechas y participación'],['Redes','redes','Todos los canales']
   ];
   const menu=document.createElement('dialog');
   menu.className='ap-finder';
@@ -14,8 +14,8 @@
   menu.innerHTML='<form method="dialog"><strong>¿Qué estás buscando?</strong><button aria-label="Cerrar">×</button></form><input type="search" autofocus placeholder="Buscar una sección" aria-label="Buscar sección"><div></div>';
   document.body.append(menu);
   const trigger=document.createElement('button');
-  trigger.className='ap-open';trigger.type='button';trigger.setAttribute('aria-label','Buscar secciones');
-  trigger.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>';
+  trigger.className='ap-open';trigger.type='button';trigger.setAttribute('aria-label','Menú de secciones');trigger.setAttribute('aria-haspopup','dialog');
+  trigger.innerHTML='<span aria-hidden="true">☰</span> Menú';
   nav.append(trigger);
   const search=menu.querySelector('input'),results=menu.querySelector('div');
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

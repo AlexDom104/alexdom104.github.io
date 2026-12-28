@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Música | AlexDom104</title>
   
-  <link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="discos.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script></head><body class="ap-site " data-zone="canal">
+  <link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="discos.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script></head><body class="ap-site" data-zone="canal">
 <div class="ap-bar"><div class="ap-inner">
 <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<div class="ap-tabs" aria-label="Espacios"><a class="" href="index.html">Profesional</a><a class="active" href="streams.html">Comunidad</a></div>
-<nav class="ap-links" aria-label="Secciones"><a href="streams.html">Canales</a><a href="redes.html">Redes</a><a aria-current="page" href="musica.html">Música</a><a href="sorteos.html">Sorteos</a></nav></div></div>
+<nav class="ap-links" aria-label="Navegación"><a href="streams.html">Comunidad</a><a href="redes.html">Redes</a></nav></div></div>
 <main class="ap-page music">
-<div class="mast"><div><div class="ap-kicker">AlexDom104 / Discografía</div><h1>Mi música<em>.</em></h1></div>
+<div class="mast"><div><div class="ap-kicker">AlexDom104 · Discografía</div><h1>Escucha<em>.</em></h1></div>
 <a href="https://beacons.ai/alexdom104">Otras plataformas ↗</a></div>
-<div class="rack-nav"><label>Ir a <select id="jump" aria-label="Elegir lanzamiento"></select></label><div><button id="left" aria-label="Ver lanzamientos anteriores">‹</button><button id="right" aria-label="Ver más lanzamientos">›</button></div></div>
-<section id="shelf" aria-label="Elegir álbum"></section>
-<div class="deck"><aside>
+<div class="deck"><aside id="player">
+<div class="now"><span class="ap-kicker">Selección actual</span><span id="position"></span></div>
 <div id="monitor"><div class="record"></div></div>
 <h2 id="selected"></h2><div id="details"></div>
-<div class="controls"><button id="prev" aria-label="Video anterior">←</button><button id="next" aria-label="Video siguiente">→</button><button id="share">Copiar enlace</button></div>
+<div class="controls"><button id="prev" aria-label="Pista anterior">❮</button><button id="listen" class="ap-btn">▶ Escuchar</button><button id="next" aria-label="Pista siguiente">❯</button><button id="share">Copiar enlace</button></div>
 <output id="message" aria-live="polite"></output>
 </aside>
-<section class="songs"><input id="query" type="search" placeholder="Buscar en todos los álbumes…" aria-label="Buscar en todos los álbumes">
+<section class="songs"><div class="choose"><button id="pick">Elegir álbum ↓</button><span id="total"></span></div><input id="query" type="search" placeholder="Buscar en todos los álbumes…" aria-label="Buscar en todos los álbumes">
 <div class="mast"><h2 id="heading"></h2><a id="albumurl" target="_blank" rel="noopener">Spotify ↗</a></div>
-<div id="release"></div><label><input type="checkbox" id="videos"> Solo con video</label>
-<div id="tracks"></div></section></div></main>
+<div id="release"></div>
+<div id="tracks" tabindex="0" aria-label="Lista de canciones"></div></section></div><h2 id="albums">Explorar lanzamientos</h2><div class="rack-nav"><label>Álbum <select id="jump" aria-label="Elegir lanzamiento"></select></label><div><button id="left" aria-label="Ver lanzamientos anteriores">‹</button><button id="right" aria-label="Ver más lanzamientos">›</button></div></div>
+<section id="shelf" aria-label="Elegir álbum"></section>
+</main>
 <script src="catalogo.js"></script><script src="discos.js"></script></body></html>

@@ -1,8 +1,7 @@
 @view-transition{navigation:auto}
-.ap-tabs a.active{view-transition-name:modo}
+
 .ap-brand{view-transition-name:marca}
 .ap-bar{view-transition-name:barra}
-::view-transition-group(modo){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
 ::view-transition-old(root){animation:salida .23s both}
 ::view-transition-new(root){animation:entrada .42s both}
 @keyframes entrada{from{opacity:0;transform:translateY(18px)}}
@@ -36,3 +35,14 @@
 @media(min-width:701px) and (max-width:1100px){.ap-cover .ap-visual{top:50%;translate:0 -50%}.ap-dock a{padding:14px}.ap-dock strong{font-size:17px}}
 @media(max-width:700px){.ap-cover .ap-visual{inset:18px auto auto calc(50% - 105px);width:210px;height:210px}.ap-cover .ap-intro{padding-top:256px}.ap-page .ap-intro h1{font-size:clamp(42px,12vw,68px)}.ap-dock{grid-template-columns:1fr;gap:8px;margin:0 0 24px}.ap-dock a{padding:12px 16px}.ap-dock strong{font-size:17px}.ap-links{gap:13px}.ap-page .ap-cover{min-height:0}.ap-open{height:29px;width:29px}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.ap-page *,.ap-bar *,.ap-page *:before,.ap-finder[open]{animation:none!important;transition:none!important;transform:none!important}html{scroll-behavior:auto!important}}
+
+.ap-bar .ap-inner{flex-wrap:nowrap;min-height:74px;gap:14px}
+.ap-bar .ap-links{width:auto;order:0;flex-wrap:nowrap;justify-content:flex-end}
+.ap-bar .ap-open{width:auto;height:auto;border-radius:32px;display:flex;align-items:center;gap:9px;font:600 15px Segoe UI,sans-serif;padding:10px 18px;white-space:nowrap}
+.ap-finder[open]{position:fixed;inset:0 0 0 auto;margin:0;max-height:100dvh;height:100dvh;border-radius:22px 0 0 22px;animation:drawer .36s cubic-bezier(.18,.78,.24,1)}
+.ap-finder a{padding:15px 8px;border-bottom:1px solid #ffffff1a;font-weight:600;font-size:19px}
+.ap-finder small{font-size:14px}
+@keyframes drawer{from{transform:translateX(100%);opacity:.4}}
+@media(max-width:620px){.ap-bar .ap-links a:not(:last-of-type){display:none}.ap-bar .ap-open{font-size:14px;padding:8px 12px}.ap-bar .ap-inner{min-height:62px}}
+@media(max-width:365px){.ap-bar .ap-links a{display:none}}
+@media(prefers-reduced-motion:reduce){.ap-finder[open]{animation:none}}
