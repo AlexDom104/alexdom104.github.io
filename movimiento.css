@@ -46,3 +46,8 @@
 @media(max-width:620px){.ap-bar .ap-links a:not(:last-of-type){display:none}.ap-bar .ap-open{font-size:14px;padding:8px 12px}.ap-bar .ap-inner{min-height:62px}}
 @media(max-width:365px){.ap-bar .ap-links a{display:none}}
 @media(prefers-reduced-motion:reduce){.ap-finder[open]{animation:none}}
+
+[data-copy]{cursor:copy}
+[data-copy]:focus-visible{outline:2px solid var(--ap-c);outline-offset:3px}
+.link-notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#70ddd8;color:#071629;z-index:2147483647;padding:14px 22px;border-radius:16px;font:600 15px Segoe UI,sans-serif;box-shadow:0 3px 14px #0006;max-width:95vw}
+.link-notice input{max-width:65vw}

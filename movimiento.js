@@ -4,20 +4,21 @@
   const community=document.body.dataset.zone==='canal';
   const nav=$('.ap-links');
   if(!nav)return;
-  if(window.self!==window.top){
-    try{
-      if(window.frameElement?.closest('#viewer')){
-        document.querySelector('.ap-bar').hidden=true;
-        document.querySelectorAll('a[href$=".html"]').forEach(a=>{
-          if(a.target!=='_blank')a.target='_top';
-        });
-        window.addEventListener('keydown',e=>{
-          if(e.key==='Escape'&&!document.querySelector('dialog[open]'))window.parent.document.getElementById('close').click();
-        });
-      }
-    }catch{}
+  if(window.self!==window.top && ['#desde-mapa','#canales'].includes(location.hash)){
+    document.querySelector('.ap-bar').hidden=true;
+    document.addEventListener('click',event=>{
+      const a=event.target.closest('a[href]');
+      if(!a)return;
+      const page=a.getAttribute('href');
+      if(!/^[a-z]+\.html(?:#[a-z]+)?$/.test(page))return;
+      event.preventDefault();
+      window.parent.postMessage({type:'map-route',page},'*');
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!document.querySelector('dialog[open]'))window.parent.postMessage({type:'map-close'},'*');
+    });
+    return;
   }
-
   const shortcuts=[
     ['Inicio','index','Alexis Pérez'],['Perfil y CV','sobremi','Trayectoria y formación'],['Portafolio','portafolio','Casos de trabajo'],['Servicios','servicios','Paquetes y cotización'],
     ['Comunidad','streams','AlexDom104 y directos de Twitch'],['Música','musica','Álbumes y videos'],['Sorteos','sorteos','Fechas y participación'],['Redes','redes','Todos los canales']

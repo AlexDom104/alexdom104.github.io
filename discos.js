@@ -11,7 +11,7 @@ function create(tag, text, cls) {
 }
 function link(label,url){
   const a=create('a',label);
-  a.href=url;a.target='_blank';a.rel='noopener';
+  a.dataset.copy=url;a.setAttribute('role','button');a.tabIndex=0;a.title='Copiar enlace';
   return a;
 }
 discografia.forEach((album,i)=>{
@@ -58,9 +58,9 @@ function render(){
   el('heading').textContent=q?'Resultados':album.name;
   el('total').textContent=visible.length+' de '+songs.length+' pistas';
   el('release').replaceChildren();
-  if(!q&&album.playlist)el('release').append(link('Álbum en YouTube Music ↗','https://music.youtube.com/playlist?list='+album.playlist));
+  if(!q&&album.playlist)el('release').append(link('Copiar álbum de YouTube Music','https://music.youtube.com/playlist?list='+album.playlist));
   el('albumurl').hidden=!!q||!album.spotify;
-  el('albumurl').href='https://open.spotify.com/album/'+album.spotify;
+  el('albumurl').dataset.copy='https://open.spotify.com/album/'+album.spotify;
   [...el('shelf').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===albumIndex));
   const list=el('tracks');
   list.replaceChildren();
@@ -103,12 +103,12 @@ function select(t,play,keep=false,changeURL=true){
   const monitor=el('monitor'),details=el('details');
   monitor.replaceChildren();details.replaceChildren();
   details.append(create('small',discografia[t.a].name));
-  if(t.youtube)details.append(link('Abrir en YouTube ↗','https://www.youtube.com/watch?v='+t.youtube));
+  if(t.youtube)details.append(link('Copiar YouTube','https://www.youtube.com/watch?v='+t.youtube));
   const playlist=t.playlist||discografia[t.a].playlist;
-  if(playlist)details.append(link('YouTube Music ↗','https://music.youtube.com/watch?v='+(t.releaseVideo||t.youtube)+'&list='+playlist));
-  if(t.alternate)details.append(link('Otro video ↗','https://www.youtube.com/watch?v='+t.alternate));
+  if(playlist)details.append(link('YouTube Music ⧉','https://music.youtube.com/watch?v='+(t.releaseVideo||t.youtube)+'&list='+playlist));
+  if(t.alternate)details.append(link('Otro video ⧉','https://www.youtube.com/watch?v='+t.alternate));
   if(t.spotify){
-    const sp=link('Spotify ↗','https://open.spotify.com/track/'+t.spotify);
+    const sp=link('Spotify ⧉','https://open.spotify.com/track/'+t.spotify);
     sp.className='sp-link';details.prepend(sp);
   }
   if(play && t.youtube){
@@ -118,7 +118,7 @@ function select(t,play,keep=false,changeURL=true){
     frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.src='https://www.youtube-nocookie.com/embed/'+t.youtube+'?autoplay=1&rel=0';
     monitor.append(frame);
-    if(location.protocol==='file:')el('message').textContent='Si YouTube bloquea la vista local, usa «Abrir en YouTube».';
+    if(location.protocol==='file:')el('message').textContent='Si YouTube bloquea la vista local, copia el enlace de YouTube.';
   }else{
     const cover=create('img',null,'artwork');
     const a=discografia[t.a];

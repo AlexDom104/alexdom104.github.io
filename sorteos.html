@@ -84,7 +84,7 @@
         }
     </style>
 <link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script></head>
+<link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><script src="enlaces.js" defer></script></head>
 <body class="ap-legacy ap-raffle" data-zone="canal">
 <div class="ap-bar"><div class="ap-inner">
 <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
@@ -92,7 +92,7 @@
 
     
 
-    <section class="ap-note"><div class="ap-kicker">Comunidad / Twitch</div><h2>Sorteos del canal</h2><p>Durante el directo, escribe <strong>!ticket</strong> en Twitch. Cada canje suma 2 puntos, con un límite de 5 tickets por persona y directo.</p><a class="ap-btn" href="https://twitch.tv/alexdom104">Ir al canal ↗</a></section><div id="loading-screen">
+    <section class="ap-note"><div class="ap-kicker">Comunidad / Twitch</div><h2>Sorteos del canal</h2><p>Durante el directo, escribe <strong>!ticket</strong> en Twitch. Cada canje suma 2 puntos, con un límite de 5 tickets por persona y directo.</p><a class="ap-btn" role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104">Copiar enlace del canal</a></section><div id="loading-screen">
         <div class="spinner"></div>
         <p>Sincronizando reloj con CDMX...</p>
     </div>
@@ -100,7 +100,7 @@
     <div id="no-sorteo">
         <h1>Aún no hay sorteos</h1>
         <p style="color:#888;">
-            Verifica en <a href="https://twitch.tv/alexdom104" target="_blank" class="twitch-link">twitch.tv/AlexDom104</a> para futuros sorteos.
+            Verifica en <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="twitch-link">twitch.tv/AlexDom104</a> para futuros sorteos.
         </p>
     </div>
 
@@ -114,7 +114,7 @@
         <h1>El sorteo activo ha terminado</h1>
         <p style="color:#ccc; font-size: 1.1rem; margin-top:20px;">
             Espera el anuncio en <br><br>
-            <a href="https://twitch.tv/alexdom104" target="_blank" class="twitch-link">twitch.tv/alexdom104</a>
+            <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="twitch-link">twitch.tv/alexdom104</a>
         </p>
     </div>
 
@@ -159,42 +159,42 @@
 
         <input type="text" id="twitchNick" class="nick-input" placeholder="NICK DE TWITCH (OBLIGATORIO)">
 
-        <div class="actions-list">
+        <p>Elige una actividad para copiar su enlace. Ábrelo en tu navegador, completa la acción y regresa a esta pantalla.</p><div class="actions-list">
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-twitch"></i> Twitch <span class="action-points">+10 PTS</span></div>
-                <a href="https://twitch.tv/alexdom104" target="_blank" class="btn-action" id="btn-twc" onclick="validateWithTimer(10, 'btn-twc')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104" class="btn-action" id="btn-twc" onclick="validateWithTimer(10, 'btn-twc')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-youtube"></i> Youtube <span class="action-points">+10 PTS</span></div>
-                <a href="https://www.youtube.com/@AlexDom104" target="_blank" class="btn-action" id="btn-yt" onclick="validateWithTimer(10, 'btn-yt')">SUSCRIBIRSE</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.youtube.com/@AlexDom104" class="btn-action" id="btn-yt" onclick="validateWithTimer(10, 'btn-yt')">SUSCRIBIRSE</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-tiktok"></i> Tiktok <span class="action-points">+10 PTS</span></div>
-                <a href="https://www.tiktok.com/@alexdom104" target="_blank" class="btn-action" id="btn-tk" onclick="validateWithTimer(10, 'btn-tk')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.tiktok.com/@alexdom104" class="btn-action" id="btn-tk" onclick="validateWithTimer(10, 'btn-tk')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-facebook"></i> Facebook <span class="action-points">+10 PTS</span></div>
-                <a href="https://facebook.com/AlexDom104.of" target="_blank" class="btn-action" id="btn-fbs" onclick="validateWithTimer(10, 'btn-fbs')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://facebook.com/AlexDom104.of" class="btn-action" id="btn-fbs" onclick="validateWithTimer(10, 'btn-fbs')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-instagram"></i> Instagram <span class="action-points">+10 PTS</span></div>
-                <a href="https://instagram.com/AlexDom104" target="_blank" class="btn-action" id="btn-igs" onclick="validateWithTimer(10, 'btn-igs')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://instagram.com/AlexDom104" class="btn-action" id="btn-igs" onclick="validateWithTimer(10, 'btn-igs')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-x-twitter"></i> X / Twitter <span class="action-points">+10 PTS</span></div>
-                <a href="https://x.com/AlexDom104" target="_blank" class="btn-action" id="btn-xtw" onclick="validateWithTimer(10, 'btn-xtw')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://x.com/AlexDom104" class="btn-action" id="btn-xtw" onclick="validateWithTimer(10, 'btn-xtw')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fas fa-bolt"></i> Kick <span class="action-points">+10 PTS</span></div>
-                <a href="https://kick.com/alexdom104" target="_blank" class="btn-action" id="btn-kck" onclick="validateWithTimer(10, 'btn-kck')">SEGUIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://kick.com/alexdom104" class="btn-action" id="btn-kck" onclick="validateWithTimer(10, 'btn-kck')">SEGUIR</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-discord"></i> Discord <span class="action-points">+30 PTS</span></div>
-                <a href="https://discord.gg/mQMZhHz2SG" target="_blank" class="btn-action" id="btn-dsc" onclick="validateWithTimer(30, 'btn-dsc')">UNIRSE</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://discord.gg/mQMZhHz2SG" class="btn-action" id="btn-dsc" onclick="validateWithTimer(30, 'btn-dsc')">UNIRSE</a>
             </div>
             <div class="action-item">
                 <div class="action-info"><i class="fab fa-facebook-f"></i> Facebook <span class="action-points">+30 PTS</span></div>
-                <a href="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104&quote=Ven a ver el directo de AlexDom104 en... https://twitch.tv/alexdom104" target="_blank" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR</a>
+                <a role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104&quote=Ven a ver el directo de AlexDom104 en... https://twitch.tv/alexdom104" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR</a>
             </div>
             
         </div>
@@ -373,7 +373,7 @@
                 if (!response.ok || !(await response.json()).ok) throw Error();
                 localStorage.setItem('alexdom_sent', "true");
                 alert("¡Puntos registrados correctamente! ¡Mucha suerte!");
-                window.location.href = "streams.html";
+                btn.innerText = "REGISTRO ENVIADO";
             }).catch(() => {
                 alert("No se pudo confirmar el envío. Consulta al moderador antes de repetirlo.");
                 btn.disabled = false; btn.innerText="ENVIAR";

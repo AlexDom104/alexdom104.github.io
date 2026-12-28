@@ -1,18 +1,5 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const cvURL='https://drive.google.com/file/d/1CyQgz-2SyP6HU8hYYtj44xph7-LcJPaK/view?usp=sharing';
-const pdfURL='https://drive.google.com/file/d/1lLzAKo7oKqGbmy-_90HTzuO5fUIDKvK6/view?usp=drive_link';
-const topics={
- identidad:['Identidad visual',10,13,'Logotipos, papelería y aplicaciones de marca para Planeta Marketiniano, la Red Mundial de Jóvenes Políticos y negocios locales.', ['Planeta Marketiniano','Papelería y materiales','Red Mundial de Jóvenes Políticos','Logotipos'],[['Planeta Marketiniano','https://www.instagram.com/planeta.marketiniano/']]],
- anuncios:['Diseño publicitario',14,15,'Piezas de promoción, campañas de temporada y materiales para servicios, negocios y eventos.', ['Promociones y fechas especiales','Flyers y anuncios']],
- radio:['620 AM Sin Reservas',16,17,'Dirigí la cobertura digital de noticias de última hora y adapté las piezas a redes sociales. También participé en la producción de radio en vivo.', ['Identidad de la emisora','Clima y noticias']],
- gremol:['Grupo GREMOL',18,21,'Gestioné tres marcas editoriales. Entre noviembre de 2024 y febrero de 2025, 2,016 piezas dieron lugar a 7,992 publicaciones. Instagram pasó de 1,723 a 2,661 seguidores sin publicidad pagada.', ['Portadas de Revista Guinda','Contenido para redes','Producción y distribución','Crecimiento orgánico']],
- uha:['UHA Global',22,25,'Integré Facebook Lead Ads con Google Sheets y Bitrix24 mediante Apps Script. De noviembre de 2025 a febrero de 2026 se registraron 2,545 prospectos en el CRM.', ['Programas de formación','Videos y creatividades','Rendimiento mensual','Campañas y redes'],[['Video 1','https://youtube.com/shorts/WXxJqaAoyrs'],['Video 2','https://youtube.com/shorts/3lC_sS5XgTM']]],
- marca:['AlexDom104',26,27,'Identidad de mi canal, clips verticales, anuncios de sorteos y pantallas para las transmisiones.', ['Clips y redes sociales','Escenas para directos'],[['YouTube Short','https://youtube.com/shorts/GP2XiytRVd0'],['TikTok','https://www.tiktok.com/@alexdom104/video/7581363946049850635']]],
- tecnologia:['Código y producción',28,29,'Desarrollé un panel de telemarketing para UHA con Bitrix24 y Apps Script. También trabajé en un mod en C# y configuré OBS para emitir en cinco plataformas con formatos horizontal y vertical.', ['Web, CRM y automatización','C#, OBS y Filmora'],[['Editor web','medidor.html'],['Sorteos','sorteos.html']]],
- ia:['IA creativa',30,31,'Experimentos de producción visual con Stable Diffusion y Gemini, música con Suno y apoyo editorial con Claude.', ['Generación de imágenes','Música y asistencia editorial'],[['Discografía','musica.html']]],
- enfoque:['Cómo trabajo',32,34,'Mi forma de colaborar, los perfiles profesionales que combino y el tipo de proyectos en los que me interesa participar.', ['Formas de colaboración','Funciones profesionales','Sobre mi trabajo'],[['Contacto','https://wa.me/message/HWRBARPCG3FXI1']]]
-};
 const icons={
  cv:'M6 2h8l5 5v15H5V2h1 M14 2v6h5 M9 12h6 M9 16h5',
  streams:'M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5 M6 11h4 M8 9v4 M16 10h.1 M18 12h.1',
@@ -32,24 +19,25 @@ const icons={
 const maps={
  inicio:['Inicio','', [['CV','cv','cv','Alexis Pérez'],['Streams','streams','streams','AlexDom104']]],
  cv:['CV','inicio',[
- ['Portafolio','folio','folder'],['Servicios','servicios.html','case'],['Contacto','https://wa.me/message/HWRBARPCG3FXI1','chat'],['Cómo trabajo','enfoque','fx'],['Perfil','sobremi.html','person'],['CV en PDF',cvURL,'cv']]],
+ ['Perfil','sobremi.html','person'],['Currículum','curriculum','cv'],['Portafolio','folio','folder'],['Servicios','servicios.html','case'],['Cómo trabajo','enfoque','fx'],['WhatsApp','https://wa.me/message/HWRBARPCG3FXI1','chat']]],
  streams:['Streams','inicio',[
- ['Twitch','https://twitch.tv/alexdom104','radio'],['Música','musica.html','music'],['Sorteos','sorteos.html','ticket'],['Redes','redes.html','chat'],['Canales','canales.html','streams'],['YouTube','https://youtube.com/@alexdom104','play']]],
+ ['Canales','canales.html','streams'],['Música','musica.html','music'],['Sorteos','sorteos.html','ticket'],['Redes','redes.html','chat']]],
  folio:['Portafolio','cv',[
  ['Identidad','identidad','pen'],['Publicidad','anuncios','case'],['620 AM','radio','radio'],['GREMOL','gremol','chart'],['UHA Global','uha','folder'],['AlexDom104','marca','streams'],['Tecnología','tecnologia','code'],['IA creativa','ia','fx']]]
 };
-const embedded={'sobremi.html':'Perfil','canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','servicios.html':'Servicios'};
-const fallback=location.pathname.endsWith('portafolio.html')?'folio':location.pathname.endsWith('streams.html')?'streams':'inicio';
+const embedded={curriculum:'Currículum','sobremi.html':'Perfil','canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','servicios.html':'Servicios'};
+const fallback=({'portafolio.html':'folio','ejemplos.html':'folio','streams.html':'streams','sobremi.html':'sobremi.html'})[location.pathname.split('/').pop()]||'inicio';
 const canvas=$('space'),ctx=canvas.getContext('2d'),bg=document.createElement('canvas'),layer=bg.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=reduced.matches, scene,buttons=[],width,height,points=[],dust=[],last=0,clock=0,frame,mouse=[0,0],focusKey='',currentTopic,page,down;
+let stacked=false;
+let paused=reduced.matches, scene,buttons=[],width,height,points=[],dust=[],last=0,clock=0,frame,mouse=[0,0],focusKey='',currentTopic,page;
 function go(key){location.hash=key}
 function route(){
  const fragment=location.hash.slice(1);
  const id=fragment==='canales'?'canales.html':fragment||fallback;
  const topic=Object.hasOwn(topics,id);
  const tool=Object.hasOwn(embedded,id);
- const key=topic?(id==='enfoque'?'cv':'folio'):tool?(['sobremi.html','servicios.html'].includes(id)?'cv':'streams'):Object.hasOwn(maps,id)?id:id==='canales'?'streams':fallback;
+ const key=topic?(id==='enfoque'?'cv':'folio'):tool?(['curriculum','sobremi.html','servicios.html'].includes(id)?'cv':'streams'):Object.hasOwn(maps,id)?id:id==='canales'?'streams':fallback;
  if(!topic&&!tool&&$('viewer').open){$('viewer').close();$('inside').replaceChildren();currentTopic=null}
  if(key!==scene)makeMap(key);
  if(topic||tool)openViewer(id,topic);
@@ -69,7 +57,12 @@ function makeMap(key){
  const [title,parent,branches]=maps[key];
  const origin=points[buttons.findIndex(n=>n.dataset.key===key)]||[width/2,height/2];
  $('world').dataset.scene=key;
- $('identity').querySelector('img').src=key==='streams'?'Images/Logo.png':'Images/AlexDom104.png';
+ $('identity').replaceChildren();
+ if(key!=='folio'){
+  const logo=document.createElement('img');
+  logo.alt='AlexDom104';logo.src=key==='streams'?'Images/Logo.png':'Images/AlexDom104.png';
+  $('identity').append(logo);
+ }
  scene=key;buttons=[];$('stars').replaceChildren();
  document.title=(key==='inicio'?'Alexis Pérez':title)+' · AlexDom104';
  $('heading').textContent=key==='inicio'?'Elige CV o Streams':title;
@@ -88,6 +81,7 @@ function layout(){
  const portrait=width<height*.95,compact=height<500,mid=height*(compact ? .56 : .514);
  const available=height-(compact?76:height<700?120:165);
  const count=buttons.length-1;
+ stacked=width<count*116 && height>width*.79;
  points=buttons.map((n,i)=>{
   let x=width/2,y=mid,d;
   if(!maps[scene][1]){
@@ -95,23 +89,23 @@ function layout(){
    const offset=(i?1:-1)*(portrait?Math.min(available*.255,d*.77):Math.min(width*.215,d*.91));
    if(portrait)y+=offset;else x+=offset;
   }else{
-   const radiusX=Math.min(width*.335,available*.69,470), radiusY=Math.min(available*.373,width*.5,340);
-   const leaf=Math.min(142,radiusY*(count===8 ? .59 : .7),radiusX*.49);
-   if(!i)d=Math.min(210,leaf*1.45,radiusY*1.02);
+   const top=compact?Math.max(30,height*.105):Math.min(height*.115,102);
+   const floor=height-(compact?16:height*.112);
+   const room=floor-top,rows=stacked?count/2:1;
+   const parent=Math.min(202,width*.32,room*(stacked?Math.min(.24,1/(rows+1.45)):.325));
+   const leaf=stacked?Math.min(132,width*.29,(room-parent)/(rows+.6)*.88):Math.min(158,width/(count*1.22),room*.28);
+   if(!i){d=parent;y=top+parent*.53}
    else{
-    const a=(i-1)*Math.PI*2/count-Math.PI/2;
-    d=leaf;x+=radiusX*Math.cos(a);y+=radiusY*Math.sin(a);
-   }
-   if(portrait||width<610&&height>500){
-    x=width/2;y=mid;
-    const rows=count/2;
-    d=i?Math.min(114,width*.245,available/(rows+.65)):Math.min(width*.267,available*.24,137);
-    if(i){
-     const right=(i-1)%2;
+    d=leaf;
+    if(stacked){
      const row=Math.floor((i-1)/2);
-     const t=(row/(rows-1)-.5);
-     x+=(right?1:-1)*width*(.332-.128*Math.abs(t));
-     y+=t*Math.min(available*.75,rows*d*1.26);
+     const band=(room-parent-leaf*.24)/rows;
+     x+=((i-1)%2?1:-1)*Math.min(width*.255,183);
+     y=top+parent+leaf*.24+band*(row+.5);
+    }else{
+     const frac=(i-1)/(count-1)-.5;
+     x+=frac*Math.min(width-leaf*1.55,width*.84,leaf*(count-1)*1.62);
+     y=top+room*(.802-.197*Math.pow(frac*2,2));
     }
    }
   }
@@ -160,7 +154,8 @@ function draw(){
    grad.addColorStop(0,'rgba('+points[0][3]+',.8)');grad.addColorStop(1,'rgba('+c+',.75)');
    for(let j=0;j<(home?7:1);j++){
     const spread=home?(j-3)*.079:.11*(i%2?1:-1);
-    const ax=x0+dx*.4-dy*spread,ay=y0+dy*.4+dx*spread,bx=x0+dx*.6+dy*spread,by=y0+dy*.6-dx*spread;
+    const ax=home?x0+dx*.4-dy*spread:x0,ay=home?y0+dy*.4+dx*spread:y0+dy*(stacked ? .89 : .52);
+    const bx=home?x0+dx*.6+dy*spread:(stacked?x0:x),by=home?y0+dy*.6-dx*spread:(stacked?y:y0+dy*.38);
     ctx.beginPath();ctx.moveTo(x0,y0);ctx.bezierCurveTo(ax,ay,bx,by,x,y);
     ctx.lineWidth=home ? .85 : 1.35;ctx.strokeStyle=grad;ctx.globalAlpha=home ? .53 : .7;ctx.stroke();ctx.globalAlpha=1;
     const t=(clock*.135+i*.323+j*.121)%1,u=1-t;
@@ -209,64 +204,72 @@ function openViewer(id,isTopic){
  const v=$('viewer'),box=$('inside');
  focusKey=id;currentTopic=isTopic?id:null;
  $('caption').textContent=isTopic?topics[id][0]:embedded[id];
- $('outside').href=isTopic?pdfURL:id;
- $('outside').textContent=isTopic?'PDF completo ↗':'Abrir aparte ↗';
  if(!v.open)v.showModal();
  sync();
+ box.onclick=null;
+ if(id==='curriculum'||id==='sobremi.html'){
+   box.innerHTML=cvContent(id==='sobremi.html');
+   box.querySelector('button').onclick=()=>id==='curriculum'?window.print():go('curriculum');
+   box.scrollTop=0;return;
+ }
  if(!isTopic){
   const frame=document.createElement('iframe');
   frame.title=embedded[id];frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
-  frame.src=id+(location.hash==='#canales'?'#canales':'');
+  frame.src=id+(location.hash==='#canales'?'#canales':'#desde-mapa');
   box.replaceChildren(frame);
   return;
  }
- const [name,first,end,description,titles,links=[]]=topics[id];
- box.innerHTML='<div class="gallery"><div class="stage"><div class="paper" tabindex="0"><img id="sheet" alt=""></div><div class="pager"><button class="flip" aria-label="Anterior">‹</button><span id="number"></span><button class="flip" aria-label="Siguiente">›</button><button id="zoom">Ampliar</button></div></div><div class="copy"><small id="section"></small><h2 id="piece"></h2><p></p><div class="preview"></div><div id="extras"></div></div></div>';
- const paper=box.querySelector('.paper'),thumbs=box.querySelector('.preview');
- $('section').textContent=name.toUpperCase();box.querySelector('p').textContent=description;
- for(const [label,href] of [...links,['Ver servicios','servicios.html']]){
-  const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';$('extras').append(a);
+ const [name,role,cases]=topics[id];
+ box.innerHTML='<article class="study"><div class="case-heading"><small></small><h2></h2></div><nav class="chapters" aria-label="Explorar el proyecto"></nav><div id="report" aria-live="polite"></div><footer><button class="flip" aria-label="Anterior">‹</button><span id="number"></span><button class="flip" aria-label="Siguiente">›</button><nav>'+contact+'</nav></footer></article>';
+ box.querySelector('small').textContent=role;
+ box.querySelector('h2').textContent=name;
+ const nav=box.querySelector('.chapters');
+ function show(i){
+  page=(i+cases.length)%cases.length;
+  const [title,body,demo]=cases[page];
+  $('report').innerHTML='<section><small>0'+(page+1)+' / 0'+cases.length+'</small><h3>'+title+'</h3><p>'+body+'</p></section><section class="demo">'+demo+'</section>';
+  $('number').textContent=(page+1)+' / '+cases.length;
+  [...nav.children].forEach((n,j)=>n.setAttribute('aria-current',j===page));
+  if(!paused)$('report').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260});
+  box.scrollTop=0;
  }
- function zoom(value){
-  paper.classList.toggle('zoom',value);$('zoom').textContent=value?'Ajustar':'Ampliar';
-  paper.scrollLeft=0;paper.scrollTop=0;
- }
- function show(num){
-  page=num>end?first:num<first?end:num;
-  zoom(false);$('sheet').src='Images/folio/'+page+'.webp';
-  $('sheet').alt=name+' · '+titles[page-first];
-  $('piece').textContent=titles[page-first];
-  $('number').textContent=(page-first+1)+' / '+(end-first+1);
-  [...thumbs.children].forEach((n,i)=>n.setAttribute('aria-current',i===page-first));
-  if(!paused)$('sheet').animate([{opacity:.35,translate:'0 9px'},{opacity:1,translate:'0 0'}],{duration:260});
- }
- titles.forEach((title,i)=>{
-  const btn=document.createElement('button');btn.title=title;btn.setAttribute('aria-label',title);
-  btn.innerHTML='<img src="Images/folio/t'+(first+i)+'.webp" alt="">';
-  btn.onclick=()=>show(first+i);thumbs.append(btn);
+ cases.forEach(([title],i)=>{
+  const b=document.createElement('button');b.textContent=title;
+  b.onclick=()=>show(i);nav.append(b);
  });
+ box.onclick=e=>{
+  const btn=e.target.closest('.choices button');
+  if(!btn)return;
+  const group=btn.closest('.switcher');
+  const keys=[...group.querySelectorAll('button')];
+  keys.forEach(k=>k.setAttribute('aria-pressed',k===btn));
+  group.querySelectorAll('.choice').forEach((item,i)=>item.hidden=keys[i]!==btn);
+ };
  const [prev,next]=box.querySelectorAll('.flip');
  prev.onclick=()=>show(page-1);next.onclick=()=>show(page+1);
- $('zoom').onclick=()=>zoom(!paper.classList.contains('zoom'));
- paper.onclick=()=>{if(down!==true)$('zoom').click();down=null};
- paper.ontouchstart=e=>{down=e.touches[0].clientX};
- paper.ontouchend=e=>{
-  if(typeof down!=='number'||paper.classList.contains('zoom'))return;
-  const dx=e.changedTouches[0].clientX-down;
-  if(Math.abs(dx)>50){show(page+(dx<0?1:-1));down=true}else down=null;
- };
- show(first);
+ show(0);
 }
 $('close').onclick=()=>go(scene);
 $('viewer').oncancel=e=>{e.preventDefault();go(scene)};
 $('viewer').onclose=sync;
 window.addEventListener('keydown',e=>{
  if($('viewer').open){
-  if(currentTopic&&!document.querySelector('.paper.zoom')){
+  if(currentTopic){
    const flips=document.querySelectorAll('.flip');
    if(e.key==='ArrowLeft')flips[0].click();
    if(e.key==='ArrowRight')flips[1].click();
   }
  }else if(e.key==='Escape'&&scene!=='inicio')go(maps[scene][1]);
+});
+window.addEventListener('message',event=>{
+ const frame=$('inside').querySelector('iframe');
+ if(!frame||event.source!==frame.contentWindow)return;
+ if(event.origin!==location.origin && !(location.protocol==='file:'&&event.origin==='null'))return;
+ if(event.data?.type==='map-close')go(scene);
+ if(event.data?.type!=='map-route')return;
+ const dest=event.data.page;
+ const routes=new Map([['index.html','inicio'],['streams.html','streams'],['portafolio.html','folio'],['index.html#curriculum','curriculum'],['ejemplos.html','folio'],['analisis.html','enfoque']]);
+ if(routes.has(dest))go(routes.get(dest));
+ else if(Object.hasOwn(embedded,dest))go(dest);
 });
 route();sync();
