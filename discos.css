@@ -212,7 +212,8 @@
 
 /* ── Galaxia de lanzamientos en Planetas-Orbes Circulares ── */
 .rack-section{margin-top:14px;position:relative}
-.rack-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rack-section.rack-top{margin:4px 0 26px}
+.rack-nav{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .rack-nav h2{margin:0;font-size:clamp(22px,2.8vw,30px);scroll-margin:24px}
 .rack-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .music .rack-controls select{padding:8px 14px;background:#0a1126;border:1px solid #ffffff2e;border-radius:999px;max-width:52vw}

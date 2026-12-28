@@ -84,6 +84,7 @@
     </div>
   </nav>
 
+  <!-- Barra de filtros por Tipo e Idioma -->
   <section class="filter-bar orb-pod cyan" aria-label="Filtros del catálogo">
     <div class="filter-group" role="group" aria-label="Filtrar por tipo de lanzamiento">
       <span class="filter-label">Tipo</span>
@@ -101,6 +102,23 @@
     </div>
   </section>
 
+  <!-- Galaxia de lanzamientos (ahora entre la barra de filtros y los dos contenedores) -->
+  <section class="rack-section rack-top" aria-labelledby="albums">
+    <div class="rack-nav">
+      <div>
+        <div class="ap-kicker">Galaxia de lanzamientos</div>
+        <h2 id="albums">Explorar álbumes, EP y sencillos</h2>
+      </div>
+      <div class="rack-controls">
+        <label>Ir a <select id="jump" aria-label="Elegir lanzamiento"></select></label>
+        <button type="button" id="left" aria-label="Ver lanzamientos anteriores">‹</button>
+        <button type="button" id="right" aria-label="Ver más lanzamientos">›</button>
+      </div>
+    </div>
+    <div id="shelf" aria-label="Elegir lanzamiento"></div>
+  </section>
+
+  <!-- Contenedores de Reproductor + Lista de canciones -->
   <div class="deck">
     <aside id="player" class="orb-pod" aria-label="Reproductor musical">
       <div class="now">
@@ -136,7 +154,7 @@
 
     <section class="songs orb-pod cyan" aria-label="Lista de pistas">
       <div class="choose">
-        <button type="button" id="pick">Galaxia de lanzamientos ↓</button>
+        <button type="button" id="pick">Galaxia de lanzamientos ↑</button>
         <span id="total"></span>
       </div>
       <input id="query" type="search" placeholder="Buscar canción, álbum, versión (ES/EN, Remix)…" aria-label="Buscar en toda la discografía">
@@ -152,22 +170,6 @@
       <div id="tracks" tabindex="0" aria-label="Lista de canciones"></div>
     </section>
   </div>
-
-  <div class="orb-divider">Galaxia de lanzamientos</div>
-
-  <section class="rack-section" aria-labelledby="albums">
-    <div class="rack-nav">
-      <div>
-        <h2 id="albums">Explorar álbumes, EP y sencillos</h2>
-      </div>
-      <div class="rack-controls">
-        <label>Ir a <select id="jump" aria-label="Elegir lanzamiento"></select></label>
-        <button type="button" id="left" aria-label="Ver lanzamientos anteriores">‹</button>
-        <button type="button" id="right" aria-label="Ver más lanzamientos">›</button>
-      </div>
-    </div>
-    <div id="shelf" aria-label="Elegir lanzamiento"></div>
-  </section>
 </main>
 
 <script src="catalogo.js"></script>
