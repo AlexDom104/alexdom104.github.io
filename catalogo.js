@@ -5,18 +5,76 @@ const discografia = [
     "tracks": [
       {
         "title": "Tierra Viva",
-        "youtube": "7Bef-u9i26A",
-        "spotify": ""
+        "youtube": "omvk98dbdH8",
+        "spotify": "",
+        "alternate": "7Bef-u9i26A",
+        "playlist": "OLAK5uy_kXdN_5UQAqlbsnYjITA85Hc2KsJYtvf20"
       },
       {
-        "title": "Orbita",
-        "youtube": "",
-        "spotify": ""
+        "title": "Órbita · 23 jun 2026",
+        "youtube": "CF7yj8In_gE",
+        "spotify": "",
+        "playlist": "OLAK5uy_k8nFBMRZsuLyLp88GpAXbMmB-TRLz7tck"
       },
       {
-        "title": "Todo estará bien",
-        "youtube": "",
-        "spotify": ""
+        "title": "Todo Estará Bien",
+        "youtube": "V8bl_bqgHDg",
+        "spotify": "",
+        "playlist": "OLAK5uy_mMEbrC0kQTK38Ie283M85XwhLH08_f_sU"
+      },
+      {
+        "title": "Órbita · 8 jul 2026",
+        "youtube": "VVmKpF3Fiwo",
+        "spotify": "",
+        "playlist": "OLAK5uy_n896RwTbwOykWhNKAysrauKLfC3KkuZcI"
+      },
+      {
+        "title": "Bailamos",
+        "youtube": "lkqTDOi5I9U",
+        "spotify": "",
+        "playlist": "OLAK5uy_llMOSqtfGvxhpl3Xh1fIMGEEVswEHpX0s"
+      },
+      {
+        "title": "Orbit",
+        "youtube": "BjyK4jvZn1Q",
+        "spotify": "",
+        "playlist": "OLAK5uy_n4zZ0VGk3k4LbEtyR9DLzQ9LmewNvdVvI"
+      },
+      {
+        "title": "While It Lasts",
+        "youtube": "8eYiUhv1kwY",
+        "spotify": "",
+        "playlist": "OLAK5uy_mO2lgHP-ZsuXEKxV0B7jWSrOOKFQwC6f4"
+      },
+      {
+        "title": "Mientras Dure",
+        "youtube": "fJt9s2z_V_o",
+        "spotify": "",
+        "playlist": "OLAK5uy_mWGFzL1PZg8AvxTFTtbKXKBSCl-rLb2AE"
+      },
+      {
+        "title": "De todas formas",
+        "youtube": "t1sdJP_s4nI",
+        "spotify": "",
+        "playlist": "OLAK5uy_m6es5nbJj3X40JDnTSbEyWNWJ35M4BieI"
+      },
+      {
+        "title": "Otra Más",
+        "youtube": "KPw3s-lLkUc",
+        "spotify": "",
+        "playlist": "OLAK5uy_n2sRqdn4z0VX4QZcAfu027YizqVXjbelM"
+      },
+      {
+        "title": "One Look - Remix",
+        "youtube": "rbYLzjfhme4",
+        "spotify": "",
+        "playlist": "OLAK5uy_lKZZ5Mdkd5uBeYUsSsD54eFcAX2gduToY"
+      },
+      {
+        "title": "Destellos",
+        "youtube": "RnRXYWSfJgY",
+        "spotify": "",
+        "playlist": "OLAK5uy_mdtCvu-SVF6NHaIfPoRrY8qXezlLSJzM0"
       }
     ],
     "cover": "Images/Logo.png"
@@ -656,8 +714,9 @@ const discografia = [
       },
       {
         "title": "Cansado de Mirar",
-        "youtube": "gST_Qpkz93M",
-        "spotify": "0loVdKwjjm2PHjLXIH15Rg"
+        "youtube": "wxTRFSJ9Y9M",
+        "spotify": "0loVdKwjjm2PHjLXIH15Rg",
+        "alternate": "gST_Qpkz93M"
       },
       {
         "title": "Rutina",
@@ -671,8 +730,9 @@ const discografia = [
       },
       {
         "title": "Recuerdo Hablar",
-        "youtube": "tKle-o3zrAU",
-        "spotify": "70eJZwWLnkhcr6sbe9iHaP"
+        "youtube": "NAiamMZKGY4",
+        "spotify": "70eJZwWLnkhcr6sbe9iHaP",
+        "alternate": "tKle-o3zrAU"
       },
       {
         "title": "Ganártelo",
@@ -691,8 +751,9 @@ const discografia = [
       },
       {
         "title": "Inevitable",
-        "youtube": "JiuVTIgfSPo",
-        "spotify": "6MOb19Llnfe7dBGKCz7KKK"
+        "youtube": "2HKB01pDiBc",
+        "spotify": "6MOb19Llnfe7dBGKCz7KKK",
+        "alternate": "JiuVTIgfSPo"
       },
       {
         "title": "Gigantes",
@@ -706,201 +767,716 @@ const discografia = [
       },
       {
         "title": "Desperté",
-        "youtube": "64N-UY-5j0E",
-        "spotify": "3i9780Qgib5m8EUdcRQS7e"
+        "youtube": "U_FxUs-GoEQ",
+        "spotify": "3i9780Qgib5m8EUdcRQS7e",
+        "alternate": "64N-UY-5j0E"
       },
       {
         "title": "Luz de la Tele",
-        "youtube": "",
+        "youtube": "crVX26ksF6Q",
         "spotify": "7HZg6EVUNYGgvZak7Q0HIo"
       },
       {
         "title": "Ecos en Mi Mente",
-        "youtube": "",
+        "youtube": "2k8rFLz2JSE",
         "spotify": "76YiU1rhxlCWRxAG3x0sH5"
       },
       {
         "title": "Aquel Momento (Alternate Mix)",
-        "youtube": "",
+        "youtube": "ljYVR9wxIBU",
         "spotify": "3O1ZKZm6N85ddH0PAabsJb"
       },
       {
         "title": "Cansado de Mirar (Alternate Mix)",
-        "youtube": "",
+        "youtube": "w-cOwmoG1j0",
         "spotify": "34FHxjnCENe12ASpKXZfNN"
       },
       {
         "title": "Rutina (Alternate Mix)",
-        "youtube": "",
+        "youtube": "q6PZi28lWFk",
         "spotify": "7Ah4yQINS2AP8erjLVFaks"
       },
       {
         "title": "Fin de Semana (Alternate Mix)",
-        "youtube": "",
+        "youtube": "Ihj2CUdGQH8",
         "spotify": "0i4XLGoYnt6bOVlpWrwBhl"
       },
       {
         "title": "Recuerdo Hablar (Alternate Mix)",
-        "youtube": "",
+        "youtube": "kxuE8mXSrws",
         "spotify": "6WFZiddnxzPJvdwvrUwsHl"
       },
       {
         "title": "Ganártelo (Alternate Mix)",
-        "youtube": "",
+        "youtube": "ESpvifrCUDI",
         "spotify": "280B0mC8N1PFMF9HMFG8Mg"
       },
       {
         "title": "Otra Historia (Alternate Mix)",
-        "youtube": "",
+        "youtube": "Rm5cSxvijjM",
         "spotify": "5jnfhlmh4kCxoquehMErZW"
       },
       {
         "title": "Una Mirada (Alternate Mix)",
-        "youtube": "",
+        "youtube": "nOEGKd8V08c",
         "spotify": "5LWCsA7JIQQO9UKAkHqIKe"
       },
       {
         "title": "Inevitable (Alternate Mix)",
-        "youtube": "",
+        "youtube": "gSUqDH72bLM",
         "spotify": "2VCtgMjnF3A2tDD58hPCLb"
       },
       {
         "title": "Gigantes (Alternate Mix)",
-        "youtube": "",
+        "youtube": "PO6yMpcvcns",
         "spotify": "5dMpjLdFbEZ4ODN8LLIpWE"
       },
       {
         "title": "Asfalto Caliente (Alternate Mix)",
-        "youtube": "",
+        "youtube": "0L5K-x8SlNc",
         "spotify": "0veF8hVQrjH0QXpRzrSpG6"
       },
       {
         "title": "Desperté (Alternate Mix)",
-        "youtube": "",
+        "youtube": "w_NBIABrxUY",
         "spotify": "3DwQE64oe7wA9EVzxC16ET"
       },
       {
         "title": "Quiero Salir (Alternate Mix)",
-        "youtube": "",
+        "youtube": "ZZY5KP-dIKU",
         "spotify": "3kq35UnysVYNJFD6np5ch9"
       },
       {
         "title": "Lo Sabrías (Alternate Mix)",
-        "youtube": "",
+        "youtube": "yhxKP3-KG6A",
         "spotify": "6qgBAqWp4YQeHS3lw7TSMp"
       },
       {
         "title": "Despierto en la Oscuridad (Alternate Mix)",
-        "youtube": "",
+        "youtube": "Xj6f3zb61P0",
         "spotify": "1RoUco98vCDAvKfklTP7P0"
       },
       {
         "title": "Quiero Olvidarte (Alternate Mix)",
-        "youtube": "",
+        "youtube": "TdBDfkGpNqM",
         "spotify": "4QKPkGqj4PjKtl7ZHNs6TA"
       },
       {
         "title": "Todo Estará Bien (Alternate Mix)",
-        "youtube": "",
+        "youtube": "LksoSxnHRbE",
         "spotify": "50VS8buzHsQfUUiyHrEkHJ"
       },
       {
         "title": "Siempre por Ti (Alternate Mix)",
-        "youtube": "",
+        "youtube": "UFqn0w1uCCg",
         "spotify": "4iZHcKWX6Hp9fGPvHTXIqN"
       },
       {
         "title": "Estrella Fugaz (Alternate Mix)",
-        "youtube": "",
+        "youtube": "tdN1vMDUUQQ",
         "spotify": "0cdA2xXcxHOWLHU2DnnzAH"
       },
       {
         "title": "Bajo Cielos Rosados (Alternate Mix)",
-        "youtube": "",
+        "youtube": "gXbHwfeVsaU",
         "spotify": "3BMAnPEj08QwKlL3nBuNAB"
       },
       {
         "title": "Sueños y Estrellas (Alternate Mix)",
-        "youtube": "",
+        "youtube": "cf6Cl9Ae1HM",
         "spotify": "4j7VxA8ueorxNhb2HkWwkp"
       },
       {
         "title": "Deja Que el Viento Nos Lleve (Alternate Mix)",
-        "youtube": "",
+        "youtube": "PXKS5PUUeUw",
         "spotify": "0dAAjYQwVjSpG78ZPhcSZH"
       },
       {
         "title": "Afortunado (Alternate Mix)",
-        "youtube": "",
+        "youtube": "KgKGU-1y8PU",
         "spotify": "0UczvkIAMKPH9kxz8VcIQQ"
       },
       {
         "title": "Al Borde (Alternate Mix)",
-        "youtube": "",
+        "youtube": "objAylNmd1k",
         "spotify": "5fq8Dl8OATNVmcljDIEEHp"
       },
       {
         "title": "Ahora o Nunca (Alternate Mix)",
-        "youtube": "",
+        "youtube": "KmbDN2fPJAg",
         "spotify": "3vymdozIRyV2ZQ4OipsmB3"
       },
       {
         "title": "Tejados (Alternate Mix)",
-        "youtube": "",
+        "youtube": "FUzqcGz_Bt4",
         "spotify": "2zBaJFdMNRnVmducSoyIiK"
       },
       {
         "title": "Grandes Esperanzas (Alternate Mix)",
-        "youtube": "",
+        "youtube": "hMAOs-DxdSE",
         "spotify": "0lqluiHNx98LoU8hKGBaOO"
       },
       {
         "title": "Evangelio de los Caidos (Alternate Mix)",
-        "youtube": "",
+        "youtube": "-w_5wDmbFsQ",
         "spotify": "5bMFSNCp3rjPSzaz374iQI"
       },
       {
         "title": "Estoy Listo para Ir (Alternate Mix)",
-        "youtube": "",
+        "youtube": "z6TfN08Axqw",
         "spotify": "1vi81Q88QWhemsIoNprymi"
       },
       {
         "title": "Dejalo Ir (Alternate Mix)",
-        "youtube": "",
+        "youtube": "thp0K-P5Cwg",
         "spotify": "6BZeJAJp8bGILZlQEPQK8u"
       },
       {
         "title": "Mona Lisa (Alternate Mix)",
-        "youtube": "",
+        "youtube": "I_XlJd57kJk",
         "spotify": "7gT2glk9MW5kmQRWcDrGco"
       },
       {
         "title": "Caída Libre (Alternate Mix)",
-        "youtube": "",
+        "youtube": "QxMQKyBCvbs",
         "spotify": "4qL7FjwISIbn0G4QemELGI"
       },
       {
         "title": "Cansado de Solo Mirar (Alternate Mix)",
-        "youtube": "",
+        "youtube": "JstF9NKoytk",
         "spotify": "3SrGEvDhpqFKJBVakEdJLX"
       },
       {
         "title": "Eres Muy Lindo (Alternate Mix)",
-        "youtube": "",
+        "youtube": "xUrVORY2Lgo",
         "spotify": "3BXriBFYqQBD8lPSbRmG8F"
       },
       {
         "title": "Luces del Camino (Alternate Mix)",
-        "youtube": "",
+        "youtube": "pZ3qnQE0qJ8",
         "spotify": "1L2zF4B2OK0nMOrfRHTarc"
       },
       {
         "title": "Aviones en la Noche (Alternate Mix)",
-        "youtube": "",
+        "youtube": "SPGVD5bx0gs",
         "spotify": "1SAuxqLS4OeQE0EOC0rmbh"
       }
     ],
     "cover": "https://i.scdn.co/image/ab67616d0000b2734f47e389f38bb3415427321e",
-    "fallback": "https://i.imgur.com/36GpRad.png"
+    "fallback": "https://i.imgur.com/36GpRad.png",
+    "playlist": "OLAK5uy_m6okXDOgnaJNNeQOhFlZjiujVlZio9mjI"
+  },
+  {
+    "name": "Podría",
+    "spotify": "",
+    "playlist": "OLAK5uy_n0RzCSHd7-4pxITygIdDyGL79QjZCTPqo",
+    "cover": "https://i.ytimg.com/vi/U4sFpBPXpJE/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "Podría",
+        "youtube": "U4sFpBPXpJE",
+        "spotify": ""
+      },
+      {
+        "title": "Otra Vez",
+        "youtube": "GFvIb7c_uBw",
+        "spotify": ""
+      },
+      {
+        "title": "Esta Noche",
+        "youtube": "mGip6CPFWqo",
+        "spotify": ""
+      },
+      {
+        "title": "Me Cai Sin Querer",
+        "youtube": "Z5yR7Zu2acA",
+        "spotify": ""
+      },
+      {
+        "title": "Me Dueles Todavia",
+        "youtube": "r3zX5hUh0bU",
+        "spotify": ""
+      },
+      {
+        "title": "Todavia Pienso en Eso",
+        "youtube": "Uhkqe5Ybhv4",
+        "spotify": ""
+      },
+      {
+        "title": "Normal para Mí",
+        "youtube": "DgUE_zj9aIU",
+        "spotify": ""
+      },
+      {
+        "title": "Parece Magia",
+        "youtube": "5QoAjntilwA",
+        "spotify": ""
+      },
+      {
+        "title": "Asi Soy Yo",
+        "youtube": "dfXUlpr3FdM",
+        "spotify": ""
+      },
+      {
+        "title": "Mamá Decia",
+        "youtube": "6y1GpAMzfoQ",
+        "spotify": ""
+      },
+      {
+        "title": "Bailamos",
+        "youtube": "mB-MRPtIEYY",
+        "spotify": ""
+      },
+      {
+        "title": "Fugitivo del Amor",
+        "youtube": "UM_ELuTqlSE",
+        "spotify": ""
+      },
+      {
+        "title": "La Mas Lejos",
+        "youtube": "mzCccy5LAWo",
+        "spotify": ""
+      },
+      {
+        "title": "Esperando por Mí",
+        "youtube": "GU4uyzW3_1I",
+        "spotify": ""
+      },
+      {
+        "title": "Nadie Podría",
+        "youtube": "hOYgwThnZxg",
+        "spotify": ""
+      },
+      {
+        "title": "Cuantas Veces Más",
+        "youtube": "x93MI0m_ENU",
+        "spotify": ""
+      }
+    ]
+  },
+  {
+    "name": "Núcleo",
+    "spotify": "",
+    "playlist": "OLAK5uy_nYB2es9pXQp3HLCms6ZMkwSifQVeiMHsQ",
+    "cover": "https://i.ytimg.com/vi/zmP8DRqdksc/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "Aléjate",
+        "youtube": "zmP8DRqdksc",
+        "spotify": ""
+      },
+      {
+        "title": "No Puedo Decidir",
+        "youtube": "FI-m0OdrFeI",
+        "spotify": ""
+      },
+      {
+        "title": "Hermosa para mi - Remix",
+        "youtube": "E40iDPE7LX8",
+        "spotify": ""
+      },
+      {
+        "title": "Siento tu esencia - Remix",
+        "youtube": "1oozpR350iY",
+        "spotify": ""
+      },
+      {
+        "title": "Dime lo que quieres - Remix",
+        "youtube": "inT8TW8Ih78",
+        "spotify": ""
+      },
+      {
+        "title": "A mil kilómetros de casa - Remix",
+        "youtube": "R9KCvbJY66o",
+        "spotify": ""
+      },
+      {
+        "title": "Vivamos para siempre esta noche - Remix",
+        "youtube": "KfxHhTIKCdU",
+        "spotify": ""
+      },
+      {
+        "title": "Siempre, de todas formas - Remix",
+        "youtube": "J7LUZVYBq7A",
+        "spotify": ""
+      },
+      {
+        "title": "Hermosa para mi - Remake",
+        "youtube": "jWobOYdP-yQ",
+        "spotify": ""
+      },
+      {
+        "title": "Todo estará bien - Party",
+        "youtube": "gEKJ77nyiC4",
+        "spotify": ""
+      },
+      {
+        "title": "Al borde v3",
+        "youtube": "Ri0XNu5d2CQ",
+        "spotify": ""
+      },
+      {
+        "title": "México y Colombia",
+        "youtube": "bCI-C_Ry4Q4",
+        "spotify": ""
+      },
+      {
+        "title": "Caída libre - Remixed",
+        "youtube": "X8e6Uql8RKI",
+        "spotify": ""
+      },
+      {
+        "title": "Dejalo Ir - Remixed",
+        "youtube": "sqvFDGlY_0g",
+        "spotify": ""
+      },
+      {
+        "title": "Ahora o nunca - Remixed",
+        "youtube": "Kgh5sMVyfrA",
+        "spotify": ""
+      },
+      {
+        "title": "Mala suerte - Remix reparado",
+        "youtube": "aYeiwp3Q1ts",
+        "spotify": ""
+      },
+      {
+        "title": "Alejate - Remix",
+        "youtube": "-tJfMwazs-M",
+        "spotify": ""
+      },
+      {
+        "title": "No puedo decidir - Remix",
+        "youtube": "W_Fzqeqwvxc",
+        "spotify": ""
+      },
+      {
+        "title": "Walk away",
+        "youtube": "FM7Tng7VN-I",
+        "spotify": ""
+      }
+    ]
+  },
+  {
+    "name": "Buscando",
+    "spotify": "",
+    "playlist": "OLAK5uy_lvPqf9lCk9gPGRCx46KZVxIWz5jpgeXc4",
+    "cover": "https://i.ytimg.com/vi/tNzwpH5fWyg/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "Buscando",
+        "youtube": "tNzwpH5fWyg",
+        "spotify": ""
+      },
+      {
+        "title": "Searching",
+        "youtube": "gik4DRsthSw",
+        "spotify": ""
+      },
+      {
+        "title": "Buscando Pop",
+        "youtube": "zQxtqQXwQS4",
+        "spotify": ""
+      },
+      {
+        "title": "Searching Pop",
+        "youtube": "WLHYlhyC2g4",
+        "spotify": ""
+      },
+      {
+        "title": "Buscando Remix",
+        "youtube": "OhCauR3PEj0",
+        "spotify": ""
+      },
+      {
+        "title": "Searching Remix",
+        "youtube": "db3An1KV7YE",
+        "spotify": ""
+      }
+    ]
+  },
+  {
+    "name": "Melody Roads",
+    "spotify": "",
+    "playlist": "OLAK5uy_k9xEIeM-ribIsDmSa3u_ZXgG252kEYL2M",
+    "cover": "https://i.ytimg.com/vi/kmW-7elSKlI/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "Blue Lights at Night",
+        "youtube": "kmW-7elSKlI",
+        "spotify": ""
+      },
+      {
+        "title": "Ready to Live",
+        "youtube": "7iNBn4D8_RU",
+        "spotify": ""
+      },
+      {
+        "title": "Rooftops",
+        "youtube": "n1ne3t0lK9Y",
+        "spotify": ""
+      },
+      {
+        "title": "Before You",
+        "youtube": "m_LxwRq-xvc",
+        "spotify": ""
+      },
+      {
+        "title": "This Is Our Testament",
+        "youtube": "JCrPwRIY4JA",
+        "spotify": ""
+      },
+      {
+        "title": "Let It Go",
+        "youtube": "YcMFKbdT-Jw",
+        "spotify": ""
+      },
+      {
+        "title": "Airplanes in the Night",
+        "youtube": "naVXfCmVvi8",
+        "spotify": ""
+      },
+      {
+        "title": "On the Brink",
+        "youtube": "ajL5gTStnto",
+        "spotify": ""
+      },
+      {
+        "title": "Now or Never",
+        "youtube": "HOPjywPtTeU",
+        "spotify": ""
+      },
+      {
+        "title": "Everything Will Be Fine",
+        "youtube": "-6f78UXfyaU",
+        "spotify": ""
+      },
+      {
+        "title": "Dreams and Stars",
+        "youtube": "VVKq77DksjM",
+        "spotify": ""
+      },
+      {
+        "title": "Shooting Star",
+        "youtube": "YSmalJn3KOo",
+        "spotify": ""
+      },
+      {
+        "title": "So fortunate",
+        "youtube": "_VlzOxm-ahs",
+        "spotify": ""
+      },
+      {
+        "title": "I Want to Forget You",
+        "youtube": "ZK5lMBunS1A",
+        "spotify": ""
+      },
+      {
+        "title": "All I Want Is Time",
+        "youtube": "iBVu8EJk4Rc",
+        "spotify": ""
+      },
+      {
+        "title": "Mona Lisa",
+        "youtube": "tbWVIpuUHYc",
+        "spotify": ""
+      },
+      {
+        "title": "Free Fall",
+        "youtube": "WLxAP8QNGaw",
+        "spotify": ""
+      },
+      {
+        "title": "You're So Sweet",
+        "youtube": "UYIYksaS2FM",
+        "spotify": ""
+      },
+      {
+        "title": "Under Rosy Skies",
+        "youtube": "3c2NWEf3x6o",
+        "spotify": ""
+      },
+      {
+        "title": "I want Out",
+        "youtube": "VaxizqMyLnY",
+        "spotify": ""
+      }
+    ]
+  },
+  {
+    "name": "Carrousel",
+    "spotify": "",
+    "playlist": "OLAK5uy_ly51NoC70hfqWCT6s4I8T4XvR7EnCggvE",
+    "cover": "https://i.ytimg.com/vi/nNY047HsBWM/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "That Moment",
+        "youtube": "nNY047HsBWM",
+        "spotify": ""
+      },
+      {
+        "title": "Tired of Looking",
+        "youtube": "fhygj_s50WY",
+        "spotify": ""
+      },
+      {
+        "title": "Routine",
+        "youtube": "Q73WISBAlLM",
+        "spotify": ""
+      },
+      {
+        "title": "Weekend",
+        "youtube": "x_tbuzgTMRc",
+        "spotify": ""
+      },
+      {
+        "title": "I Remember Talking",
+        "youtube": "BhDM9kA82Bg",
+        "spotify": ""
+      },
+      {
+        "title": "Earn it",
+        "youtube": "DDkIs3NzqfQ",
+        "spotify": ""
+      },
+      {
+        "title": "Another Story",
+        "youtube": "ZSAXP6RlbOE",
+        "spotify": ""
+      },
+      {
+        "title": "One Look",
+        "youtube": "AJTmCBBczaA",
+        "spotify": ""
+      },
+      {
+        "title": "Inevitable",
+        "youtube": "g3IGTbHPtx0",
+        "spotify": ""
+      },
+      {
+        "title": "Giants",
+        "youtube": "o1O4EeEjVY0",
+        "spotify": ""
+      },
+      {
+        "title": "Hot Road",
+        "youtube": "8-iZEKT4aaY",
+        "spotify": ""
+      },
+      {
+        "title": "I woke up",
+        "youtube": "i1hhkwEPlN4",
+        "spotify": ""
+      }
+    ]
+  },
+  {
+    "name": "Carrusel",
+    "spotify": "",
+    "playlist": "OLAK5uy_ktgzlgSV6Z8oQhjmKDQume1qYJY_YA0L4",
+    "cover": "https://i.ytimg.com/vi/ls5vqsJy8HQ/hqdefault.jpg",
+    "tracks": [
+      {
+        "title": "Carrusel",
+        "youtube": "ls5vqsJy8HQ",
+        "spotify": ""
+      },
+      {
+        "title": "Fuera de Señal",
+        "youtube": "FC5rerVT_Qg",
+        "spotify": ""
+      },
+      {
+        "title": "Brasas",
+        "youtube": "NThaP8nEKoc",
+        "spotify": ""
+      },
+      {
+        "title": "Anomalia",
+        "youtube": "FUYRcTSsWFA",
+        "spotify": ""
+      },
+      {
+        "title": "Papel que ensayan",
+        "youtube": "sY5W6ZWuLP8",
+        "spotify": ""
+      },
+      {
+        "title": "Tan cerca",
+        "youtube": "uQEQCDAf8C0",
+        "spotify": ""
+      },
+      {
+        "title": "Igual Bailo",
+        "youtube": "8ZtYMEUZu4M",
+        "spotify": ""
+      },
+      {
+        "title": "Contigo Sí",
+        "youtube": "90NiNSJ3M6g",
+        "spotify": ""
+      },
+      {
+        "title": "Cinco Minutos",
+        "youtube": "WTtp4LXaJlQ",
+        "spotify": ""
+      },
+      {
+        "title": "Verte Sonreír",
+        "youtube": "GwkChvFtHjw",
+        "spotify": ""
+      },
+      {
+        "title": "Carousel",
+        "youtube": "uFppvcRGyFQ",
+        "spotify": ""
+      },
+      {
+        "title": "Out of Signal",
+        "youtube": "gHTwmjxaxhI",
+        "spotify": ""
+      },
+      {
+        "title": "Embers",
+        "youtube": "zNtYM6PgR8k",
+        "spotify": ""
+      },
+      {
+        "title": "Anomaly",
+        "youtube": "SD5E4i4ZGKY",
+        "spotify": ""
+      },
+      {
+        "title": "Role they rehearse",
+        "youtube": "LGP_V2uN7zQ",
+        "spotify": ""
+      },
+      {
+        "title": "So Close",
+        "youtube": "s7A9-YFm-4U",
+        "spotify": ""
+      },
+      {
+        "title": "Still I dance",
+        "youtube": "zocmfAVpyEw",
+        "spotify": ""
+      },
+      {
+        "title": "Yes to you",
+        "youtube": "UCo_R9WguRY",
+        "spotify": ""
+      },
+      {
+        "title": "Five Minutes",
+        "youtube": "UCtmhtrO7WM",
+        "spotify": ""
+      },
+      {
+        "title": "See you Smile",
+        "youtube": "YjZ3hHa0HNw",
+        "spotify": ""
+      }
+    ]
   }
 ];

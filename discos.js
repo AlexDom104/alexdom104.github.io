@@ -15,19 +15,36 @@ function link(label,url){
   return a;
 }
 discografia.forEach((album,i)=>{
+  el('jump').append(new Option(album.name,i));
   const b=create('button');
   const art=create('span',null,'sleeve');
   const img=create('img');
   img.alt='';img.onerror=()=>{if(album.fallback && img.src!==album.fallback)img.src=album.fallback;else img.remove()};img.src=album.cover;
-  art.append(create('b','0'+(i+1)),img);
+  art.append(create('b',String(i+1).padStart(2,'0')),img);
   b.append(art,create('strong',album.name),create('small',album.tracks.length+' pistas'));
   b.onclick=()=>select(songs.find(s=>s.a===i),false);
   el('shelf').append(b);
 });
+const shelf=el('shelf');
+const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+function slide(dir){
+  shelf.scrollBy({left:dir*(shelf.children[0].offsetWidth+14)*Math.max(1,Math.floor(shelf.clientWidth/(shelf.children[0].offsetWidth+14))),behavior:smooth});
+}
+function limits(){
+  el('left').disabled=shelf.scrollLeft<1;
+  el('right').disabled=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-2;
+}
+el('left').onclick=()=>slide(-1);
+el('right').onclick=()=>slide(1);
+shelf.addEventListener('scroll',limits);
+new ResizeObserver(limits).observe(shelf);
+el('jump').onchange=()=>select(songs.find(t=>t.a===Number(el('jump').value)),false);
 function render(){
   const q=normalize(el('query').value),album=discografia[albumIndex];
   visible=songs.filter(s=>(q?normalize(s.title+' '+discografia[s.a].name).includes(q):s.a===albumIndex)&&(!el('videos').checked||s.youtube));
   el('heading').textContent=q?visible.length+' resultados':album.name;
+  el('release').replaceChildren();
+  if(!q&&album.playlist)el('release').append(link('Álbum en YouTube Music ↗','https://music.youtube.com/playlist?list='+album.playlist));
   el('albumurl').hidden=!!q||!album.spotify;
   el('albumurl').href='https://open.spotify.com/album/'+album.spotify;
   [...el('shelf').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===albumIndex));
@@ -55,7 +72,9 @@ function select(t,play,keep=false,changeURL=true){
   if(!t)return;
   current=t;albumIndex=t.a;
   if(!keep){el('query').value='';el('videos').checked=false}
-  if(changeURL && !keep && matchMedia('(max-width:740px)').matches)el('shelf').children[albumIndex].scrollIntoView({block:'nearest',inline:'center'});
+  el('jump').value=albumIndex;
+  const card=shelf.children[albumIndex];
+  shelf.scrollTo({left:card.offsetLeft-(shelf.clientWidth-card.offsetWidth)/2,behavior:changeURL?smooth:'instant'});
   if(changeURL)history.replaceState(null,'','#pista-'+t.key);
   el('selected').textContent=t.title;
   el('message').textContent='';
@@ -63,6 +82,9 @@ function select(t,play,keep=false,changeURL=true){
   monitor.replaceChildren();details.replaceChildren();
   details.append(create('small',discografia[t.a].name));
   if(t.youtube)details.append(link('Abrir en YouTube ↗','https://www.youtube.com/watch?v='+t.youtube));
+  const playlist=t.playlist||discografia[t.a].playlist;
+  if(playlist)details.append(link('YouTube Music ↗','https://music.youtube.com/watch?v='+t.youtube+'&list='+playlist));
+  if(t.alternate)details.append(link('Otro video ↗','https://www.youtube.com/watch?v='+t.alternate));
   if(t.spotify)details.append(link('Spotify ↗','https://open.spotify.com/track/'+t.spotify));
   if(play && t.youtube){
     const frame=create('iframe');

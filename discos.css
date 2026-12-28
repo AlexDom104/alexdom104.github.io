@@ -33,3 +33,13 @@
 .track b{margin-left:auto;font-size:12px;color:var(--ap-p)}
 .songs label{font-size:14px}.songs input{accent-color:var(--ap-p)}
 @media(max-width:740px){.music>.mast{margin:22px 0 10px;align-items:end}.music>.mast a{max-width:92px}.deck{grid-template-columns:1fr;gap:15px;padding-top:18px}.deck aside{position:static}#shelf{grid-template-columns:repeat(5,125px);overflow:auto;scroll-snap-type:x proximity}#shelf button{scroll-snap-align:start}#shelf strong{font-size:14px}.controls{gap:7px}.music .controls button{padding:7px 12px}.track{gap:6px}.music .track button{font-size:15px;gap:8px}}
+
+.rack-nav,.rack-nav>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rack-nav{margin:0 0 12px}
+.music .rack-nav select{margin-left:6px;padding:8px 10px;max-width:49vw}
+.music .rack-nav button{font-size:24px;line-height:1;padding:6px 14px}
+#shelf{position:relative;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 56px)/5);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--ap-p) #333}
+#shelf button{scroll-snap-align:start;align-self:start}
+#release:not(:empty){margin-bottom:12px}
+@media(max-width:900px){#shelf{grid-auto-columns:calc((100% - 28px)/3)}}
+@media(max-width:540px){#shelf{grid-auto-columns:125px}.music .rack-nav button{padding:6px 11px}.music .rack-nav select{font-size:14px}}
