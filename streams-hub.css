@@ -358,15 +358,18 @@ body.streams-universe{
 .sh-ribbon{
   position:relative;
   display:grid;
-  place-items:center;
-  align-items:stretch;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-items:center;
   padding:6px 0 12px;
 }
 
 .sh-slide{
   grid-area:1 / 1;
   width:min(760px,100%);
-  align-self:center;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
   border-radius:24px;
   padding:20px;
   background:linear-gradient(160deg,#111d36fa,#091122fc);
