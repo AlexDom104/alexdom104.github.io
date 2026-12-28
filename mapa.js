@@ -29,16 +29,21 @@ const embedded={curriculum:'Currículum','sobremi.html':'Perfil','canales.html':
 const fallback=({'portafolio.html':'folio','ejemplos.html':'folio','streams.html':'streams','sobremi.html':'sobremi.html'})[location.pathname.split('/').pop()]||'inicio';
 const canvas=$('space'),ctx=canvas.getContext('2d'),bg=document.createElement('canvas'),layer=bg.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let stacked=false;
-let paused=reduced.matches, scene,buttons=[],width,height,points=[],dust=[],last=0,clock=0,frame,mouse=[0,0],focusKey='',currentTopic,page;
+let stacked=false, hub;
+const bridge=document.createElement('div');
+bridge.id='cv-bridge';
+bridge.innerHTML='<strong>Alexis Enrique Pérez Escalante</strong><span>Mercadotecnia · Diseño · Automatización</span>';
+$('world').insertBefore(bridge,$('stars'));
+let paused=reduced.matches, scene,buttons=[],width,height,points=[],dust=[],last=0,clock=0,frame,mouse=[0,0],focusKey='';
 function go(key){location.hash=key}
 function route(){
+ if($('detail')?.open)$('detail').close();
  const fragment=location.hash.slice(1);
  const id=fragment==='canales'?'canales.html':fragment||fallback;
  const topic=Object.hasOwn(topics,id);
  const tool=Object.hasOwn(embedded,id);
  const key=topic?(id==='enfoque'?'cv':'folio'):tool?(['curriculum','sobremi.html','servicios.html'].includes(id)?'cv':'streams'):Object.hasOwn(maps,id)?id:id==='canales'?'streams':fallback;
- if(!topic&&!tool&&$('viewer').open){$('viewer').close();$('inside').replaceChildren();currentTopic=null}
+ if(!topic&&!tool&&$('viewer').open){$('viewer').close();$('inside').replaceChildren()}
  if(key!==scene)makeMap(key);
  if(topic||tool)openViewer(id,topic);
  else if(focusKey){buttons.find(n=>n.dataset.key===focusKey)?.focus({preventScroll:true});focusKey=''}
@@ -79,9 +84,12 @@ function makeMap(key){
 function layout(){
  width=$('world').clientWidth;height=$('world').clientHeight;
  const portrait=width<height*.95,compact=height<500,mid=height*(compact ? .56 : .514);
+ const linkHeight=Math.min(70,Math.max(36,height*.085));
+
  const available=height-(compact?76:height<700?120:165);
  const count=buttons.length-1;
  stacked=width<count*116 && height>width*.79;
+ const reserve=scene==='cv'&&stacked?linkHeight+12:0;
  points=buttons.map((n,i)=>{
   let x=width/2,y=mid,d;
   if(!maps[scene][1]){
@@ -91,7 +99,7 @@ function layout(){
   }else{
    const top=compact?Math.max(30,height*.105):Math.min(height*.115,102);
    const floor=height-(compact?16:height*.112);
-   const room=floor-top,rows=stacked?count/2:1;
+   const room=floor-top-reserve,rows=stacked?count/2:1;
    const parent=Math.min(202,width*.32,room*(stacked?Math.min(.24,1/(rows+1.45)):.325));
    const leaf=stacked?Math.min(132,width*.29,(room-parent)/(rows+.6)*.88):Math.min(158,width/(count*1.22),room*.28);
    if(!i){d=parent;y=top+parent*.53}
@@ -101,7 +109,7 @@ function layout(){
      const row=Math.floor((i-1)/2);
      const band=(room-parent-leaf*.24)/rows;
      x+=((i-1)%2?1:-1)*Math.min(width*.255,183);
-     y=top+parent+leaf*.24+band*(row+.5);
+     y=top+reserve+parent+leaf*.24+band*(row+.5);
     }else{
      const frac=(i-1)/(count-1)-.5;
      x+=frac*Math.min(width-leaf*1.55,width*.84,leaf*(count-1)*1.62);
@@ -112,6 +120,18 @@ function layout(){
   n.style.cssText='--x:'+x+'px;--y:'+y+'px;--d:'+d+'px';
   return [x,y,d/2,n.classList.contains('rose')?'239,80,133':'112,221,216'];
  });
+ hub=null;
+ bridge.hidden=scene!=='cv';
+ if(!bridge.hidden){
+  const [x,y,r]=points[0],bottom=y+r;
+  const w=Math.min(540,width*(stacked ? .86 : .53));
+  const limit=Math.min(...points.slice(1).filter(([a,b,c])=>Math.abs(x-a)<w/2+c+12).map(([a,b,c])=>b-c));
+  const h=Math.min(linkHeight,Math.max(28,limit-bottom-10));
+  const cy=stacked?bottom+reserve/2:Math.max(bottom+h/2+5,Math.min(height*.545,limit-h/2-12));
+  hub={x,y:cy,w,h};
+  bridge.style.cssText='left:'+x+'px;top:'+cy+'px;width:'+w+'px;height:'+h+'px;--bh:'+h+'px';
+  bridge.classList.toggle('short',h<47||w<245);
+ }
  const scale=Math.min(devicePixelRatio,2);
  for(const c of [bg,canvas]){c.width=width*scale;c.height=height*scale;c.getContext('2d').setTransform(scale,0,0,scale,0,0)}
  backdrop();draw();
@@ -147,9 +167,15 @@ function draw(){
   ctx.beginPath();ctx.arc(x+mouse[0]*phase*2,y+mouse[1]*phase*2,r*1.6,0,7);ctx.fill();
  }
  const home=scene==='inicio';
+ if(hub){
+  ctx.strokeStyle='rgba(112,221,216,.68)';ctx.lineWidth=1.35;
+  ctx.beginPath();ctx.moveTo(hub.x,points[0][1]);ctx.lineTo(hub.x,hub.y);ctx.stroke();
+ }
  points.forEach(([x,y,r,c],i)=>{
   if(i){
-   const [x0,y0]=points[0],dx=x-x0,dy=y-y0;
+   const slot=(i-1)/(points.length-2)-.5;
+   const x0=hub?hub.x+(stacked?0:slot*hub.w*.97):points[0][0];
+   const y0=hub?hub.y:points[0][1],dx=x-x0,dy=y-y0;
    const grad=ctx.createLinearGradient(x0,y0,x,y);
    grad.addColorStop(0,'rgba('+points[0][3]+',.8)');grad.addColorStop(1,'rgba('+c+',.75)');
    for(let j=0;j<(home?7:1);j++){
@@ -202,8 +228,8 @@ window.addEventListener('hashchange',route);
 
 function openViewer(id,isTopic){
  const v=$('viewer'),box=$('inside');
- focusKey=id;currentTopic=isTopic?id:null;
- $('caption').textContent=isTopic?topics[id][0]:embedded[id];
+ focusKey=id;
+ $('caption').textContent=isTopic?topics[id].name:embedded[id];
  if(!v.open)v.showModal();
  sync();
  box.onclick=null;
@@ -219,47 +245,13 @@ function openViewer(id,isTopic){
   box.replaceChildren(frame);
   return;
  }
- const [name,role,cases]=topics[id];
- box.innerHTML='<article class="study"><div class="case-heading"><small></small><h2></h2></div><nav class="chapters" aria-label="Explorar el proyecto"></nav><div id="report" aria-live="polite"></div><footer><button class="flip" aria-label="Anterior">‹</button><span id="number"></span><button class="flip" aria-label="Siguiente">›</button><nav>'+contact+'</nav></footer></article>';
- box.querySelector('small').textContent=role;
- box.querySelector('h2').textContent=name;
- const nav=box.querySelector('.chapters');
- function show(i){
-  page=(i+cases.length)%cases.length;
-  const [title,body,demo]=cases[page];
-  $('report').innerHTML='<section><small>0'+(page+1)+' / 0'+cases.length+'</small><h3>'+title+'</h3><p>'+body+'</p></section><section class="demo">'+demo+'</section>';
-  $('number').textContent=(page+1)+' / '+cases.length;
-  [...nav.children].forEach((n,j)=>n.setAttribute('aria-current',j===page));
-  if(!paused)$('report').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260});
-  box.scrollTop=0;
- }
- cases.forEach(([title],i)=>{
-  const b=document.createElement('button');b.textContent=title;
-  b.onclick=()=>show(i);nav.append(b);
- });
- box.onclick=e=>{
-  const btn=e.target.closest('.choices button');
-  if(!btn)return;
-  const group=btn.closest('.switcher');
-  const keys=[...group.querySelectorAll('button')];
-  keys.forEach(k=>k.setAttribute('aria-pressed',k===btn));
-  group.querySelectorAll('.choice').forEach((item,i)=>item.hidden=keys[i]!==btn);
- };
- const [prev,next]=box.querySelectorAll('.flip');
- prev.onclick=()=>show(page-1);next.onclick=()=>show(page+1);
- show(0);
+ openProject(id,box);
 }
 $('close').onclick=()=>go(scene);
 $('viewer').oncancel=e=>{e.preventDefault();go(scene)};
 $('viewer').onclose=sync;
 window.addEventListener('keydown',e=>{
- if($('viewer').open){
-  if(currentTopic){
-   const flips=document.querySelectorAll('.flip');
-   if(e.key==='ArrowLeft')flips[0].click();
-   if(e.key==='ArrowRight')flips[1].click();
-  }
- }else if(e.key==='Escape'&&scene!=='inicio')go(maps[scene][1]);
+ if(!$('viewer').open&&e.key==='Escape'&&scene!=='inicio')go(maps[scene][1]);
 });
 window.addEventListener('message',event=>{
  const frame=$('inside').querySelector('iframe');
