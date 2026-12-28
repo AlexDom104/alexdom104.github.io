@@ -1,0 +1,38 @@
+@view-transition{navigation:auto}
+.ap-tabs a.active{view-transition-name:modo}
+.ap-brand{view-transition-name:marca}
+.ap-bar{view-transition-name:barra}
+::view-transition-group(modo){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+::view-transition-old(root){animation:salida .23s both}
+::view-transition-new(root){animation:entrada .42s both}
+@keyframes entrada{from{opacity:0;transform:translateY(18px)}}
+@keyframes salida{to{opacity:0;transform:translateY(-12px)}}
+@keyframes aparece{from{opacity:0;transform:translateY(20px) scale(.96)}}
+.ap-page .ap-cover{border:0;min-height:445px}
+.ap-cover canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.ap-cover .ap-visual{inset:4% auto auto 59%;width:min(34%,390px);aspect-ratio:1;border-radius:50%;mask-image:none;background-position:center 4%;box-shadow:0 0 0 8px #ffffff08;animation:aparece .65s both}
+.ap-visual:after,.ap-avatar:after,.ap-avatar:before{display:none}
+.ap-avatar img{animation:aparece .7s both}
+.ap-intro>*{animation:entrada .6s both}.ap-intro h1{animation-delay:.08s}.ap-intro p{animation-delay:.15s}.ap-intro .ap-actions{animation-delay:.22s}
+.ap-dock{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 40px}
+.ap-dock a{border-radius:18px;padding:22px;background:linear-gradient(110deg,#333,#ffffff06);display:flex;align-items:center;justify-content:space-between;border:1px solid #ffffff25;transition:transform .3s,border-color .3s;animation:entrada .56s .22s backwards}
+.ap-dock a:nth-child(2){animation-delay:.3s}.ap-dock a:nth-child(3){animation-delay:.38s}
+.ap-dock strong{font-size:20px}.ap-dock small,.ap-finder small{display:block;color:#ffffffbd;font-weight:400}
+.ap-dock b{font-size:25px;color:var(--ap-a);transition:transform .3s}
+.ap-dock a:hover,.ap-dock a:focus-visible{border-color:var(--ap-a);transform:translateY(-5px)}
+.ap-dock a:hover b{transform:translate(3px,-4px) rotate(12deg)}
+.ap-open,.ap-finder button{border:1px solid #ffffff33;color:white;background:#333;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:22px;padding:0}
+.ap-open:hover{background:var(--ap-a);color:#262626}
+.ap-finder{margin:auto;width:min(470px,92vw);max-height:82dvh;padding:22px;color:white;background:#262626;font:16px/1.35 Segoe UI,sans-serif;border-radius:22px;border:1px solid #ffffff30;text-align:left}
+.ap-finder[open]{animation:aparece .23s both}
+.ap-finder::backdrop{background:#0a315b77;backdrop-filter:blur(10px)}
+.ap-finder form,.ap-finder a{display:flex;justify-content:space-between;align-items:center;color:white;text-decoration:none;padding:9px 4px}
+.ap-finder a:hover,.ap-finder a:focus{color:var(--ap-a);background:#333}
+.ap-finder input{box-sizing:border-box;width:100%;padding:13px;background:#333;border:1px solid #ffffff44;border-radius:8px;color:white;font:inherit;margin:10px 0}
+.ap-btn,.ap-links a,.ap-project img,.ap-line img{transition:transform .25s,color .2s,box-shadow .25s}
+.ap-btn:hover,.ap-line:hover img{transform:translateY(-3px);box-shadow:0 7px 24px #0003}
+.ap-project:hover img{transform:perspective(650px) rotateX(4deg) translateY(-6px)}
+.ap-page .ap-intro h1{font-size:clamp(60px,7.4vw,104px)}
+@media(min-width:701px) and (max-width:1100px){.ap-cover .ap-visual{top:50%;translate:0 -50%}.ap-dock a{padding:14px}.ap-dock strong{font-size:17px}}
+@media(max-width:700px){.ap-cover .ap-visual{inset:18px auto auto calc(50% - 105px);width:210px;height:210px}.ap-cover .ap-intro{padding-top:256px}.ap-page .ap-intro h1{font-size:clamp(42px,12vw,68px)}.ap-dock{grid-template-columns:1fr;gap:8px;margin:0 0 24px}.ap-dock a{padding:12px 16px}.ap-dock strong{font-size:17px}.ap-links{gap:13px}.ap-page .ap-cover{min-height:0}.ap-open{height:29px;width:29px}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.ap-page *,.ap-bar *,.ap-page *:before,.ap-finder[open]{animation:none!important;transition:none!important;transform:none!important}html{scroll-behavior:auto!important}}
