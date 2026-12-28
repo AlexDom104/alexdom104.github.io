@@ -68,6 +68,8 @@ function node([title,key,icon,sub],type,rose){
 function makeMap(key){
  const [title,parent,branches]=maps[key];
  const origin=points[buttons.findIndex(n=>n.dataset.key===key)]||[width/2,height/2];
+ $('world').dataset.scene=key;
+ $('identity').querySelector('img').src=key==='streams'?'Images/Logo.png':'Images/AlexDom104.png';
  scene=key;buttons=[];$('stars').replaceChildren();
  document.title=(key==='inicio'?'Alexis Pérez':title)+' · AlexDom104';
  $('heading').textContent=key==='inicio'?'Elige CV o Streams':title;
