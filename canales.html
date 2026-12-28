@@ -1,14 +1,207 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AlexDom104 | Comunidad</title><link rel="icon" href="Images/Logo.png"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="movimiento.css"><script defer src="movimiento.js"></script><script src="enlaces.js" defer></script></head>
-<body class="ap-site" data-zone="canal"><div class="ap-bar"><div class="ap-inner">
-<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
-<nav class="ap-links" aria-label="Navegación"><a href="index.html">Alexis Pérez</a><a href="musica.html">Música</a></nav></div></div>
-<main class="ap-page">
-<section class="ap-cover"><div class="ap-avatar"><img src="Images/Logo.png" alt=""></div><div class="ap-intro"><div class="ap-kicker">Directos · Videos · Música</div><h1>AlexDom<em>104</em></h1><p>Nos vemos en Twitch. Si te perdiste el directo, aquí tienes los videos, las redes y los próximos sorteos.</p>
-<div class="ap-actions"><a class="ap-btn" role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104">Copiar enlace de Twitch</a><a href="musica.html">Escuchar música →</a></div></div></section>
-<div class="ap-two"><section><h2>Mis canales</h2><p>Elige un canal para copiar su enlace.</p><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://twitch.tv/alexdom104"><img src="Images/Twitch.png" alt=""><span><strong>Twitch</strong><small>Directos y chat</small></span><b>⧉</b></a><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://youtube.com/@alexdom104"><img src="Images/Youtube.png" alt=""><span><strong>YouTube</strong><small>Videos y repeticiones</small></span><b>⧉</b></a><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://discord.gg/mQMZhHz2SG"><img src="Images/Discord.png" alt=""><span><strong>Discord</strong><small>Únete al servidor</small></span><b>⧉</b></a><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://www.tiktok.com/@alexdom104"><img src="Images/TikTok.png" alt=""><span><strong>TikTok</strong><small>Clips de la comunidad</small></span><b>⧉</b></a><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://kick.com/alexdom104"><img src="Images/KICK.png" alt=""><span><strong>KICK</strong><small>Canal alternativo</small></span><b>⧉</b></a><a class="ap-line" role="button" tabindex="0" title="Copiar enlace" data-copy="https://instagram.com/alexdom104"><img src="Images/Instagram.png" alt=""><span><strong>Instagram</strong><small>Fotos e historias</small></span><b>⧉</b></a></section><section>
-<div class="ap-note"><div class="ap-kicker">Sorteos de la comunidad</div><h2>!ticket</h2><p>Canjea hasta cinco tickets por directo. Cada uno suma dos puntos.</p><a class="ap-btn" href="sorteos.html">Ver fechas y participar →</a></div>
-<h2>Video destacado</h2><iframe loading="lazy" title="Video de AlexDom104" src="https://www.youtube-nocookie.com/embed/ri2sHPVG-MQ" allowfullscreen></iframe>
-<a class="ap-line" href="musica.html"><span><strong>Mi música</strong><small>Explora los sencillos</small></span><b>→</b></a></section></div></main>
-<div class="ap-foot"><span>© Alexis Pérez Escalante</span><a href="redes.html">Mis redes ↗</a></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<meta name="description" content="Hub interactivo de streams y comunidad de AlexDom104: estado real en Twitch, últimos videos de YouTube, música oficial, sorteos y canales.">
+<meta property="og:title" content="Canales & Directos · AlexDom104">
+<meta property="og:description" content="Directos en Twitch y Kick, videos recientes de YouTube, música oficial y comunidad de AlexDom104.">
+<meta property="og:image" content="https://alexdom104.github.io/Images/Logo.png">
+<title>Canales &amp; Directos | AlexDom104</title>
+<link rel="icon" href="Images/Logo.png">
+<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="movimiento.css">
+<link rel="stylesheet" href="streams-hub.css">
+<script defer src="streams-data.js"></script>
+<script defer src="movimiento.js"></script>
+<script defer src="enlaces.js"></script>
+<script defer src="streams-hub.js"></script>
+</head>
+<body class="ap-site streams-universe" data-zone="canal">
+<div class="sh-grid-bg" aria-hidden="true"></div>
+
+<div class="ap-bar"><div class="ap-inner">
+  <a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+  <nav class="ap-links" aria-label="Navegación">
+    <a href="streams.html">Mapa Streams</a>
+    <a href="musica.html">Música</a>
+    <a href="sorteos.html">Sorteos</a>
+    <a href="redes.html">Redes</a>
+  </nav>
+</div></div>
+
+<main class="sh-wrap">
+  <section class="sh-hero" aria-label="Identidad y estado en vivo">
+    <div class="sh-avatar-ring">
+      <img src="Images/Logo.png" alt="Avatar de AlexDom104">
+    </div>
+    <div>
+      <div class="sh-kicker">Universo Streams · Comunidad</div>
+      <h1>AlexDom<em>104</em></h1>
+      <p class="sh-bio">Directos de gaming con mods (RimWorld, GTA VI, Stellaris, ARC Raiders), tecnología, música original y sorteos en vivo. Todo conectado en un solo lugar, sin depender de enlaces externos genéricos.</p>
+    </div>
+    <aside class="sh-live-card" id="live-card" aria-live="polite">
+      <span class="sh-status-pill"><i aria-hidden="true"></i><span id="live-pill-text">Comprobando Twitch…</span></span>
+      <div class="sh-live-meta" id="live-meta"><strong>Twitch · alexdom104</strong>Consultando señal real del canal.</div>
+      <div class="sh-cta-row">
+        <a class="sh-btn primary" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">Abrir Twitch ↗</a>
+        <a class="sh-btn" href="https://kick.com/alexdom104" target="_blank" rel="noopener">Kick ↗</a>
+      </div>
+    </aside>
+  </section>
+
+  <nav class="sh-quickbar" aria-label="Accesos rápidos de comunidad">
+    <a class="sh-quick" href="musica.html"><span><strong>Discografía</strong><small>23 lanzamientos · Spotify y YT</small></span><b>♫</b></a>
+    <a class="sh-quick" href="sorteos.html"><span><strong>Sorteos &amp; !ticket</strong><small>Puntos de comunidad</small></span><b>✦</b></a>
+    <a class="sh-quick" href="redes.html"><span><strong>Todas las redes</strong><small>Directorio completo + apoyo</small></span><b>↗</b></a>
+    <a class="sh-quick" href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener"><span><strong>Discord oficial</strong><small>Avisos de directo y chat</small></span><b>▶</b></a>
+  </nav>
+
+  <section aria-labelledby="stage-heading">
+    <div class="sh-section-head">
+      <div>
+        <div class="sh-kicker">Escenario interactivo 3D</div>
+        <h2 id="stage-heading">Directos, últimos videos y estrenos</h2>
+      </div>
+      <div class="sh-stage-controls" role="group" aria-label="Elegir panel del escenario">
+        <button type="button" class="sh-pill-tab" data-stage-tab="0" aria-pressed="true">YouTube reciente</button>
+        <button type="button" class="sh-pill-tab" data-stage-tab="1" aria-pressed="false">Twitch / Kick</button>
+        <button type="button" class="sh-pill-tab" data-stage-tab="2" aria-pressed="false">Último álbum</button>
+        <button type="button" class="sh-pill-tab" data-stage-tab="3" aria-pressed="false">TikTok &amp; Clips</button>
+      </div>
+    </div>
+
+    <div class="sh-stage-shell">
+      <div class="sh-ribbon" id="stage-ribbon">
+        <!-- Slide 0: Últimos videos reales de YouTube -->
+        <article class="sh-slide" data-pos="center">
+          <div class="sh-slide-head">
+            <div class="sh-slide-title">
+              <img src="Images/Youtube.png" alt="">
+              <div><h3>Últimos videos en YouTube</h3><small>@alexdom104 · Canal oficial</small></div>
+            </div>
+            <a class="sh-btn" href="https://www.youtube.com/@alexdom104/videos" target="_blank" rel="noopener">Ver canal ↗</a>
+          </div>
+          <div class="sh-media-frame" id="yt-stage-frame"></div>
+          <div class="sh-video-strip" id="yt-video-strip" aria-label="Elegir video reciente"></div>
+        </article>
+
+        <!-- Slide 1: Directo Twitch / Kick -->
+        <article class="sh-slide" data-pos="right">
+          <div class="sh-slide-head">
+            <div class="sh-slide-title">
+              <img src="Images/Twitch.png" alt="">
+              <div><h3>Directo en vivo · Twitch y Kick</h3><small id="stage-twitch-sub">Multitransmisión</small></div>
+            </div>
+            <div class="sh-cta-row">
+              <button type="button" class="sh-btn primary" id="load-twitch-embed">Cargar Twitch</button>
+              <button type="button" class="sh-btn" id="load-kick-embed">Cargar Kick</button>
+            </div>
+          </div>
+          <div class="sh-media-frame" id="stream-stage-frame">
+            <div style="padding:26px;text-align:center;max-width:440px">
+              <p style="margin:0 0 14px;color:#ccdded;font-size:15px">Carga aquí el reproductor oficial de <strong>Twitch</strong> o <strong>Kick</strong> bajo demanda para ahorrar datos, o abre el canal directamente con chat completo.</p>
+              <div class="sh-cta-row" style="justify-content:center">
+                <a class="sh-btn primary" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">Ir a Twitch ↗</a>
+                <a class="sh-btn cyan" href="https://kick.com/alexdom104" target="_blank" rel="noopener">Ir a Kick ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 2: Último álbum musical -->
+        <article class="sh-slide" data-pos="back">
+          <div class="sh-slide-head">
+            <div class="sh-slide-title">
+              <img src="Images/Spotify.png" alt="">
+              <div><h3>Estreno musical · Podría</h3><small>Álbum · 16 pistas · 19 nov 2026</small></div>
+            </div>
+            <div class="sh-cta-row">
+              <button type="button" class="sh-btn primary" id="load-spotify-stage">Vista previa Spotify</button>
+              <a class="sh-btn cyan" href="musica.html">Abrir discografía →</a>
+            </div>
+          </div>
+          <div class="sh-media-frame" id="music-stage-frame">
+            <div style="display:flex;align-items:center;gap:20px;padding:22px;flex-wrap:wrap;justify-content:center">
+              <img src="https://i.scdn.co/image/ab67616d0000b273d8808b1e7ba5253c038007a7" alt="Portada del álbum Podría" style="width:155px;height:155px;border-radius:14px;box-shadow:0 12px 30px #0009;object-fit:cover" loading="lazy">
+              <div style="text-align:left;max-width:340px">
+                <strong style="display:block;font-size:21px;margin-bottom:4px">Podría — AlexDom104</strong>
+                <p style="margin:0 0 12px;color:#b9cadf;font-size:14px">Explora los 10 álbumes/EP y 13 sencillos con reproductor oficial de Spotify y YouTube, filtros por idioma y versiones espejo ES/EN.</p>
+                <a class="sh-btn primary" href="musica.html">Explorar 276 canciones →</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 3: TikTok & Clips -->
+        <article class="sh-slide" data-pos="left">
+          <div class="sh-slide-head">
+            <div class="sh-slide-title">
+              <img src="Images/TikTok.png" alt="">
+              <div><h3>TikTok y clips verticales</h3><small>@alexdom104 · Momentos destacados</small></div>
+            </div>
+            <a class="sh-btn primary" href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener">Abrir TikTok ↗</a>
+          </div>
+          <div class="sh-media-frame">
+            <div style="padding:26px;text-align:center;max-width:440px">
+              <img src="Images/proyectos/26-28.jpg" alt="Clip vertical de AlexDom104" style="width:110px;height:160px;object-fit:cover;border-radius:12px;border:1px solid #ef508566;margin-bottom:12px;box-shadow:0 10px 26px #0008" loading="lazy">
+              <p style="margin:0 0 14px;color:#ccdded;font-size:14.5px">Clips de partidas con mods, momentos de directo y adelantos de lanzamientos musicales en formato vertical.</p>
+              <div class="sh-cta-row" style="justify-content:center">
+                <a class="sh-btn primary" href="https://www.tiktok.com/@alexdom104" target="_blank" rel="noopener">Ver @alexdom104 ↗</a>
+                <button type="button" class="sh-btn" data-copy="https://www.tiktok.com/@alexdom104">Copiar enlace ⧉</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="sh-stage-nav" aria-label="Navegar escenario">
+        <button type="button" id="stage-prev" aria-label="Tarjeta anterior">‹</button>
+        <button type="button" id="stage-next" aria-label="Siguiente tarjeta">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="platforms-heading">
+    <div class="sh-section-head">
+      <div>
+        <div class="sh-kicker">Ecosistema AlexDom104</div>
+        <h2 id="platforms-heading">Canales y redes principales</h2>
+      </div>
+      <a class="sh-btn cyan" href="redes.html">Ver directorio completo y apoyo →</a>
+    </div>
+    <div class="sh-platforms" id="platforms-grid"></div>
+  </section>
+
+  <section class="sh-bottom-grid" aria-label="Sorteos y comunidad">
+    <div class="sh-panel rose">
+      <div class="sh-kicker">Sorteos en vivo · !ticket</div>
+      <h3>Participa en los sorteos del canal</h3>
+      <p id="raffle-status-text">Consultando fechas del sorteo…</p>
+      <div class="sh-raffle-timer" id="raffle-timer" hidden>
+        <div><strong id="rt-d">00</strong><span>Días</span></div>
+        <div><strong id="rt-h">00</strong><span>Horas</span></div>
+        <div><strong id="rt-m">00</strong><span>Min</span></div>
+        <div><strong id="rt-s">00</strong><span>Seg</span></div>
+      </div>
+      <div class="sh-cta-row">
+        <a class="sh-btn primary" href="sorteos.html">Ver sorteos y reglas →</a>
+        <a class="sh-btn" href="tickets.html">Panel de moderación</a>
+      </div>
+    </div>
+
+    <div class="sh-panel">
+      <div class="sh-kicker">Tablero de la comunidad</div>
+      <h3>Actividades y avisos</h3>
+      <div class="sh-board-list" id="community-board"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="sh-foot">
+  <span>© Alexis Enrique Pérez Escalante · AlexDom104</span>
+  <div><a href="index.html#cv">Perfil profesional (CV)</a> · <a href="redes.html">Todas las redes</a></div>
+</footer>
+</body>
+</html>
