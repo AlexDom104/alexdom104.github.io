@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control local de tickets | AlexDom104</title><link rel="icon" href="Images/Logo.png"><link rel="stylesheet" href="portal.css"></head>
+<body class="ap-site" data-zone="canal"><div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="" href="index.html">Profesional</a><a class="active" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a href="streams.html">Canales</a><a href="redes.html">Redes</a><a href="musica.html">Música</a><a href="sorteos.html">Sorteos</a></nav></div></div>
+<main class="ap-page"><section class="ap-note"><div class="ap-kicker">Moderación · Solo en este navegador</div>
+<h2>Tickets del directo</h2><p>Anota los canjes que veas en Twitch. Son 2 puntos por ticket y hasta 5 por persona en cada directo. Exporta el cierre para llevarlo a Sheets. Usa una sola pestaña.</p>
+<div class="ap-actions"><select id="sessions" aria-label="Directo"></select><button id="start">Nuevo directo</button></div></section>
+<form id="redeem" class="ap-actions"><input id="nick" required placeholder="@usuario" aria-label="Usuario de Twitch" maxlength="26" pattern="@?[A-Za-z0-9_]{1,25}" autocomplete="off"><button class="ap-btn">Anotar ticket +2 pts</button></form>
+<output id="notice" aria-live="polite"></output>
+<h2 id="summary"></h2><div id="rows"></div>
+<div class="ap-actions"><button id="download">Descargar CSV</button><button id="closeSession">Cerrar directo</button></div>
+<p>El cierre bloquea nuevos canjes en este dispositivo. Si borras los datos del navegador se pierde el historial local.</p>
+<script src="tickets.js"></script>
+</main>
+<div class="ap-foot"><span>© Alexis Pérez Escalante</span><a href="redes.html">Mis redes ↗</a></div></body></html>

@@ -83,21 +83,23 @@
             .btn-action { width: 100%; }
         }
     </style>
+<link rel="stylesheet" href="portal.css">
 </head>
-<body>
+<body class="ap-legacy ap-raffle" data-zone="canal">
+<div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="" href="index.html">Profesional</a><a class="active" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a href="streams.html">Canales</a><a href="redes.html">Redes</a><a href="musica.html">Música</a><a aria-current="page" href="sorteos.html">Sorteos</a></nav></div></div>
 
-    <header>
-        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
-        <div class="logo"><img src="https://imgur.com/dSIZrFm.png" alt="AlexDom104"></div>
-    </header>
+    
 
-    <div id="loading-screen">
+    <section class="ap-note"><div class="ap-kicker">Comunidad / Twitch</div><h2>Sorteos del canal</h2><p>Durante el directo, escribe <strong>!ticket</strong> en Twitch. Cada canje suma 2 puntos, con un límite de 5 tickets por persona y directo.</p><a class="ap-btn" href="https://twitch.tv/alexdom104">Ir al canal ↗</a></section><div id="loading-screen">
         <div class="spinner"></div>
         <p>Sincronizando reloj con CDMX...</p>
     </div>
 
     <div id="no-sorteo">
-        <h1>AUN NO HAY SORTEOS</h1>
+        <h1>Aún no hay sorteos</h1>
         <p style="color:#888;">
             Verifica en <a href="https://twitch.tv/alexdom104" target="_blank" class="twitch-link">twitch.tv/AlexDom104</a> para futuros sorteos.
         </p>
@@ -195,10 +197,7 @@
                 <div class="action-info"><i class="fab fa-facebook-f"></i> Facebook <span class="action-points">+30 PTS</span></div>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https://twitch.tv/alexdom104&quote=Ven a ver el directo de AlexDom104 en... https://twitch.tv/alexdom104" target="_blank" class="btn-action" id="btn-fbc" onclick="validateWithTimer(30, 'btn-fbc')">COMPARTIR</a>
             </div>
-            <div class="action-item">
-                <div class="action-info"><i class="fab fa-instagram"></i> Instagram <span class="action-points">+30 PTS</span></div>
-                <a href="PONER_ENLACE_AQUI" target="_blank" class="btn-action" id="btn-igc" onclick="validateWithTimer(30, 'btn-igc')">COMPARTIR</a>
-            </div>
+            
         </div>
 
         <button class="btn-submit" id="mainSubmit" onclick="enviarSorteo()">CONFIRMAR PARTICIPACIÓN</button>
@@ -214,7 +213,8 @@
                 document.getElementById('sorteo-terminado').style.display = 'none';
                 document.getElementById('sorteo-activo').style.display = 'none';
 
-                const response = await fetch(scriptURL);
+                const response = await fetch(scriptURL, {signal: AbortSignal.timeout(12000)});
+                if (!response.ok) throw Error();
                 const data = await response.json();
                 
                 // LÓGICA CORREGIDA: Si las fechas vienen vacías (null) desde Apps Script = NO SORTEO
@@ -258,6 +258,8 @@
                 }
 
             } catch (e) {
+                document.querySelector('#no-sorteo h1').textContent='No se pudieron consultar las fechas';
+                document.querySelector('#no-sorteo p').innerHTML='<button onclick="location.reload()">Volver a intentar</button>';
                 console.error("Error:", e);
                 // Si falla la conexión, asumimos NO SORTEO
                 document.getElementById('loading-screen').style.display = 'none';
@@ -328,8 +330,8 @@
         }
 
         function validateWithTimer(pts, id) {
-            if (completed.includes(id) || yaParticipo) return;
-            const btn = document.getElementById(id);
+            if (completed.includes(id) || yaParticipo || document.getElementById(id).dataset.busy) return;
+            const btn = document.getElementById(id); btn.dataset.busy='1';
             window.addEventListener('focus', function onFocus() {
                 let timeLeft = 5;
                 btn.classList.add('waiting');
@@ -357,7 +359,7 @@
 
         function enviarSorteo() {
             const nick = document.getElementById('twitchNick').value.trim();
-            if(!nick) return alert("¡El Nick de Twitch es obligatorio!");
+            if(!/^[a-zA-Z0-9_]{1,25}$/.test(nick)) return alert("Escribe tu usuario de Twitch sin @.");
             if(totalPoints === 0) return alert("Debes acumular puntos antes de enviar.");
 
             localStorage.setItem('alexdom_nick', nick);
@@ -366,15 +368,16 @@
 
             fetch(scriptURL, {
                 method: 'POST',
-                mode: 'no-cors',
+                headers: {'Content-Type':'text/plain;charset=utf-8'},
                 body: JSON.stringify({ nick, puntos: totalPoints, plataformas: completed.join(", ") })
-            }).then(() => {
+            }).then(async response => {
+                if (!response.ok || !(await response.json()).ok) throw Error();
                 localStorage.setItem('alexdom_sent', "true");
                 alert("¡Puntos registrados correctamente! ¡Mucha suerte!");
-                window.location.href = "index.html";
+                window.location.href = "streams.html";
             }).catch(() => {
-                alert("Error al enviar. Intenta de nuevo.");
-                btn.disabled = false;
+                alert("No se pudo confirmar el envío. Consulta al moderador antes de repetirlo.");
+                btn.disabled = false; btn.innerText="ENVIAR";
             });
         }
 

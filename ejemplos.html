@@ -219,13 +219,15 @@
       display: none;
     }
   </style>
+<link rel="stylesheet" href="portal.css">
 </head>
-<body>
+<body class="ap-legacy " data-zone="pro">
+<div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="active" href="index.html">Profesional</a><a class="" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a href="sobremi.html">Perfil</a><a href="portafolio.html">Portafolio</a><a href="servicios.html">Servicios</a><a href="https://drive.google.com/file/d/1CyQgz-2SyP6HU8hYYtj44xph7-LcJPaK/view?usp=sharing">CV ↗</a></nav></div></div>
 
-  <header>
-    <a href="sobremi.html" class="back-link"><i class="fas fa-arrow-left"></i> Volver</a>
-    <div class="logo"><img src="https://imgur.com/dSIZrFm.png" alt="AlexDom104"></div>
-  </header>
+  
 
   <main>
     <div class="page-title">
@@ -453,7 +455,7 @@ while True:
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script>
     // Inicializar syntax highlighting
-    hljs.highlightAll();
+    window.hljs?.highlightAll();
 
     // ── Colapsar / Expandir ──
     function toggleCard(header) {

@@ -287,7 +287,7 @@ tbody td{padding:12px 13px;font-size:13px;font-weight:500;border-bottom:1px soli
   @page{margin:1.5cm}
 }
 </style>
-</head>
+<style>@media(max-width:730px){.wrap{padding:18px 12px}.krow,.rpt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hdr{flex-wrap:wrap;gap:10px}.wrap>div{max-width:100%;overflow-x:auto}.kpi{padding:14px 10px}}</style></head>
 <body>
 
 <button class="tbtn" id="tbtn" onclick="toggleTheme()" title="Cambiar tema">
@@ -295,7 +295,7 @@ tbody td{padding:12px 13px;font-size:13px;font-weight:500;border-bottom:1px soli
   <span class="tlbl" id="tlbl">Modo oscuro</span>
 </button>
 
-<div class="wrap">
+<div class="wrap"><a href="index.html" style="display:inline-block;font:600 13px Segoe UI,sans-serif;color:inherit;padding:6px 10px;text-decoration:none;border:1px solid currentColor;border-radius:8px">← Inicio</a>
 
   <div class="hdr">
     <div class="lwrap">
@@ -556,6 +556,16 @@ function cargarDatos(periodo, fechaInicio, fechaFin) {
   document.getElementById('btn-reporte').disabled = true;
   document.querySelectorAll('.kval').forEach(el => el.style.opacity = '0.3');
 
+  if (!window.google?.script?.run) {
+    document.getElementById('loader').style.display='none';
+    document.getElementById('btn-reporte').disabled=true;
+    const msg=document.querySelector('.ap-offline') || document.createElement('p');
+    msg.className='ap-offline';
+    msg.style.cssText='padding:14px;border:1px solid currentColor;border-radius:10px;margin:18px 0';
+    msg.textContent='Vista sin datos. Para consultar el reporte, abre el panel desde su aplicación de Google Apps Script.';
+    document.querySelector('.hdr').after(msg);
+    return;
+  }
   google.script.run
     .withSuccessHandler(actualizarUI)
     .withFailureHandler(function(err) {

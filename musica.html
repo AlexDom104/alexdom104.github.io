@@ -291,22 +291,25 @@
       .album.selected { transform: scale(1.08); }
     }
   </style>
+<link rel="stylesheet" href="portal.css">
 </head>
-<body>
+<body class="ap-legacy " data-zone="canal">
+<div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="" href="index.html">Profesional</a><a class="active" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a href="streams.html">Canales</a><a href="redes.html">Redes</a><a aria-current="page" href="musica.html">Música</a><a href="sorteos.html">Sorteos</a></nav></div></div>
 
-  <header>
-    <div class="logo"><img src="https://imgur.com/dSIZrFm.png" alt="AlexDom104"></div>
-  </header>
+  
 
   <div class="container">
     <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
 
     <h1 id="album-title"><i class="fas fa-compact-disc"></i> Sencillos</h1>
 
-    <div class="album-gallery">
+    <div class="album-gallery" id="ap-albums">
       <div class="album selected" onclick="selectAlbum(0)">
         <!-- Imagen por defecto para Sencillos (usando tu logo general) -->
-        <img src="https://i.imgur.com/dSIZrFm.png" alt="Sencillos" style="background:#111;">
+        <img src="Images/Logo.png" alt="Sencillos" style="background:#111;">
         <div class="album-label">Sencillos</div>
       </div>
       <div class="album" onclick="selectAlbum(1)">
@@ -314,15 +317,15 @@
         <div class="album-label">Caminos de Melodía</div>
       </div>
       <div class="album" onclick="selectAlbum(2)">
-        <img src="https://imgur.com/v9NQlEy.jpeg" alt="Sombras del Camino">
+        <img src="https://i.imgur.com/v9NQlEy.jpeg" alt="Sombras del Camino">
         <div class="album-label">Sombras del Camino</div>
       </div>
       <div class="album" onclick="selectAlbum(3)">
-        <img src="https://imgur.com/uxScrDR.png" alt="El Corazón Se Eleva">
+        <img src="https://i.imgur.com/uxScrDR.png" alt="El Corazón Se Eleva">
         <div class="album-label">El Corazón Se Eleva</div>
       </div>
       <div class="album" onclick="selectAlbum(4)">
-        <img src="https://imgur.com/36GpRad.png" alt="Mirando Atrás">
+        <img src="https://i.imgur.com/36GpRad.png" alt="Mirando Atrás">
         <div class="album-label" id="album4-label">Mirando Atrás</div>
       </div>
     </div>
@@ -642,5 +645,8 @@
     // Inicializamos con Sencillos (ahora es el índice 0)
     selectAlbum(0);
   </script>
-</body>
+<script>document.querySelectorAll('.album img').forEach(img=>{
+const fallback=()=>{img.src='Images/Logo.png'};
+if(img.complete && !img.naturalWidth)fallback();else img.addEventListener('error',fallback,{once:true});
+});</script></body>
 </html>

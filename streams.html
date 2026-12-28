@@ -1,77 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlexDom104 | Streams y Comunidad</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <style>
-    /* Estilos específicos del carrusel */
-    .swiper { width: 100%; height: 600px; margin: 20px 0 40px 0; border-radius: 15px; border: 1px solid var(--rosa-oscuro); }
-    .swiper-slide { background: #000; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-    iframe { width: 100%; height: 100%; border: none; }
-    .preview-link { width: 100%; height: 100%; display: block; position: relative; }
-    .preview-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
-    .preview-link:hover .preview-img { transform: scale(1.05); }
-    .platform-badge { position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.8); padding: 8px 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--rosa-principal); z-index: 10; }
-  </style>
-</head>
-<body>
-
-  <header>
-    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Volver</a>
-    <div class="logo"><img src="https://imgur.com/dSIZrFm.png" alt="AlexDom104"></div>
-  </header>
-
-  <main>
-    <h2 style="text-align: center; color: var(--cian-brillo); margin-bottom: 20px;">Ecosistema AlexDom104</h2>
-    
-    <div class="swiper swiper-container">
-      <div class="swiper-wrapper">
-        <div class="swiper-slide"><iframe src="https://www.youtube.com/embed/ri2sHPVG-MQ" allowfullscreen></iframe></div>
-        <div class="swiper-slide">
-          <a href="https://www.twitch.tv/alexdom104" target="_blank" class="preview-link">
-            <img src="https://imgur.com/pQBmU0f.png" class="preview-img">
-            <div class="platform-badge"><i class="fab fa-twitch" style="color:#9146ff"></i> Twitch</div>
-          </a>
-        </div>
-        <div class="swiper-slide"><iframe src="https://www.tiktok.com/embed/@alexdom104" allowfullscreen></iframe></div>
-        <div class="swiper-slide">
-          <a href="https://kick.com/alexdom104" target="_blank" class="preview-link">
-            <img src="https://imgur.com/jStwEvO.png" class="preview-img">
-            <div class="platform-badge"><i class="fas fa-bolt" style="color:#53fc18"></i> Kick</div>
-          </a>
-        </div>
-      </div>
-      <div class="swiper-button-prev"></div>
-      <div class="swiper-button-next"></div>
-    </div>
-
-    <div class="nav-grid">
-      <a href="musica.html" class="nav-card">
-        <i class="fas fa-compact-disc"></i>
-        <h3>Música Original</h3>
-      </a>
-      <a href="sorteos.html" class="nav-card">
-        <i class="fas fa-ticket-alt"></i>
-        <h3>Sorteos Activos</h3>
-      </a>
-      <a href="redes.html" class="nav-card">
-        <i class="fas fa-paper-plane"></i>
-        <h3>Todas mis Redes</h3>
-      </a>
-    </div>
-  </main>
-
-  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
-  <script>
-    const swiper = new Swiper('.swiper-container', {
-      loop: true,
-      autoplay: { delay: 8000, disableOnInteraction: false },
-      navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-    });
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlexDom104 | Comunidad</title><link rel="icon" href="Images/Logo.png"><link rel="stylesheet" href="portal.css"></head>
+<body class="ap-site" data-zone="canal"><div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="" href="index.html">Profesional</a><a class="active" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a aria-current="page" href="streams.html">Canales</a><a href="redes.html">Redes</a><a href="musica.html">Música</a><a href="sorteos.html">Sorteos</a></nav></div></div>
+<main class="ap-page">
+<section class="ap-cover"><div class="ap-avatar"><img src="Images/Logo.png" alt=""></div><div class="ap-intro"><div class="ap-kicker">Directos · Videos · Música</div><h1>AlexDom<em>104</em></h1><p>Nos vemos en Twitch. Si te perdiste el directo, aquí tienes los videos, las redes y los próximos sorteos.</p>
+<div class="ap-actions"><a class="ap-btn" href="https://twitch.tv/alexdom104">Abrir Twitch ↗</a><a href="redes.html">Todas mis redes →</a></div></div></section>
+<div class="ap-two"><section><h2>Mis canales</h2><a class="ap-line" href="https://twitch.tv/alexdom104"><img src="Images/Twitch.png" alt=""><span><strong>Twitch</strong><small>Directos y chat</small></span><b>↗</b></a><a class="ap-line" href="https://youtube.com/@alexdom104"><img src="Images/Youtube.png" alt=""><span><strong>YouTube</strong><small>Videos y repeticiones</small></span><b>↗</b></a><a class="ap-line" href="https://discord.gg/mQMZhHz2SG"><img src="Images/Discord.png" alt=""><span><strong>Discord</strong><small>Únete al servidor</small></span><b>↗</b></a><a class="ap-line" href="https://www.tiktok.com/@alexdom104"><img src="Images/TikTok.png" alt=""><span><strong>TikTok</strong><small>Clips de la comunidad</small></span><b>↗</b></a><a class="ap-line" href="https://kick.com/alexdom104"><img src="Images/KICK.png" alt=""><span><strong>KICK</strong><small>Canal alternativo</small></span><b>↗</b></a><a class="ap-line" href="https://instagram.com/alexdom104"><img src="Images/Instagram.png" alt=""><span><strong>Instagram</strong><small>Fotos e historias</small></span><b>↗</b></a></section><section>
+<div class="ap-note"><div class="ap-kicker">Sorteos de la comunidad</div><h2>!ticket</h2><p>Canjea hasta cinco tickets por directo. Cada uno suma dos puntos.</p><a class="ap-btn" href="sorteos.html">Ver fechas y participar →</a></div>
+<h2>Video destacado</h2><iframe loading="lazy" title="Video de AlexDom104" src="https://www.youtube-nocookie.com/embed/ri2sHPVG-MQ" allowfullscreen></iframe>
+<a class="ap-line" href="musica.html"><span><strong>Mi música</strong><small>Explora los sencillos</small></span><b>→</b></a></section></div></main>
+<div class="ap-foot"><span>© Alexis Pérez Escalante</span><a href="redes.html">Mis redes ↗</a></div></body></html>

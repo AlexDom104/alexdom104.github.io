@@ -964,13 +964,15 @@
     #cfg-toast p { font-size: 0.78rem; color: #aaa; margin-top: 4px; font-weight: 400; }
     /* ═══════════════════════════════════════════════════════════ */
   </style>
+<link rel="stylesheet" href="portal.css">
 </head>
-<body>
+<body class="ap-legacy " data-zone="pro">
+<div class="ap-bar"><div class="ap-inner">
+<a class="ap-brand" href="index.html"><img src="Images/Logo.png" alt=""><span>AlexDom<b>104</b></span></a>
+<div class="ap-tabs" aria-label="Espacios"><a class="active" href="index.html">Profesional</a><a class="" href="streams.html">Comunidad</a></div>
+<nav class="ap-links" aria-label="Secciones"><a href="sobremi.html">Perfil</a><a href="portafolio.html">Portafolio</a><a aria-current="page" href="servicios.html">Servicios</a><a href="https://drive.google.com/file/d/1CyQgz-2SyP6HU8hYYtj44xph7-LcJPaK/view?usp=sharing">CV ↗</a></nav></div></div>
 
-  <header>
-    <a href="sobremi.html" class="back-link"><i class="fas fa-arrow-left"></i> Volver</a>
-    <div class="logo"><img src="Images/Logo.png" alt="AlexDom104"></div>
-  </header>
+  
 
   <main>
     <!-- ══ BANNER BIENVENIDA ══ -->
@@ -997,21 +999,12 @@
              onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
             <i class="fas fa-file-pdf" style="font-size:1.2rem; color:var(--cian-brillo);"></i> CV
           </a>
-          <a href="https://drive.google.com/file/d/1lLzAKo7oKqGbmy-_90HTzuO5fUIDKvK6/view?usp=drive_link" target="_blank"
+          <a href="portafolio.html"
              style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
              onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
-            <i class="fas fa-briefcase" style="font-size:1.2rem; color:var(--cian-brillo);"></i> Port
+            <i class="fas fa-briefcase" style="font-size:1.2rem; color:var(--cian-brillo);"></i> Portafolio
           </a>
-          <a href="https://drive.google.com/file/d/1g0G-5E0mKE1i6ls2HNzk7WMtkfB0A3WX/view?usp=drive_link" target="_blank"
-             style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
-             onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
-            <i class="fas fa-paperclip" style="font-size:1.2rem; color:var(--cian-brillo);"></i> Anexo
-          </a>
-          <a href="analisis.html"
-             style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
-             onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
-            <i class="fas fa-brain" style="font-size:1.2rem; color:var(--cian-brillo);"></i> Análisis
-          </a>
+          
           <a href="sobremi.html"
              style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--contraste-fondo); border:1.5px solid #2a4a6a; border-radius:10px; padding:8px 14px; text-decoration:none; color:var(--blanco); font-size:0.75rem; font-weight:600; gap:4px; transition:0.2s; min-width:60px; text-align:center;"
              onmouseover="this.style.borderColor='var(--cian-brillo)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='#2a4a6a'; this.style.transform='';">
@@ -1701,7 +1694,7 @@
     // 3. Pégalo aquí abajo:
     // ═══════════════════════════════════════════════════════════
 
-    emailjs.init(EMAILJS_PUBLIC_KEY);
+    window.emailjs?.init(EMAILJS_PUBLIC_KEY);
 
     // ══ TOOLTIPS FLOTANTES — evita clipping del overflow del modal ═
     (function() {
