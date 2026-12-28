@@ -8,6 +8,7 @@
 <link rel="icon" href="Images/Logo.png">
 <link rel="stylesheet" href="portal.css">
 <link rel="stylesheet" href="movimiento.css">
+<script defer src="streams-data.js"></script>
 <script defer src="movimiento.js"></script>
 <style>
   :root{--tk-bg:#060a14;--tk-card:#101930e6;--tk-border:#ffffff1f;--tk-rose:#ef5085;--tk-cyan:#70ddd8;--tk-soft:#b9cadf}
@@ -114,6 +115,18 @@
       </div>
 
       <div class="tk-winners" id="winners-list"></div>
+
+      <div class="tk-obs-box">
+        <strong style="color:#fff;display:block;margin-bottom:5px">Sincronización segura con Google Sheets (Opcional)</strong>
+        Requiere el PIN configurado en tu hoja (menú <em>AlexDom104 → Configurar PIN de moderador</em>). Nunca se guarda en el código del sitio.
+        <div class="tk-form" style="margin:10px 0 6px">
+          <input id="admin-pin" type="password" placeholder="PIN de moderador" autocomplete="off" aria-label="PIN de moderador">
+          <button type="button" id="sync-stream-btn" style="font-size:13px;padding:8px 13px">Subir cierre a Sheets</button>
+          <button type="button" id="load-pool-btn" style="font-size:13px;padding:8px 13px">Cargar pool completo</button>
+          <button type="button" id="save-winner-btn" style="font-size:13px;padding:8px 13px">Guardar último ganador</button>
+        </div>
+        <output id="cloud-notice" aria-live="polite" style="margin:6px 0 0;font-size:13px"></output>
+      </div>
 
       <div class="tk-obs-box">
         <strong style="color:#fff;display:block;margin-bottom:5px">Overlay para OBS Studio</strong>

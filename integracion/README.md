@@ -1,11 +1,20 @@
-# Moderación de directos
+# Integración de Sorteos, Tickets y Moderación (Apps Script v2)
 
-Abre `tickets.html` desde un solo navegador y una sola pestaña. El registro es manual. No escucha el chat ni comprueba canjes de Twitch. La dirección es pública y cada visitante tiene su propia copia local. Solo el CSV que tú importes en la hoja cuenta para tu registro. No subas los CSV al repositorio.
+El backend unificado en Google Apps Script (`CodigoUnificado.gs` + `Tickets.gs`) ya está desplegado en la hoja **`Datos Freelance`** (versión `@21` de la implementación `AKfycbzego9LH...`) sin alterar las implementaciones previas de producción (`@14` y `@19`).
 
-1. Escribe el usuario de Twitch y pulsa Enter por cada canje confirmado. Usa −1 para corregir errores antes del cierre.
-2. Cierra el directo y descarga su CSV. Conserva el archivo antes de borrar datos del navegador. El historial permite descargar de nuevo los cierres.
-3. Desde la hoja privada, abre **Extensiones → Apps Script**. Agrega un archivo de secuencia de comandos llamado Tickets y copia el contenido de Tickets.gs. Conserva el código unificado existente. Si ya tienes onOpen, incorpora la creación del menú dentro de esa función en lugar de definirla dos veces.
-4. Guarda y vuelve a abrir la hoja. En **AlexDom104 → Importar cierre de directo**, selecciona tu CSV. Autoriza el script vinculado si Google lo solicita. No necesitas publicar otra aplicación web.
-5. Revisa la nueva pestaña TicketsDirectos. El importador comprueba que el archivo tenga un único directo, nicks sin repetir y de uno a cinco tickets por participante. Calcula dos puntos por ticket y omite los directos ya importados.
+## Funciones incluidas en servidor
 
-Los puntos de actividades web siguen en Sorteos. Los puntos de directos se guardan por separado para evitar mezclar campañas. Antes de elegir ganador, suma únicamente los cierres del sorteo correspondiente. La fecha de importación no equivale a la fecha del evento. Solo concede edición de la hoja a personas de confianza.
+1. **Públicas (solo lectura / registro validado):**
+   - `GET` (sin parámetros o `?action=estado`): devuelve fechas `B1`/`B2` (y opcionales `B3` Título y `B4` Premio), estado (`sin_sorteo`, `proximo`, `activo`, `terminado`), conteo anónimo de participantes e historial público de la pestaña `Ganadores`.
+   - `GET ?action=consulta&nick=usuario`: consulta únicamente los puntos web (`Sorteos`) y los tickets de directo (`TicketsDirectos`) del usuario indicado, sin exponer datos de otros participantes.
+   - `GET ?action=obs_publico`: métricas agregadas públicas seguras para el overlay `overlay-sorteo.html?source=cloud`.
+   - `GET ?action=servicios` y `?action=paquetes`: conservados intactos para `servicios.html`.
+   - `POST` (`action: 'registrar_sorteo'`): protegido con `LockService`, valida ventana activa de fechas, rechaza duplicados por `nick` y recalcula los puntos reales en servidor (evitando manipulación desde el navegador).
+   - `POST` (`{ nombre, servicio }`): conserva el registro de cotizaciones en la hoja `Datos` con prevención de inyección de fórmulas.
+
+2. **Administrativas (validadas con PIN en servidor, nunca expuesto en frontend):**
+   - En tu hoja de Google Sheets abre el menú **AlexDom104 → Configurar PIN de moderador** para guardar tu clave privada en `PropertiesService.getScriptProperties()`.
+   - Desde `tickets.html` puedes:
+     - Seguir trabajando 100 % local y exportar CSV para **AlexDom104 → Importar cierre de directo (CSV)** en Sheets.
+     - O ingresar tu PIN en memoria para subir un cierre de directo directo a `TicketsDirectos`, consultar el pool consolidado del sorteo o registrar oficialmente al ganador en `Ganadores`.
+   - **Seguridad:** No guardes tu PIN ni archivos `.clasp.json` / `.clasprc.json` dentro del repositorio público de GitHub.

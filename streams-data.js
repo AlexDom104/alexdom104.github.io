@@ -25,7 +25,7 @@ const ALEXDOM_STREAMS = {
     youtubeUploadsPlaylist: 'UUXDemKZx6ILT6fpl1yxHGaw',
     youtubeMusicChannelId: 'UCANqZo-6QJBdv3mSHog1pzw',
     decapiBase: 'https://decapi.me/twitch',
-    raffleScriptUrl: 'https://script.google.com/macros/s/AKfycbzd7jS6iSwd6z4sCVJW-DLtTzwq12a1s8JI2uCpnsFJug7_dP1FTzJ5Wg9kWjM7cJ8emg/exec'
+    raffleScriptUrl: 'https://script.google.com/macros/s/AKfycbzego9LHriTVIDVYrvBgODWfrr6pRc0VMbKbCQ-1GB4FYGXBrEa4_yDQRdmPc0qmd9_3Q/exec'
   },
 
   // Videos públicos reales verificados del canal @alexdom104 (YouTube).

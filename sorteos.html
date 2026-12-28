@@ -115,6 +115,32 @@
         .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; background: #3b4254; border-color: transparent; box-shadow: none; }
         .raffle-status-msg { display: block; margin-top: 12px; min-height: 22px; color: var(--orb-cyan); font-weight: 600; font-size: 14px; }
 
+        /* Consulta pública de tickets por nick */
+        .lookup-pod { text-align: left; padding: 24px 26px; margin: 20px 0; }
+        .lookup-pod h3 { font-size: 20px; margin: 4px 0 6px; color: #fff; }
+        .lookup-pod p { font-size: 14px; color: var(--orb-soft); margin-bottom: 14px; }
+        .lookup-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .lookup-form input {
+            flex: 1; min-width: 210px; padding: 12px 18px; border-radius: 999px;
+            background: #070c1be6; border: 1px solid #70ddd866; color: #fff; font: inherit;
+        }
+        .lookup-form input:focus { outline: 2px solid var(--orb-cyan); border-color: transparent; }
+        .lookup-result { margin-top: 16px; }
+        .lookup-orbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
+        .lookup-msg { font-size: 14px; color: var(--orb-cyan); font-weight: 600; margin-top: 10px; }
+
+        /* Historial público de ganadores */
+        .winners-pod { text-align: left; padding: 24px 26px; margin: 20px 0; }
+        .winners-pod h3 { font-size: 20px; margin: 4px 0 12px; color: #fff; }
+        .winners-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .winner-pill {
+            padding: 13px 16px; border-radius: 18px; background: #080e20e0;
+            border: 1px solid #ef50854d; display: flex; flex-direction: column; gap: 3px;
+        }
+        .winner-pill strong { color: #ff94ba; font-size: 16px; }
+        .winner-pill span { color: #fff; font-size: 13.5px; font-weight: 600; }
+        .winner-pill small { color: var(--orb-soft); font-size: 12px; }
+
         /* Simulador orbital !ticket */
         .ticket-calc {
             text-align: left;
@@ -228,11 +254,12 @@
             <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val">00</span><span class="orb-lbl">Min</span></div></div>
             <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val">00</span><span class="orb-lbl">Seg</span></div></div>
         </div>
-        <h2>El sorteo reciente ha terminado</h2>
+        <h2 id="ended-title">El sorteo reciente ha terminado</h2>
         <p id="ended-date-note">Espera el anuncio de ganadores y el próximo sorteo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
     </section>
 
     <section id="sorteo-activo" class="main-container">
+        <div id="active-meta" style="margin-bottom:14px"></div>
         <div class="countdown-orbs">
             <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="days">00</span><span class="orb-lbl">Días</span></div></div>
             <div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val" id="hours">00</span><span class="orb-lbl">Horas</span></div></div>
@@ -332,6 +359,25 @@
         <output id="submit-status" class="raffle-status-msg" aria-live="polite"></output>
     </section>
 
+    <div class="orb-divider">Consulta tus tickets acumulados</div>
+
+    <section class="orb-pod cyan lookup-pod" aria-label="Consultar mis puntos y tickets">
+        <div class="orb-kicker" style="color:var(--orb-cyan);font:700 12px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase">Consulta pública segura · Solo tu usuario</div>
+        <h3>Verifica tus puntos web y <code>!ticket</code></h3>
+        <p>Escribe tu usuario exacto de Twitch (sin @) para consultar tus puntos registrados en Google Sheets sin exponer datos de otros participantes.</p>
+        <form id="lookup-form" class="lookup-form">
+            <input type="text" id="lookup-nick" placeholder="Tu nick de Twitch (ej. alexdom104)" maxlength="25" required autocomplete="off" aria-label="Usuario de Twitch a consultar">
+            <button type="submit" class="r-btn" id="lookup-btn">Consultar mis puntos</button>
+        </form>
+        <div id="lookup-result" class="lookup-result" aria-live="polite"></div>
+    </section>
+
+    <section id="winners-pod" class="orb-pod winners-pod" hidden aria-label="Historial de ganadores">
+        <div class="orb-kicker" style="color:#ff8ab4;font:700 12px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase">Ganadores verificados</div>
+        <h3>Historial reciente de sorteos</h3>
+        <div id="winners-grid" class="winners-grid"></div>
+    </section>
+
     <div class="orb-divider">Simulador !ticket</div>
 
     <section class="orb-pod cyan ticket-calc" aria-label="Calculadora de puntos con !ticket">
@@ -368,7 +414,67 @@
 </main>
 
 <script>
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbzd7jS6iSwd6z4sCVJW-DLtTzwq12a1s8JI2uCpnsFJug7_dP1FTzJ5Wg9kWjM7cJ8emg/exec';
+    const scriptURL = (typeof ALEXDOM_STREAMS !== 'undefined' && ALEXDOM_STREAMS.liveConfig?.raffleScriptUrl)
+        ? ALEXDOM_STREAMS.liveConfig.raffleScriptUrl
+        : 'https://script.google.com/macros/s/AKfycbzego9LHriTVIDVYrvBgODWfrr6pRc0VMbKbCQ-1GB4FYGXBrEa4_yDQRdmPc0qmd9_3Q/exec';
+
+    // Consulta pública de puntos acumulados por nick (GET ?action=consulta&nick=...)
+    document.getElementById('lookup-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const nick = document.getElementById('lookup-nick').value.trim().replace(/^@+/, '').toLowerCase();
+        const box = document.getElementById('lookup-result');
+        const btn = document.getElementById('lookup-btn');
+        if (!/^[a-z0-9_]{1,25}$/.test(nick)) {
+            box.innerHTML = '<div class="lookup-msg">Escribe un nick válido de Twitch sin @ (solo letras, números y _).</div>';
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Consultando…';
+        box.innerHTML = '<div class="lookup-msg">Consultando Google Sheets…</div>';
+        try {
+            const res = await fetch(scriptURL + '?action=consulta&nick=' + encodeURIComponent(nick), { signal: AbortSignal.timeout(12000) });
+            const info = await res.json();
+            if (!info.ok) {
+                box.innerHTML = '<div class="lookup-msg"></div>';
+                box.firstChild.textContent = info.error || 'No se pudo realizar la consulta.';
+            } else if (!info.encontrado) {
+                box.innerHTML = '<div class="lookup-msg">No hay registros todavía para <strong>@' + nick + '</strong> en el periodo actual. Participa en el sorteo activo o canjea <code>!ticket</code> en directo.</div>';
+            } else {
+                box.innerHTML =
+                    '<div class="lookup-msg">Resumen verificado para <strong>@' + info.nick + '</strong> (' + (info.directosContados || 0) + ' directo(s) sumados):</div>' +
+                    '<div class="lookup-orbs">' +
+                      '<div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#70ddd8"><span class="orb-val">' + info.puntosWeb + '</span><span class="orb-lbl">Pts Web</span></div></div>' +
+                      '<div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#9146ff"><span class="orb-val">' + info.ticketsDirecto + '</span><span class="orb-lbl">!tickets</span></div></div>' +
+                      '<div class="c-orb-slot sm"><div class="c-orb" style="--orb-accent:#ef5085"><span class="orb-val">' + info.puntosTotales + '</span><span class="orb-lbl">Total Pts</span></div></div>' +
+                    '</div>';
+            }
+        } catch {
+            box.innerHTML = '<div class="lookup-msg">No se pudo conectar en este momento. Intenta nuevamente en unos segundos.</div>';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Consultar mis puntos';
+        }
+    });
+
+    function renderPublicWinners(list) {
+        const pod = document.getElementById('winners-pod');
+        const grid = document.getElementById('winners-grid');
+        if (!pod || !grid || !Array.isArray(list) || !list.length) return;
+        pod.hidden = false;
+        grid.replaceChildren();
+        list.forEach(w => {
+            const item = document.createElement('div');
+            item.className = 'winner-pill';
+            const nick = document.createElement('strong');
+            nick.textContent = '🎉 @' + w.nick;
+            const title = document.createElement('span');
+            title.textContent = w.sorteo || 'Sorteo AlexDom104';
+            const meta = document.createElement('small');
+            meta.textContent = [w.plataforma, w.puntos ? (w.puntos + ' pts') : '', w.fecha, w.estado].filter(Boolean).join(' · ');
+            item.append(nick, title, meta);
+            grid.append(item);
+        });
+    }
 
     const sStreams = document.getElementById('sim-streams');
     const sTickets = document.getElementById('sim-tickets');
@@ -406,6 +512,7 @@
             const response = await fetch(scriptURL, { signal: AbortSignal.timeout(12000) });
             if (!response.ok) throw Error();
             const data = await response.json();
+            renderPublicWinners(data.ganadores);
 
             if (!data.inicio || !data.fin) {
                 document.getElementById('loading-screen').style.display = 'none';
@@ -436,6 +543,12 @@
                     '</strong>. Espera el anuncio del próximo sorteo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.';
             } else {
                 document.getElementById('sorteo-activo').style.display = 'block';
+                const metaEl = document.getElementById('active-meta');
+                if (metaEl && (data.titulo || data.premio || data.participantes > 0)) {
+                    const bits = [data.titulo, data.premio ? ('Premio: ' + data.premio) : '', data.participantes > 0 ? (data.participantes + ' participantes') : ''].filter(Boolean);
+                    metaEl.innerHTML = '<span class="local-time-msg" style="margin-bottom:4px"></span>';
+                    metaEl.firstChild.textContent = bits.join(' · ');
+                }
                 showLocalTime(fin);
                 startTimer(fin);
                 loadUserData();
@@ -569,15 +682,27 @@
         fetch(scriptURL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ nick, puntos: totalPoints, plataformas: completed.join(', ') })
+            body: JSON.stringify({ action: 'registrar_sorteo', nick, puntos: totalPoints, plataformas: completed.join(', ') })
         }).then(async response => {
-            if (!response.ok || !(await response.json()).ok) throw Error();
+            const resData = await response.json();
+            if (!response.ok || !resData.ok) {
+                if (resData && resData.duplicate) {
+                    localStorage.setItem('alexdom_sent', 'true');
+                    yaParticipo = true;
+                    btn.innerText = 'YA ESTÁS PARTICIPANDO';
+                    statusEl.textContent = resData.error;
+                    return;
+                }
+                throw new Error((resData && resData.error) || 'Error del servidor');
+            }
             localStorage.setItem('alexdom_sent', 'true');
             yaParticipo = true;
             btn.innerText = 'REGISTRO ENVIADO ✓';
-            statusEl.textContent = '¡Puntos registrados correctamente! Mucha suerte en el sorteo.';
-        }).catch(() => {
-            statusEl.textContent = 'No se pudo confirmar el envío. Consulta al moderador antes de volver a intentarlo.';
+            statusEl.textContent = '¡Puntos validados y registrados correctamente (' + (resData.puntos || totalPoints) + ' pts)! Mucha suerte.';
+        }).catch(err => {
+            statusEl.textContent = err && err.message && err.message !== 'Error del servidor'
+                ? err.message
+                : 'No se pudo confirmar el envío. Consulta al moderador antes de volver a intentarlo.';
             btn.disabled = false;
             btn.innerText = 'CONFIRMAR PARTICIPACIÓN';
         });

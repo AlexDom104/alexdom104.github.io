@@ -272,6 +272,83 @@
     catch { statusText(obsFull); }
   };
 
+  // ── Sincronización administrativa opcional validada en servidor (PropertiesService ADMIN_PIN) ──
+  const cloudMsg = text => { if (field('cloud-notice')) field('cloud-notice').textContent = text; };
+  const apiUrl = () => (typeof ALEXDOM_STREAMS !== 'undefined' && ALEXDOM_STREAMS.liveConfig?.raffleScriptUrl)
+    ? ALEXDOM_STREAMS.liveConfig.raffleScriptUrl
+    : 'https://script.google.com/macros/s/AKfycbzego9LHriTVIDVYrvBgODWfrr6pRc0VMbKbCQ-1GB4FYGXBrEa4_yDQRdmPc0qmd9_3Q/exec';
+
+  async function callAdmin(payload) {
+    const pin = (field('admin-pin')?.value || '').trim();
+    if (!pin) {
+      cloudMsg('Escribe tu PIN de moderador (configurado en Google Sheets → menú AlexDom104).');
+      return null;
+    }
+    cloudMsg('Conectando con Google Apps Script…');
+    try {
+      const res = await fetch(apiUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        cloudMsg(data.error || 'Operación rechazada por el servidor.');
+        return null;
+      }
+      return data;
+    } catch {
+      cloudMsg('No se pudo conectar con Google Apps Script.');
+      return null;
+    }
+  }
+
+  if (field('sync-stream-btn')) {
+    field('sync-stream-btn').onclick = async () => {
+      const s = session();
+      if (!s || !s.closed) return cloudMsg('Cierra primero el directo actual antes de subirlo a Google Sheets.');
+      const registros = Object.entries(s.counts).map(([nick, tickets]) => ({
+        nick,
+        tickets,
+        plataforma: (s.platforms && s.platforms[nick]) || 'Twitch'
+      }));
+      if (!registros.length) return cloudMsg('No hay tickets en este directo.');
+      const data = await callAdmin({ action: 'admin_import_stream', directoId: s.id, registros });
+      if (data) cloudMsg('Directo ' + data.directoId + ' sincronizado en TicketsDirectos (' + data.importados + ' participantes).');
+    };
+  }
+
+  if (field('load-pool-btn')) {
+    field('load-pool-btn').onclick = async () => {
+      const data = await callAdmin({ action: 'admin_pool' });
+      if (!data) return;
+      const list = data.participantes || [];
+      cloudMsg('Pool consolidado cargado desde Sheets: ' + list.length + ' participantes (' + list.reduce((a, b) => a + b.puntosTotales, 0) + ' pts totales).');
+      if (list.length) {
+        const s = session();
+        if (s && !s.closed && confirm('¿Cargar el top de participantes de Sheets al visor OBS (sin alterar tus registros locales)?')) {
+          publishObs({ state: 'idle' });
+        }
+      }
+    };
+  }
+
+  if (field('save-winner-btn')) {
+    field('save-winner-btn').onclick = async () => {
+      const s = session();
+      const latest = s && s.winners && s.winners[0];
+      if (!latest) return cloudMsg('Primero sortea un ganador en la ruleta.');
+      const data = await callAdmin({
+        action: 'admin_record_winner',
+        nick: latest.nick,
+        plataforma: latest.platform || 'Twitch',
+        puntos: latest.points || 0,
+        estado: 'Anunciado en directo'
+      });
+      if (data) cloudMsg('Ganador @' + data.nick + ' guardado oficialmente en la pestaña Ganadores.');
+    };
+  }
+
   try {
     saved = localStorage.getItem(KEY);
     if (saved) sessions = JSON.parse(saved);

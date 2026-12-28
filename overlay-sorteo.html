@@ -164,6 +164,30 @@
     const ch = new BroadcastChannel('alexdom104_raffle_obs');
     ch.onmessage = e => render(e.data);
   }
+
+  // Modo nube opcional (?source=cloud): sincroniza datos públicos agregados desde Google Sheets cada 30s
+  if (params.get('source') === 'cloud') {
+    const cloudUrl = 'https://script.google.com/macros/s/AKfycbzego9LHriTVIDVYrvBgODWfrr6pRc0VMbKbCQ-1GB4FYGXBrEa4_yDQRdmPc0qmd9_3Q/exec?action=obs_publico';
+    const pull = async () => {
+      try {
+        const res = await fetch(cloudUrl, { signal: AbortSignal.timeout(10000) });
+        const d = await res.json();
+        if (!d.ok) return;
+        render({
+          totalUsers: d.totalUsers,
+          totalTickets: d.totalTickets,
+          totalPoints: d.totalPoints,
+          closed: false,
+          top: d.top || [],
+          state: d.ultimoGanador ? 'winner' : 'idle',
+          currentName: d.ultimoGanador ? ('@' + d.ultimoGanador.nick) : '',
+          currentPlatform: d.ultimoGanador ? (d.ultimoGanador.plataforma + ' · ' + d.ultimoGanador.puntos + ' pts') : ''
+        });
+      } catch {}
+    };
+    pull();
+    setInterval(pull, 30000);
+  }
 })();
 </script>
 </body>
