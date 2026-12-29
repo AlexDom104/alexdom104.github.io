@@ -24,21 +24,31 @@
     let getRealTime = null;
     let getRealDur = null;
 
-    function hexNorm(ch) {
-      const c = ch ? ch.charCodeAt(0) : 48;
-      if (c >= 48 && c <= 57) return (c - 48) / 15;
-      if (c >= 97 && c <= 102) return (c - 87) / 15;
-      return 0;
+    function decodeHexArray(str) {
+      const n = str ? str.length : 0;
+      const out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const c = str.charCodeAt(i);
+        out[i] = (c >= 48 && c <= 57) ? (c - 48) / 15 : (c >= 97 && c <= 102) ? (c - 87) / 15 : 0;
+      }
+      return out;
+    }
+
+    function getDecodedEnv(data, ytId) {
+      const t = data?.tracks?.[ytId];
+      if (!t || !t.k) return null;
+      if (!t._dk) {
+        t._dk = decodeHexArray(t.k);
+        t._de = decodeHexArray(t.e);
+      }
+      return { k: t._dk, e: t._de, hz: data.hz || 10 };
     }
 
     function loadAlbumBeats(aIdx, ytId) {
       if (aIdx === undefined || aIdx === null || aIdx < 0 || location.protocol === 'file:') return;
       if (albumCache.has(aIdx)) {
         const data = albumCache.get(aIdx);
-        if (currentYt === ytId) {
-          const t = data?.tracks?.[ytId];
-          currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
-        }
+        if (currentYt === ytId) currentEnv = getDecodedEnv(data, ytId);
         return;
       }
       if (!albumPending.has(aIdx)) {
@@ -51,18 +61,14 @@
               albumCache.set(aIdx, data);
               albumPending.delete(aIdx);
               if (data && currentAlbumIdx === aIdx && currentYt) {
-                const t = data.tracks?.[currentYt];
-                currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
+                currentEnv = getDecodedEnv(data, currentYt);
               }
               return data;
             })
         );
       } else {
         albumPending.get(aIdx).then(data => {
-          if (data && currentYt === ytId) {
-            const t = data.tracks?.[ytId];
-            currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
-          }
+          if (data && currentYt === ytId) currentEnv = getDecodedEnv(data, ytId);
         });
       }
     }
@@ -123,8 +129,8 @@
           const i0 = Math.min(currentEnv.k.length - 1, Math.floor(pos));
           const i1 = Math.min(currentEnv.k.length - 1, i0 + 1);
           const f = pos - Math.floor(pos);
-          const k0 = hexNorm(currentEnv.k[i0]), k1 = hexNorm(currentEnv.k[i1]);
-          const e0 = hexNorm(currentEnv.e[i0]), e1 = hexNorm(currentEnv.e[i1]);
+          const k0 = currentEnv.k[i0], k1 = currentEnv.k[i1];
+          const e0 = currentEnv.e[i0], e1 = currentEnv.e[i1];
           targetKick = k0 + (k1 - k0) * f;
           targetEnergy = e0 + (e1 - e0) * f;
         } else {
@@ -188,7 +194,7 @@
     });
 
     publish();
-    return { setState, bpmFromId };
+    return { setState, bpmFromId, preloadAlbum: aIdx => loadAlbumBeats(aIdx, '') };
   })();
 
   const isEmbeddedInPortal = window.self !== window.top;
@@ -364,17 +370,42 @@
     } catch {}
   }
 
+  let lastRenderedYt = '';
+  let lastPreloadedCover = '';
+
+  function preloadNextTrackAssets() {
+    const nextIdx = (index + 1) % tracks.length;
+    const nt = tracks[nextIdx];
+    if (!nt) return;
+    if (nt.cover && nt.cover !== lastPreloadedCover) {
+      lastPreloadedCover = nt.cover;
+      const pre = new Image();
+      pre.decoding = 'async';
+      pre.src = nt.cover;
+    }
+    if (nt.albumIdx !== tracks[index].albumIdx) {
+      BeatEngine.preloadAlbum(nt.albumIdx);
+    }
+  }
+
   function renderMeta() {
     const t = tracks[index];
     saveState();
     titleEl.textContent = t.title;
     subEl.textContent = statusNote || (t.album + ' · AlexDom104');
-    imgEl.onerror = () => {
-      if (t.fallback && imgEl.src !== t.fallback) imgEl.src = t.fallback;
-      else imgEl.src = 'Images/Logo.png';
-    };
-    imgEl.src = t.cover;
-    imgEl.alt = t.title;
+
+    const trackChanged = lastRenderedYt !== t.youtube;
+    if (trackChanged) {
+      lastRenderedYt = t.youtube;
+      imgEl.decoding = 'async';
+      imgEl.onerror = () => {
+        if (t.fallback && imgEl.src !== t.fallback) imgEl.src = t.fallback;
+        else imgEl.src = 'Images/Logo.png';
+      };
+      imgEl.src = t.cover;
+      imgEl.alt = t.title;
+      preloadNextTrackAssets();
+    }
 
     dock.classList.toggle('playing', isPlaying);
     playBtn.textContent = isPlaying ? '⏸' : '▶';
@@ -383,12 +414,14 @@
 
     if ('mediaSession' in navigator) {
       try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: t.title,
-          artist: 'AlexDom104',
-          album: t.album,
-          artwork: [{ src: t.cover, sizes: '300x300', type: 'image/jpeg' }]
-        });
+        if (trackChanged) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: t.title,
+            artist: 'AlexDom104',
+            album: t.album,
+            artwork: [{ src: t.cover, sizes: '300x300', type: 'image/jpeg' }]
+          });
+        }
         navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       } catch {}
     }
@@ -444,7 +477,7 @@
             pendingVideoId = '';
             pendingPlay = false;
             resumeSeconds = 0;
-            player.loadVideoById(vid);
+            player.loadVideoById({ videoId: vid, suggestedQuality: 'small' });
           } else if (pendingPlay) {
             pendingPlay = false;
             if (resumeSeconds > 2) {
@@ -453,7 +486,7 @@
             }
             player.playVideo();
           } else if (resumeSeconds > 2) {
-            player.cueVideoById({ videoId: tracks[index].youtube, startSeconds: resumeSeconds });
+            player.cueVideoById({ videoId: tracks[index].youtube, startSeconds: resumeSeconds, suggestedQuality: 'small' });
           }
           tickProgress();
         },
@@ -530,9 +563,9 @@
     if (playerReady && player) {
       if (autoPlay) {
         dock.classList.add('buffering');
-        player.loadVideoById(t.youtube);
+        player.loadVideoById({ videoId: t.youtube, suggestedQuality: 'small' });
       } else {
-        player.cueVideoById(t.youtube);
+        player.cueVideoById({ videoId: t.youtube, suggestedQuality: 'small' });
       }
     } else if (autoPlay) {
       dock.classList.add('buffering');
@@ -683,11 +716,9 @@
   updateCollapseIcon();
   renderMeta();
 
-  // Precalentar la API oficial de YouTube en segundo plano sin reproducir audio
-  // para que el primer clic en ▶ arranque inmediatamente.
-  if (document.readyState === 'complete') {
-    setTimeout(ensureYouTubeAPI, 400);
-  } else {
-    window.addEventListener('load', () => setTimeout(ensureYouTubeAPI, 400), { once: true });
-  }
+  // Precalentar la API oficial de YouTube y las curvas de graves del álbum actual cuanto antes
+  // (sin reproducir audio) para que el primer clic en ▶ arranque de inmediato.
+  setTimeout(ensureYouTubeAPI, 60);
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 220));
+  idle(() => BeatEngine.preloadAlbum(tracks[index].albumIdx));
 })();

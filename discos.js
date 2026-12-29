@@ -66,9 +66,11 @@
   function buildShelf() {
     el('jump').replaceChildren();
     shelf.replaceChildren();
+    const jumpFrag = document.createDocumentFragment();
+    const shelfFrag = document.createDocumentFragment();
     discografia.forEach((album, i) => {
       const year = album.releaseDate ? ' (' + album.releaseDate.slice(0, 4) + ')' : '';
-      el('jump').append(new Option(album.name + year, i));
+      jumpFrag.append(new Option(album.name + year, i));
 
       const b = create('button');
       b.type = 'button';
@@ -76,7 +78,8 @@
       const art = create('span', null, 'sleeve');
       const img = create('img');
       img.alt = '';
-      img.loading = 'lazy';
+      img.loading = i < 5 ? 'eager' : 'lazy';
+      img.decoding = 'async';
       img.onerror = () => {
         if (album.fallback && img.src !== album.fallback) img.src = album.fallback;
         else img.remove();
@@ -96,8 +99,10 @@
         tags
       );
       b.onclick = () => choose(i);
-      shelf.append(b);
+      shelfFrag.append(b);
     });
+    el('jump').append(jumpFrag);
+    shelf.append(shelfFrag);
   }
 
   function slide(dir) {
@@ -347,8 +352,10 @@
 
     const list = el('tracks');
     list.replaceChildren();
+    const listFrag = document.createDocumentFragment();
     for (const t of visible) {
       const row = create('div', null, 'track' + (current === t ? ' picked' : ''));
+      row.dataset.key = t.key;
       const b = create('button', null, 'track-btn');
       b.type = 'button';
       b.setAttribute('aria-label', 'Seleccionar ' + t.title);
@@ -397,15 +404,20 @@
         row.append(quick);
       }
 
-      list.append(row);
+      listFrag.append(row);
     }
 
     if (!visible.length) {
-      list.append(create('p', 'Sin coincidencias. Prueba con otro título o limpia los filtros de tipo e idioma.'));
+      listFrag.append(create('p', 'Sin coincidencias. Prueba con otro título o limpia los filtros de tipo e idioma.'));
     }
+    list.append(listFrag);
+    lastRenderedFilterSig = `${albumIndex}|${filterType}|${filterLang}|${q}`;
     const off = visible.length <= 1;
     el('prev').disabled = el('next').disabled = off;
   }
+
+  let lastRenderedFilterSig = '';
+  let searchTimer = 0;
 
   function select(t, nextMode = 'vinyl', keepQuery = false, changeURL = true) {
     if (!t) return;
@@ -468,9 +480,19 @@
       }
     }
 
-    const oldScroll = el('tracks').scrollTop;
-    render();
-    el('tracks').scrollTop = oldScroll;
+    const qNow = normalize(el('query').value);
+    const sigNow = `${albumIndex}|${filterType}|${filterLang}|${qNow}`;
+    if (sigNow === lastRenderedFilterSig && el('tracks').children.length) {
+      const prevRow = el('tracks').querySelector('.track.picked');
+      if (prevRow) prevRow.classList.remove('picked');
+      const nextRow = el('tracks').querySelector(`.track[data-key="${t.key}"]`);
+      if (nextRow) nextRow.classList.add('picked');
+      [...shelf.children].forEach((b, i) => b.setAttribute('aria-pressed', i === albumIndex ? 'true' : 'false'));
+    } else {
+      const oldScroll = el('tracks').scrollTop;
+      render();
+      el('tracks').scrollTop = oldScroll;
+    }
   }
 
   function step(dir) {
@@ -484,7 +506,10 @@
 
   el('prev').onclick = () => step(-1);
   el('next').onclick = () => step(1);
-  el('query').oninput = () => { render(); el('tracks').scrollTop = 0; };
+  el('query').oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { render(); el('tracks').scrollTop = 0; }, 110);
+  };
 
   el('share').onclick = async () => {
     const url = location.protocol === 'file:'
