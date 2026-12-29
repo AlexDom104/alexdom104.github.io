@@ -171,6 +171,8 @@
     };
   });
 
+  let syncingFromDock = false;
+
   function dockPlayingCurrent() {
     const st = window.AlexDomMusicDock?.getState?.();
     return !!(st && st.playing && st.youtube && st.youtube === current?.youtube);
@@ -185,7 +187,20 @@
     }
   }
 
-  window.addEventListener('alexdom-music-state', syncListenButton);
+  function syncFromDockState(st) {
+    if (!st) return;
+    if (st.youtube && byYoutube.has(st.youtube) && (!current || current.youtube !== st.youtube)) {
+      const target = byYoutube.get(st.youtube);
+      syncingFromDock = true;
+      select(target, playerMode === 'spotify' || playerMode === 'spotify-album' ? playerMode : 'vinyl', false, false);
+      syncingFromDock = false;
+      const picked = el('tracks').querySelector('.picked');
+      if (picked) el('tracks').scrollTop = picked.offsetTop - el('tracks').clientHeight / 2 + picked.clientHeight / 2;
+    }
+    syncListenButton();
+  }
+
+  window.addEventListener('alexdom-music-state', e => syncFromDockState(e.detail));
 
   function renderMonitor() {
     const monitor = el('monitor');
@@ -446,6 +461,13 @@
 
     renderMonitor();
 
+    if (!syncingFromDock && playerMode === 'vinyl' && t.youtube && window.AlexDomMusicDock?.cueByYoutube) {
+      const dockSt = window.AlexDomMusicDock.getState?.();
+      if (!dockSt || dockSt.youtube !== t.youtube) {
+        window.AlexDomMusicDock.cueByYoutube(t.youtube);
+      }
+    }
+
     const oldScroll = el('tracks').scrollTop;
     render();
     el('tracks').scrollTop = oldScroll;
@@ -477,8 +499,13 @@
   };
 
   function loadSelection() {
-    const target = songs.find(t => '#pista-' + t.key === location.hash) || songs[0];
-    select(target, 'vinyl', false, false);
+    const hashTarget = songs.find(t => '#pista-' + t.key === location.hash);
+    const dockYt = window.AlexDomMusicDock?.getState?.()?.youtube;
+    const dockTarget = !hashTarget && dockYt && byYoutube.has(dockYt) ? byYoutube.get(dockYt) : null;
+    // En la carga inicial no sobrescribe el dock si ya estaba sonando otra pista en el portal.
+    syncingFromDock = !hashTarget;
+    select(hashTarget || dockTarget || songs[0], 'vinyl', false, false);
+    syncingFromDock = false;
   }
 
   buildShelf();

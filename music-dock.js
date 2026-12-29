@@ -210,6 +210,11 @@
         window.parent.postMessage({ type: 'music-cmd', cmd: 'play', youtube }, '*');
         return true;
       },
+      cueByYoutube(youtube) {
+        if (!youtube) return false;
+        window.parent.postMessage({ type: 'music-cmd', cmd: 'cue', youtube }, '*');
+        return true;
+      },
       pause() {
         window.parent.postMessage({ type: 'music-cmd', cmd: 'pause' }, '*');
       },
@@ -585,6 +590,14 @@
     return true;
   }
 
+  function cueByYoutube(youtube) {
+    if (!youtube) return false;
+    const found = byYoutube.get(youtube);
+    if (found === undefined || found === index) return false;
+    playTrackAt(found, isPlaying);
+    return true;
+  }
+
   // ── Eventos de botones ──
   playBtn.onclick = togglePlay;
   $d('ad-prev').onclick = () => stepTrack(-1, true);
@@ -651,6 +664,7 @@
     if (event.data?.type !== 'music-cmd') return;
     const { cmd, youtube } = event.data;
     if (cmd === 'play') playByYoutube(youtube);
+    else if (cmd === 'cue') cueByYoutube(youtube);
     else if (cmd === 'pause') pausePlayback();
     else if (cmd === 'toggle') togglePlay();
     else if (cmd === 'sync') broadcastState();
@@ -658,6 +672,7 @@
 
   window.AlexDomMusicDock = {
     playByYoutube,
+    cueByYoutube,
     pause: pausePlayback,
     toggle: togglePlay,
     next: () => stepTrack(1, true),
