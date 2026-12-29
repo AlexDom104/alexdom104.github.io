@@ -1321,17 +1321,17 @@
               <div class="cfg-section-body" id="body-diseno">
                 <div class="cfg-label">Total de piezas al mes <span style="color:#555;font-size:0.68rem;">(1 pieza = se publica en todas tus redes)</span></div>
                 <div class="cfg-input-row" style="margin-bottom:10px;">
-                  <input type="number" class="cfg-input" id="num-diseno-total" min="1" max="200" value="8" oninput="cfgValidarDiseno()">
+                  <input type="number" class="cfg-input" id="num-diseno-total" min="0" max="200" value="8" oninput="cfgValidarDiseno('total')">
                   <span class="cfg-unit">pieza(s)/mes</span>
                 </div>
                 <div class="cfg-label">🖼️ ¿Cuántas son imágenes? <span id="precio-img-hint" style="color:#555;font-size:0.68rem;"></span></div>
                 <div class="cfg-input-row" style="margin-bottom:10px;">
-                  <input type="number" class="cfg-input" id="num-diseno-img" min="0" max="200" value="8" oninput="cfgValidarDiseno()">
+                  <input type="number" class="cfg-input" id="num-diseno-img" min="0" max="200" value="8" oninput="cfgValidarDiseno('parts')">
                   <span class="cfg-unit">imagen(es)/mes</span>
                 </div>
                 <div class="cfg-label">🎬 ¿Cuántos son videos? <span style="color:#555;font-size:0.68rem;">(base 2 min resultado final · videos más largos pueden variar el precio)</span></div>
                 <div class="cfg-input-row">
-                  <input type="number" class="cfg-input" id="num-diseno-vid" min="0" max="200" value="0" oninput="cfgValidarDiseno()">
+                  <input type="number" class="cfg-input" id="num-diseno-vid" min="0" max="200" value="0" oninput="cfgValidarDiseno('parts')">
                   <span class="cfg-unit">video(s)/mes</span>
                 </div>
                 <div id="diseno-aviso" style="display:none;margin-top:8px;font-size:0.74rem;color:#ff6b6b;">
@@ -1561,6 +1561,10 @@
             </div>
             <div class="cfg-res-total-label" id="cfg-res-total-label">Precio estimado del paquete</div>
             <div class="cfg-res-total" id="cfg-precio-total">$0 <sub>/mes</sub></div>
+            <div id="cfg-unico-wrap" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(112,221,216,0.25);">
+              <div class="cfg-res-total-label" style="color:#70DDD8;margin-bottom:2px;">Servicios adicionales (pago único)</div>
+              <div id="cfg-precio-unico" style="font-size:1.15rem;font-weight:700;color:#e6fffe;"></div>
+            </div>
             <div class="cfg-res-note">* Ahorro incluido por contratar paquete. Precio final sujeto a propuesta.</div>
 
             <!-- Datos del cliente (inline en resumen) -->
@@ -2842,8 +2846,8 @@
         ['hint-web',         P.web,         '/página'],
         ['hint-redes',       P.redes,       '/red'],
         ['hint-crm',         P.crm,         ''],
-        ['hint-meta',        P.metaBase,    '/campaña'],
-        ['hint-google',      P.googleBase,  '/campaña'],
+        ['hint-meta',        P.metaBase,    ' (1–3 camp.)'],
+        ['hint-google',      P.googleBase,  ' (1–3 camp.)'],
         ['hint-comentarios', P.comentarios, '/plataforma'],
         ['hint-seo',         null,          ''],  // calculado dinámicamente
         ['hint-reporte',     P.reporte,     ''],
@@ -3033,15 +3037,18 @@
       }
     }
 
-    // Bloquear visualmente Redes si Marcas no está activo
+    // Bloquear visualmente Redes si Marcas no está activo (y desmarcar para evitar cobros fantasma)
     function cfgActualizarRedesLock() {
       const marcasOk    = document.getElementById('chk-marcas').checked;
       const redesChk    = document.getElementById('chk-redes');
+      const redesBody   = document.getElementById('body-redes');
       const redesLabel  = document.querySelector('label[for="chk-redes"]');
       const redesSection = document.getElementById('cs-redes');
       if (!redesSection) return;
 
       if (!marcasOk) {
+        if (redesChk.checked) redesChk.checked = false;
+        if (redesBody) redesBody.classList.remove('open');
         redesChk.disabled = true;
         redesChk.style.cursor = 'not-allowed';
         if (redesLabel) redesLabel.style.opacity = '0.45';
@@ -3066,13 +3073,25 @@
       cfgCalc();
     }
 
-    // Validar que imágenes + videos = total piezas
-    function cfgValidarDiseno() {
-      const total = parseInt(document.getElementById('num-diseno-total').value) || 0;
-      const img   = parseInt(document.getElementById('num-diseno-img').value)   || 0;
-      const vid   = parseInt(document.getElementById('num-diseno-vid').value)   || 0;
-      const aviso = document.getElementById('diseno-aviso');
-      aviso.style.display = (img + vid !== total && (img + vid > 0)) ? 'block' : 'none';
+    // Sincronizar automáticamente Total de piezas <-> Imágenes + Videos
+    function cfgValidarDiseno(origen) {
+      const totalEl = document.getElementById('num-diseno-total');
+      const imgEl   = document.getElementById('num-diseno-img');
+      const vidEl   = document.getElementById('num-diseno-vid');
+      const aviso   = document.getElementById('diseno-aviso');
+      let total = Math.max(0, parseInt(totalEl.value, 10) || 0);
+      let img   = Math.max(0, parseInt(imgEl.value, 10)   || 0);
+      let vid   = Math.max(0, parseInt(vidEl.value, 10)   || 0);
+
+      if (origen === 'total') {
+        if (vid > total) { vid = total; vidEl.value = vid; }
+        img = Math.max(0, total - vid);
+        imgEl.value = img;
+      } else {
+        total = img + vid;
+        totalEl.value = total;
+      }
+      if (aviso) aviso.style.display = 'none';
       cfgCalc();
     }
 
@@ -3121,71 +3140,91 @@
         document.getElementById('hint-web').textContent = p !== null ? fmt(p) : 'Cotizable';
       } else { document.getElementById('hint-web').textContent = ''; }
 
-      // 3. Redes — tiered: 1–2 unitario (sin desc módulo), 3 paquete (con desc), 4+ extras (sin desc)
+      // 3. Redes — tarifa escalonada POR MARCA (1–2 unitario sin desc, 3 paquete con desc, 4+ extras sin desc)
       if (document.getElementById('chk-redes').checked) {
         const marcas = parseInt(document.getElementById('num-marcas')?.value) || 1;
+        let hintVal = 0;
+        let hayNullRedes = false;
 
-        // Contar cuentas totales
-        let totalCuentas = 0;
-        let detalle = [];
+        function calcRedesMarca(cuentas) {
+          if (cuentas <= 0) return { base: 0, extra: 0, nullHit: false };
+          if (cuentas <= 2) {
+            const p = precioO(P.redes, cuentas);
+            return { base: 0, extra: p || 0, nullHit: p === null };
+          }
+          if (cuentas === 3) {
+            const p = precioO(P.redesPaq);
+            return { base: p || 0, extra: 0, nullHit: p === null };
+          }
+          const pBase = precioO(P.redesPaq);
+          const pExtra = precioO(P.redesExtra, cuentas - 3);
+          return { base: pBase || 0, extra: pExtra || 0, nullHit: pBase === null || pExtra === null };
+        }
 
         if (marcas > 1) {
-          // Multi-marca: leer inputs red-marca-input
+          const porMarca = Array.from({ length: marcas }, () => 0);
           const seen = {};
           document.querySelectorAll('.red-marca-input').forEach(inp => {
             const n = parseInt(inp.value) || 0;
+            const mIdx = (parseInt(inp.dataset.marca) || 1) - 1;
             const red = inp.dataset.red;
-            if (n > 0) {
-              totalCuentas += n;
+            if (n > 0 && mIdx >= 0 && mIdx < marcas) {
+              porMarca[mIdx] += n;
               seen[red] = (seen[red] || 0) + n;
             }
           });
-          detalle = Object.entries(seen).map(([r, n]) => `${r} ×${n}`);
+          let totalCuentas = porMarca.reduce((a, b) => a + b, 0);
           if (totalCuentas === 0) {
-            // fallback: redes checkeadas × marcas
-            const checked2 = cfgGetRedesActivas();
-            totalCuentas = checked2.length * marcas;
-            detalle = checked2.map(r => `${r} ×${marcas}`);
+            const activas = cfgGetRedesActivas();
+            const fallbackPerBrand = Math.max(1, activas.length);
+            for (let m = 0; m < marcas; m++) porMarca[m] = fallbackPerBrand;
+            activas.forEach(r => { seen[r] = marcas; });
+            totalCuentas = fallbackPerBrand * marcas;
+          }
+          let sumBase = 0, sumExtra = 0;
+          porMarca.forEach(c => {
+            const res = calcRedesMarca(c);
+            if (res.nullHit) hayNullRedes = true;
+            sumBase += res.base;
+            sumExtra += res.extra;
+          });
+          const detalle = Object.entries(seen).map(([r, n]) => `${r} ×${n}`).join(', ');
+          if (hayNullRedes) {
+            addItem(`Redes sociales (${totalCuentas} cuentas en ${marcas} marcas)`, null);
+            hintVal = null;
+          } else {
+            if (sumBase > 0) addItem(`Redes — paquetes por marca (${detalle || marcas + ' marcas'})`, sumBase, false);
+            if (sumExtra > 0) addItem(`Redes — cuentas individuales/extra (sin descuento)`, sumExtra, true);
+            hintVal = sumBase + sumExtra;
           }
         } else {
           const redes = cfgGetRedesActivas();
-          totalCuentas = redes.length;
-          detalle = redes;
-        }
-
-        if (totalCuentas === 0) totalCuentas = 1;
-
-        // Aplicar lógica tiered por cuentas totales
-        let hintVal = 0;
-        if (totalCuentas <= 2) {
-          // 1–2: precio unitario, sin descuento de módulo
-          const p = precioO(P.redes, totalCuentas);
-          const label = detalle.length ? `Redes (${detalle.join(', ')})` : `Redes sociales (${totalCuentas} red${totalCuentas>1?'es':''})`;
-          addItem(label, p, true); // sinDescuento=true → no entra al pool con descuento de módulo
-          hintVal = p;
-        } else if (totalCuentas === 3) {
-          // 3 exactas: precio paquete, CON descuento de módulo
-          const p = precioO(P.redesPaq);
-          const label = detalle.length ? `Redes — paquete 3 (${detalle.join(', ')})` : 'Redes sociales — paquete 3';
-          addItem(label, p, false);
-          hintVal = p;
-        } else {
-          // 4+: paquete-3 + extras sin descuento
-          const pBase  = precioO(P.redesPaq);
-          const extras = totalCuentas - 3;
-          const pExtra = precioO(P.redesExtra, extras);
-          const labelBase = detalle.length ? `Redes — paquete 3 + ${extras} extra${extras>1?'s':''}` : `Redes sociales — paquete 3 + ${extras} extra${extras>1?'s':''}`;
-          addItem(labelBase, pBase, false);
-          if (extras > 0) addItem(`Redes — ${extras} red${extras>1?'es':''} extra${extras>1?'s':''} (sin descuento)`, pExtra, true);
-          hintVal = (pBase !== null && pExtra !== null) ? pBase + pExtra : null;
+          const totalCuentas = Math.max(1, redes.length);
+          const res = calcRedesMarca(totalCuentas);
+          const detStr = redes.length ? ` (${redes.join(', ')})` : '';
+          if (res.nullHit) {
+            addItem(`Redes sociales${detStr}`, null);
+            hintVal = null;
+          } else if (totalCuentas <= 2) {
+            addItem(`Redes sociales: ${totalCuentas} red${totalCuentas>1?'es':''}${detStr}`, res.extra, true);
+            hintVal = res.extra;
+          } else if (totalCuentas === 3) {
+            addItem(`Redes — paquete 3${detStr}`, res.base, false);
+            hintVal = res.base;
+          } else {
+            const extras = totalCuentas - 3;
+            addItem(`Redes — paquete 3${detStr}`, res.base, false);
+            addItem(`Redes — ${extras} extra${extras>1?'s':''} (sin descuento)`, res.extra, true);
+            hintVal = res.base + res.extra;
+          }
         }
         document.getElementById('hint-redes').textContent = hintVal !== null ? fmt(hintVal) : 'Cotizable';
       } else { document.getElementById('hint-redes').textContent = ''; }
 
-      // 4. Diseño — tiered por tramos de 8 piezas (img+vid mezclados)
+      // 4. Diseño — descuento progresivo por volumen SIN doble descuento y con piso anti-inversión
       if (document.getElementById('chk-diseno').checked) {
-        const img = parseInt(document.getElementById('num-diseno-img').value) || 0;
-        const vid = parseInt(document.getElementById('num-diseno-vid').value) || 0;
+        const img = Math.max(0, parseInt(document.getElementById('num-diseno-img').value) || 0);
+        const vid = Math.max(0, parseInt(document.getElementById('num-diseno-vid').value) || 0);
         const total_piezas = img + vid;
 
         if (total_piezas === 0) {
@@ -3194,7 +3233,6 @@
           addItem(`Contenido: ${img > 0 ? img + ' img' : ''}${img>0&&vid>0?' + ':''}${vid > 0 ? vid + ' vid' : ''}/mes`, null);
           document.getElementById('hint-diseno').textContent = 'Cotizable';
         } else {
-          // Resolver umbrales desde P (con fallback hardcoded)
           const umbrales = [
             { u: P.cU1 ?? 8,  d: P.cD1 ?? 12 },
             { u: P.cU2 ?? 16, d: P.cD2 ?? 18 },
@@ -3203,58 +3241,35 @@
             { u: P.cU5 ?? 80, d: P.cD5 ?? 28 },
           ].sort((a,b) => a.u - b.u);
 
-          // Encontrar el tramo activo: mayor umbral que no supere total_piezas
-          let tramo = null;
-          for (const t of umbrales) {
-            if (total_piezas >= t.u) tramo = t;
+          let tramoIdx = -1;
+          for (let ti = 0; ti < umbrales.length; ti++) {
+            if (total_piezas >= umbrales[ti].u) tramoIdx = ti;
           }
 
-          if (!tramo) {
-            // 1 a (umbral1 - 1): precio unitario individual, sin descuento de módulo
-            if (img > 0) addItem(`Imágenes: ${img} pieza${img>1?'s':''}/mes (individual)`, precioO(P.imgMes, img), true);
-            if (vid > 0) addItem(`Videos: ${vid} video${vid>1?'s':''}/mes (individual)`, precioO(P.vidMes, vid), true);
-          } else {
-            // Determinar siguiente umbral para saber el techo del tramo
-            const idx = umbrales.indexOf(tramo);
-            const siguiente_u = idx + 1 < umbrales.length ? umbrales[idx+1].u : Infinity;
+          const rawCost = img * P.imgMes + vid * P.vidMes;
+          let finalCost = rawCost;
+          let descAplicado = 0;
 
-            // Piezas en tramo (primeras tramo.u) vs extras (lo que pasa de tramo.u)
-            const piezasEnTramo = tramo.u;
-            const piezasExtra   = total_piezas - piezasEnTramo;
+          if (tramoIdx >= 0) {
+            const tramo = umbrales[tramoIdx];
+            descAplicado = tramo.d;
+            finalCost = Math.round(rawCost * (1 - descAplicado / 100));
 
-            // Distribución proporcional img/vid dentro del tramo
-            const ratioImg = img / total_piezas;
-            const ratioVid = vid / total_piezas;
-            const imgEnTramo   = Math.round(piezasEnTramo * ratioImg);
-            const vidEnTramo   = piezasEnTramo - imgEnTramo;
-            const imgExtra_cnt = img - imgEnTramo;
-            const vidExtra_cnt = vid - vidEnTramo;
-
-            const desc = tramo.d / 100;
-            if (imgEnTramo > 0) addItem(
-              `Imágenes: ${imgEnTramo} (en paquete, −${tramo.d}%)`,
-              Math.round(P.imgMes * imgEnTramo * (1 - desc)), false);
-            if (vidEnTramo > 0) addItem(
-              `Videos: ${vidEnTramo} (en paquete, −${tramo.d}%)`,
-              Math.round(P.vidMes * vidEnTramo * (1 - desc)), false);
-            if (imgExtra_cnt > 0) addItem(
-              `Imágenes extra: ${imgExtra_cnt} (sin descuento)`,
-              precioO(P.imgExtra ?? P.imgMes, imgExtra_cnt), true);
-            if (vidExtra_cnt > 0) addItem(
-              `Videos extra: ${vidExtra_cnt} (sin descuento)`,
-              precioO(P.vidExtra ?? P.vidMes, vidExtra_cnt), true);
+            // Piso anti-inversión: pedir más piezas nunca puede costar menos que el máximo del tramo anterior
+            const avgUnit = rawCost / total_piezas;
+            const prevMaxPieces = tramo.u - 1;
+            const prevDesc = tramoIdx > 0 ? umbrales[tramoIdx - 1].d : 0;
+            const prevFloor = Math.round(prevMaxPieces * avgUnit * (1 - prevDesc / 100));
+            if (finalCost < prevFloor) finalCost = prevFloor;
           }
 
-          // Hint total estimado
-          const pHintBase = (img > 0 ? P.imgMes * img : 0) + (vid > 0 ? P.vidMes * vid : 0);
-          const descPct = tramo ? tramo.d / 100 : 0;
-          const pHintPkg = tramo
-            ? Math.round((P.imgMes * (img - (img - Math.round(tramo.u * img/total_piezas))) * (1-descPct)) +
-                         (P.vidMes * (vid - (vid - (tramo.u - Math.round(tramo.u * img/total_piezas)))) * (1-descPct)) +
-                         (P.imgExtra ?? P.imgMes) * Math.max(0, img - Math.round(tramo.u * img/total_piezas)) +
-                         (P.vidExtra ?? P.vidMes) * Math.max(0, vid - (tramo.u - Math.round(tramo.u * img/total_piezas))))
-            : pHintBase;
-          document.getElementById('hint-diseno').textContent = fmt(tramo ? pHintPkg : pHintBase);
+          const partes = [];
+          if (img > 0) partes.push(`${img} img`);
+          if (vid > 0) partes.push(`${vid} vid`);
+          const labelDesc = descAplicado > 0 ? ` (−${descAplicado}% volumen)` : ' (tarifa individual)';
+          // sinDescuento = true para no acumular doble descuento con el descuento de módulos
+          addItem(`Contenido: ${partes.join(' + ')}/mes${labelDesc}`, finalCost, true);
+          document.getElementById('hint-diseno').textContent = fmt(finalCost);
         }
       } else { document.getElementById('hint-diseno').textContent = ''; }
 
@@ -3266,26 +3281,26 @@
         document.getElementById('hint-crm').textContent = p !== null ? fmt(p) : 'Cotizable';
       } else { document.getElementById('hint-crm').textContent = ''; }
 
-      // 6. Meta Ads
+      // 6. Meta Ads — paquete base fijo hasta 3 campañas + extras a partir de la 4ª
       if (document.getElementById('chk-meta').checked) {
-        const n = parseInt(document.getElementById('num-meta').value) || 1;
+        const n = Math.max(1, parseInt(document.getElementById('num-meta').value) || 1);
         let p = null, desgloseText = '';
         if (P.metaBase !== null) {
           if (n <= 3) {
-            p = P.metaBase * n;
-            addItem(`Meta Ads (${n} campaña${n>1?'s':''}/mes, ${n*2} anuncios máx.)`, p);
-            desgloseText = `${n} campaña${n>1?'s':''} × ${fmt(P.metaBase)} = ${fmt(p)}`;
+            p = P.metaBase;
+            addItem(`Meta Ads — paquete base (${n} de hasta 3 campañas/mes)`, p, false);
+            desgloseText = `Paquete base hasta 3 campañas: ${fmt(p)}`;
           } else if (P.metaExtra !== null) {
-            const pBase  = P.metaBase * 3;
+            const pBase  = P.metaBase;
             const pExtra = (n - 3) * P.metaExtra;
-            addItem(`Meta Ads — 3 campañas base (${3*2} anuncios)`, pBase);
+            addItem(`Meta Ads — paquete base (hasta 3 campañas)`, pBase, false);
             addItem(`Meta Ads — ${n-3} campaña${n-3>1?'s':''} extra${n-3>1?'s':''} (sin descuento)`, pExtra, true);
             p = pBase + pExtra;
-            desgloseText = `3 × ${fmt(P.metaBase)} + ${n-3} extra${n-3>1?'s':''} × ${fmt(P.metaExtra)} = ${fmt(p)}`;
+            desgloseText = `Base (hasta 3): ${fmt(pBase)} + ${n-3} extra${n-3>1?'s':''} × ${fmt(P.metaExtra)} = ${fmt(p)}`;
           } else {
             addItem(`Meta Ads (${n} campaña${n>1?'s':''}/mes)`, null);
           }
-        } else { addItem(`Meta Ads (${n} campaña${n>1?'s':''}/mes, ${n*2} anuncios máx.)`, null); }
+        } else { addItem(`Meta Ads (${n} campaña${n>1?'s':''}/mes)`, null); }
         document.getElementById('hint-meta').textContent = p !== null ? fmt(p) : 'Cotizable';
         const desgloseEl = document.getElementById('meta-desglose');
         if (desgloseEl) desgloseEl.textContent = desgloseText;
@@ -3294,26 +3309,26 @@
         const de = document.getElementById('meta-desglose'); if (de) de.textContent = '';
       }
 
-      // 7. Google Ads
+      // 7. Google Ads — paquete base fijo hasta 3 campañas + extras a partir de la 4ª
       if (document.getElementById('chk-google').checked) {
-        const n = parseInt(document.getElementById('num-google').value) || 1;
+        const n = Math.max(1, parseInt(document.getElementById('num-google').value) || 1);
         let p = null, desgloseText = '';
         if (P.googleBase !== null) {
           if (n <= 3) {
-            p = P.googleBase * n;
-            addItem(`Google Ads (${n} campaña${n>1?'s':''}/mes, ${n*2} anuncios máx.)`, p);
-            desgloseText = `${n} campaña${n>1?'s':''} × ${fmt(P.googleBase)} = ${fmt(p)}`;
+            p = P.googleBase;
+            addItem(`Google Ads — paquete base (${n} de hasta 3 campañas/mes)`, p, false);
+            desgloseText = `Paquete base hasta 3 campañas: ${fmt(p)}`;
           } else if (P.googleExtra !== null) {
-            const pBase  = P.googleBase * 3;
+            const pBase  = P.googleBase;
             const pExtra = (n - 3) * P.googleExtra;
-            addItem(`Google Ads — 3 campañas base (${3*2} anuncios)`, pBase);
+            addItem(`Google Ads — paquete base (hasta 3 campañas)`, pBase, false);
             addItem(`Google Ads — ${n-3} campaña${n-3>1?'s':''} extra${n-3>1?'s':''} (sin descuento)`, pExtra, true);
             p = pBase + pExtra;
-            desgloseText = `3 × ${fmt(P.googleBase)} + ${n-3} extra${n-3>1?'s':''} × ${fmt(P.googleExtra)} = ${fmt(p)}`;
+            desgloseText = `Base (hasta 3): ${fmt(pBase)} + ${n-3} extra${n-3>1?'s':''} × ${fmt(P.googleExtra)} = ${fmt(p)}`;
           } else {
             addItem(`Google Ads (${n} campaña${n>1?'s':''}/mes)`, null);
           }
-        } else { addItem(`Google Ads (${n} campaña${n>1?'s':''}/mes, ${n*2} anuncios máx.)`, null); }
+        } else { addItem(`Google Ads (${n} campaña${n>1?'s':''}/mes)`, null); }
         document.getElementById('hint-google').textContent = p !== null ? fmt(p) : 'Cotizable';
         const desgloseEl = document.getElementById('google-desglose');
         if (desgloseEl) desgloseEl.textContent = desgloseText;
@@ -3423,31 +3438,57 @@
           val === '' ? '' : val === 'rango' ? 'Rango personalizado' : sel.options[sel.selectedIndex].text;
       } else { document.getElementById('hint-duracion').textContent = ''; }
 
-      // 15. Extras del buscador
+      // 15. Extras del buscador — separados en pago único vs mensual (/mes)
+      const extrasUnicos = [];
+      let totalUnico = 0;
+      let unicoTieneRango = false;
+      let unicoTieneCotiz = false;
+
       cfgExtras.forEach(nombre => {
         const cat = CATALOGO.find(c => c.nombre === nombre);
-        let p = null;
-        if (cat && cat.precio) {
-          const m = cat.precio.replace(/[$,]/g,'').match(/\d+/);
-          if (m) p = parseInt(m[0]);
+        const rawPrecio = (cat && cat.precio) ? String(cat.precio).trim() : '';
+        const esMensual = /\/mes/i.test(rawPrecio);
+        const esRango   = /[–\-]/.test(rawPrecio) && /\d+.*[–\-].*\d+/.test(rawPrecio);
+        const m = rawPrecio.replace(/[$,]/g,'').match(/\d+/);
+        const p = m ? parseInt(m[0], 10) : null;
+
+        if (esMensual) {
+          addItem(nombre + ' (mensual)', p, true);
+        } else {
+          if (p !== null) {
+            totalUnico += p;
+            if (esRango) unicoTieneRango = true;
+          } else {
+            unicoTieneCotiz = true;
+          }
+          extrasUnicos.push({ nombre, precio: p, esRango });
         }
-        addItem(nombre, p);
       });
 
       // ── Actualizar resumen ─────────────────────────────────────
       const itemsEl = document.getElementById('cfg-res-items');
-      if (items.length === 0) {
+      if (items.length === 0 && extrasUnicos.length === 0) {
         itemsEl.innerHTML = '<div class="cfg-res-empty">Selecciona al menos un servicio para ver el resumen.</div>';
       } else {
-        itemsEl.innerHTML = items.map(it =>
+        let resHtml = items.map(it =>
           `<div class="cfg-res-item">
             <span class="cfg-res-item-name">${it.nombre}</span>
             <span class="cfg-res-item-price">${it.precio !== null ? fmt(it.precio) : '<span style="color:#888;font-style:italic;">Cotizable</span>'}</span>
           </div>`
         ).join('');
+        if (extrasUnicos.length > 0) {
+          resHtml += '<div style="font-size:0.64rem;text-transform:uppercase;letter-spacing:1.2px;color:#70DDD8;margin:10px 0 4px;padding-top:8px;border-top:1px dashed rgba(112,221,216,0.22);">Servicios adicionales (pago único)</div>';
+          resHtml += extrasUnicos.map(it =>
+            `<div class="cfg-res-item">
+              <span class="cfg-res-item-name">${it.nombre}</span>
+              <span class="cfg-res-item-price">${it.precio !== null ? (it.esRango ? 'Desde ' + fmt(it.precio) : fmt(it.precio)) : '<span style="color:#888;font-style:italic;">Cotizable</span>'}</span>
+            </div>`
+          ).join('');
+        }
+        itemsEl.innerHTML = resHtml;
       }
 
-      // Contar módulos activos
+      // Contar únicamente módulos recurrentes activos (excluyendo duración y extras de pago único)
       const modulosActivos = [
         document.getElementById('chk-marcas').checked,
         document.getElementById('chk-web').checked,
@@ -3462,13 +3503,13 @@
         document.getElementById('chk-recursos').checked,
         document.getElementById('chk-email').checked,
         document.getElementById('chk-dashboard').checked,
-      ].filter(Boolean).length + cfgExtras.length;
+      ].filter(Boolean).length;
 
       // Descuento escalonado — valores desde Sheet; fallback si no cargaron
       const pctDescuento = modulosActivos <= 1 ? 0
-                         : modulosActivos === 2 ? (P.desc2 !== null ? P.desc2 : 10)
-                         : modulosActivos === 3 ? (P.desc3 !== null ? P.desc3 : 15)
-                         : (P.desc4 !== null ? P.desc4 : 20);
+                         : modulosActivos === 2 ? (P.desc2 !== null ? P.desc2 : 5)
+                         : modulosActivos === 3 ? (P.desc3 !== null ? P.desc3 : 8)
+                         : (P.desc4 !== null ? P.desc4 : 10);
 
       const totalBase = total + totalSinDesc;
       const totalPkg  = Math.round(total * (1 - pctDescuento / 100)) + totalSinDesc;
@@ -3477,21 +3518,21 @@
       document.getElementById('cfg-precio-base').textContent = totalBase > 0 ? fmt(totalBase) : (hayNull ? 'Cotizable' : '$0');
 
       let descBadge = '';
-      if (pctDescuento > 0 && totalBase > 0) {
+      if (pctDescuento > 0 && ahorro > 0) {
         descBadge = ` <span style="font-size:0.65rem;background:rgba(80,216,144,0.15);color:#50d890;border:1px solid rgba(80,216,144,0.3);padding:2px 7px;border-radius:10px;font-weight:600;vertical-align:middle;">−${pctDescuento}% paquete</span>`;
       }
       const etiquetaDescuento = document.getElementById('cfg-res-total-label');
       if (etiquetaDescuento) {
-        etiquetaDescuento.innerHTML = pctDescuento > 0
+        etiquetaDescuento.innerHTML = (pctDescuento > 0 && ahorro > 0)
           ? `Precio estimado con descuento<br>${descBadge}`
-          : 'Precio estimado (precio individual)';
+          : 'Precio estimado mensual';
       }
       const notaEl = document.querySelector('.cfg-res-note');
       if (notaEl) {
         if (pctDescuento > 0 && ahorro > 0) {
           notaEl.innerHTML = `<span style="color:#50d890;">✓ Ahorras ${fmt(ahorro)}/mes</span> por contratar en paquete · Precio final sujeto a propuesta.`;
         } else if (modulosActivos === 1) {
-          notaEl.textContent = 'Agrega más servicios para obtener descuento de paquete.';
+          notaEl.textContent = 'Agrega más módulos mensuales para activar el descuento de paquete.';
         } else {
           notaEl.textContent = '* Precio final sujeto a propuesta.';
         }
@@ -3500,6 +3541,24 @@
       document.getElementById('cfg-precio-total').innerHTML = totalPkg > 0
         ? `${fmt(totalPkg)} <sub>/mes</sub>`
         : (hayNull ? '<span style="color:#888;font-size:1rem;">A cotizar</span>' : '$0 <sub>/mes</sub>');
+
+      // Mostrar bloque separado de inversión única si hay extras puntuales
+      const unicoWrap = document.getElementById('cfg-unico-wrap');
+      const unicoVal  = document.getElementById('cfg-precio-unico');
+      if (unicoWrap && unicoVal) {
+        if (extrasUnicos.length > 0) {
+          unicoWrap.style.display = 'block';
+          if (totalUnico > 0) {
+            unicoVal.innerHTML = (unicoTieneRango ? 'Desde ' : '') + fmt(totalUnico) +
+              (unicoTieneCotiz ? ' <span style="font-size:0.78rem;color:#9ec0d8;">+ cotizable</span>' : ' <sub style="font-size:0.72rem;color:#9ec0d8;font-weight:400;">pago único</sub>');
+          } else {
+            unicoVal.innerHTML = '<span style="color:#9ec0d8;font-size:0.9rem;">A cotizar (pago único)</span>';
+          }
+        } else {
+          unicoWrap.style.display = 'none';
+          unicoVal.textContent = '';
+        }
+      }
     }
 
     function cfgToggleSeo() {
@@ -3584,16 +3643,20 @@
       if (document.getElementById('chk-web').checked)    configItems.push(`Gestión de ${document.getElementById('num-web').value} página(s) web`);
       if (document.getElementById('chk-redes').checked) {
         const marcas = parseInt(document.getElementById('num-marcas')?.value) || 1;
-        const checked = [...document.querySelectorAll('#checks-redes .cfg-check-pill input:checked')].map(i => i.value);
-        if (marcas > 1 && checked.length > 0) {
-          const detalle = checked.map(val => {
-            const inputId = 'cuentas-' + val.replace(/[^a-z]/gi,'').toLowerCase();
-            const n = parseInt(document.getElementById(inputId)?.value) || marcas;
-            return `${val} ×${n}`;
-          });
-          configItems.push(`Redes sociales: ${detalle.join(' | ')} (${marcas} marcas)`);
+        const activas = cfgGetRedesActivas();
+        if (marcas > 1 && activas.length > 0) {
+          const porMarcaDetalle = [];
+          for (let m = 1; m <= marcas; m++) {
+            const redesM = [];
+            document.querySelectorAll(`.red-marca-input[data-marca="${m}"]`).forEach(inp => {
+              const n = parseInt(inp.value) || 0;
+              if (n > 0) redesM.push(`${inp.dataset.red} ×${n}`);
+            });
+            if (redesM.length > 0) porMarcaDetalle.push(`Marca ${m}: ${redesM.join(', ')}`);
+          }
+          configItems.push(`Redes sociales (${marcas} marcas): ${porMarcaDetalle.length ? porMarcaDetalle.join(' | ') : activas.join(', ')}`);
         } else {
-          configItems.push(`Redes sociales: ${checked.length > 0 ? checked.join(', ') : 'sin especificar'}`);
+          configItems.push(`Redes sociales: ${activas.length > 0 ? activas.join(', ') : 'sin especificar'}`);
         }
       }
       if (document.getElementById('chk-diseno').checked) {
@@ -3638,6 +3701,7 @@
 
       const precioBaseEl  = document.getElementById('cfg-precio-base').textContent;
       const precioTotalEl = document.getElementById('cfg-precio-total').textContent;
+      const precioUnicoEl = document.getElementById('cfg-precio-unico')?.textContent?.trim() || '';
       const precioBase    = precioBaseEl.replace(/[$,a-zA-Z\s]/g,'') || 'A cotizar';
       const precioTotal   = precioTotalEl.replace(/[$,a-zA-Z\s]/g,'') || 'A cotizar';
 
@@ -3682,6 +3746,7 @@ ${mostrarPrecios ? `<tr><td style="padding:20px 32px 0;">
   <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #2a2a2a;border-radius:10px;overflow:hidden;background:#111;">
     <tr style="background:#161616;"><td style="padding:10px 14px;color:#888;font-size:13px;">Precio individual estimado</td><td style="padding:10px 14px;color:#888;font-size:14px;text-decoration:line-through;">$${precioBaseNum.toLocaleString('es-MX')}/mes</td></tr>
     <tr style="background:#111;"><td style="padding:12px 14px;color:#70DDD8;font-size:13px;font-weight:600;">Precio de paquete</td><td style="padding:12px 14px;color:#EF5085;font-size:18px;font-weight:800;">$${precioTotalNum.toLocaleString('es-MX')}/mes</td></tr>
+    ${precioUnicoEl ? `<tr style="background:#161616;"><td style="padding:10px 14px;color:#70DDD8;font-size:13px;">Servicios adicionales (pago único)</td><td style="padding:10px 14px;color:#fff;font-size:14px;font-weight:700;">${precioUnicoEl}</td></tr>` : ''}
   </table>
 </td></tr>` : ''}
 ${mensaje ? `<tr><td style="padding:20px 32px 0;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#70DDD8;margin-bottom:10px;">Comentarios</div><div style="background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:14px 16px;color:#ccc;font-size:14px;line-height:1.6;">${mensaje}</div></td></tr>` : ''}
