@@ -33,6 +33,25 @@
 
         .main-container, #no-sorteo, #sorteo-terminado { display: none; }
 
+        /* Barra de bienvenida para usuario recordado en Sorteos */
+        .user-memory-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            padding: 12px 18px; margin: 0 auto 18px; text-align: left;
+            border-radius: 18px;
+        }
+        .user-memory-bar[hidden] { display: none; }
+        .user-memory-copy strong { display: block; font-size: 14.5px; color: #fff; }
+        .user-memory-copy small { display: block; font-size: 12px; color: var(--orb-soft); margin-top: 2px; }
+        .user-memory-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-memory-btn {
+            padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            border: 1px solid rgba(112,221,216,.45); background: rgba(112,221,216,.12); color: #d6f8f7;
+            transition: background .2s, border-color .2s, color .2s;
+        }
+        .user-memory-btn:hover { background: var(--orb-cyan); color: #06142a; border-color: #fff; }
+        .user-memory-btn.ghost { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.05); color: #b9cde2; }
+        .user-memory-btn.ghost:hover { border-color: var(--orb-rose); color: #fff; background: rgba(239,80,133,.18); }
+
         .state-pod {
             padding: 28px 24px;
             margin: 18px 0 24px;
@@ -245,6 +264,17 @@
         <p style="color:var(--orb-soft)">Sincronizando fechas del sorteo con Google Sheets…</p>
     </div>
 
+    <section id="user-memory-bar" class="orb-pod cyan user-memory-bar" hidden aria-label="Usuario recordado">
+        <div class="user-memory-copy">
+            <strong id="user-memory-greeting">¡Hola de nuevo!</strong>
+            <small id="user-memory-sub">Tu usuario de Twitch se recuerda automáticamente en este navegador para consultar tus tickets.</small>
+        </div>
+        <div class="user-memory-actions">
+            <button type="button" class="user-memory-btn" id="user-memory-check">Ver mis tickets ↓</button>
+            <button type="button" class="user-memory-btn ghost" id="user-memory-forget">Cambiar usuario</button>
+        </div>
+    </section>
+
     <section id="no-sorteo" class="orb-pod state-pod">
         <h2>Aún no hay un sorteo activo</h2>
         <p>Los avisos de nuevos sorteos se anuncian en vivo en <a href="https://twitch.tv/alexdom104" target="_blank" rel="noopener" class="twitch-link">twitch.tv/alexdom104</a> y en el servidor oficial de <a href="https://discord.gg/mQMZhHz2SG" target="_blank" rel="noopener" class="twitch-link">Discord</a>.</p>
@@ -421,19 +451,72 @@
         ? ALEXDOM_STREAMS.liveConfig.raffleScriptUrl
         : 'https://script.google.com/macros/s/AKfycbzego9LHriTVIDVYrvBgODWfrr6pRc0VMbKbCQ-1GB4FYGXBrEa4_yDQRdmPc0qmd9_3Q/exec';
 
-    // Consulta pública de puntos acumulados por nick (GET ?action=consulta&nick=...)
-    document.getElementById('lookup-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const nick = document.getElementById('lookup-nick').value.trim().replace(/^@+/, '').toLowerCase();
+    // ── Memoria local del participante (recordar usuario en Sorteos) ──
+    const USER_PROFILE_KEY = 'alexdom_user_profile';
+    function getSavedUser() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(USER_PROFILE_KEY) || '{}') || {};
+            const nick = (parsed.nick || localStorage.getItem('alexdom_nick') || '').trim().replace(/^@+/, '').toLowerCase();
+            return nick ? { ...parsed, nick } : null;
+        } catch {
+            const nick = (localStorage.getItem('alexdom_nick') || '').trim().replace(/^@+/, '').toLowerCase();
+            return nick ? { nick } : null;
+        }
+    }
+
+    function saveRememberedUser(nick, extra = {}) {
+        const clean = String(nick || '').trim().replace(/^@+/, '').toLowerCase();
+        if (!/^[a-z0-9_]{1,25}$/.test(clean)) return;
+        const prev = getSavedUser() || {};
+        const next = {
+            ...prev,
+            ...extra,
+            nick: clean,
+            visits: (prev.nick === clean ? (prev.visits || 0) : 0) + (extra._bumpVisit ? 1 : 0),
+            lastVisit: new Date().toISOString()
+        };
+        delete next._bumpVisit;
+        try {
+            localStorage.setItem('alexdom_nick', clean);
+            localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(next));
+        } catch {}
+        renderRememberedUser(next);
+    }
+
+    function renderRememberedUser(profile) {
+        const bar = document.getElementById('user-memory-bar');
+        const greet = document.getElementById('user-memory-greeting');
+        const sub = document.getElementById('user-memory-sub');
+        const lookupInput = document.getElementById('lookup-nick');
+        const formInput = document.getElementById('twitchNick');
+        if (!bar) return;
+        if (!profile || !profile.nick) {
+            bar.hidden = true;
+            return;
+        }
+        bar.hidden = false;
+        greet.textContent = '👋 ¡Hola de nuevo, @' + profile.nick + '!';
+        if (profile.lastSummary) {
+            sub.textContent = 'Último saldo verificado: ' + profile.lastSummary + ' · Guardado en este navegador.';
+        } else {
+            sub.textContent = 'Tu usuario de Twitch se recuerda automáticamente para agilizar tus sorteos y consultas.';
+        }
+        if (lookupInput && !lookupInput.value) lookupInput.value = profile.nick;
+        if (formInput && !formInput.value && !formInput.disabled) formInput.value = profile.nick;
+    }
+
+    async function runTicketLookup(nickRaw, { silent = false } = {}) {
+        const nick = String(nickRaw || '').trim().replace(/^@+/, '').toLowerCase();
         const box = document.getElementById('lookup-result');
         const btn = document.getElementById('lookup-btn');
         if (!/^[a-z0-9_]{1,25}$/.test(nick)) {
-            box.innerHTML = '<div class="lookup-msg">Escribe un nick válido de Twitch sin @ (solo letras, números y _).</div>';
+            if (!silent) box.innerHTML = '<div class="lookup-msg">Escribe un nick válido de Twitch sin @ (solo letras, números y _).</div>';
             return;
         }
+        saveRememberedUser(nick);
         btn.disabled = true;
         btn.textContent = 'Consultando…';
-        box.innerHTML = '<div class="lookup-msg">Consultando Google Sheets…</div>';
+        if (!silent) box.innerHTML = '<div class="lookup-msg">Consultando Google Sheets…</div>';
         try {
             const res = await fetch(scriptURL + '?action=consulta&nick=' + encodeURIComponent(nick), { signal: AbortSignal.timeout(12000) });
             const info = await res.json();
@@ -443,6 +526,8 @@
             } else if (!info.encontrado) {
                 box.innerHTML = '<div class="lookup-msg">No hay registros todavía para <strong>@' + nick + '</strong> en el periodo actual. Participa en el sorteo activo o canjea <code>!ticket</code> en directo.</div>';
             } else {
+                const summary = info.puntosTotales + ' pts totales (' + info.puntosWeb + ' web + ' + info.ticketsDirecto + ' !tickets)';
+                saveRememberedUser(nick, { lastSummary: summary });
                 box.innerHTML =
                     '<div class="lookup-msg">Resumen verificado para <strong>@' + info.nick + '</strong> (' + (info.directosContados || 0) + ' directo(s) sumados):</div>' +
                     '<div class="lookup-orbs">' +
@@ -452,12 +537,43 @@
                     '</div>';
             }
         } catch {
-            box.innerHTML = '<div class="lookup-msg">No se pudo conectar en este momento. Intenta nuevamente en unos segundos.</div>';
+            if (!silent) box.innerHTML = '<div class="lookup-msg">No se pudo conectar en este momento. Intenta nuevamente en unos segundos.</div>';
         } finally {
             btn.disabled = false;
             btn.textContent = 'Consultar mis puntos';
         }
+    }
+
+    // Consulta pública de puntos acumulados por nick (GET ?action=consulta&nick=...)
+    document.getElementById('lookup-form').addEventListener('submit', e => {
+        e.preventDefault();
+        runTicketLookup(document.getElementById('lookup-nick').value);
     });
+
+    document.getElementById('user-memory-check').addEventListener('click', () => {
+        const u = getSavedUser();
+        document.getElementById('lookup-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (u?.nick) runTicketLookup(u.nick);
+    });
+
+    document.getElementById('user-memory-forget').addEventListener('click', () => {
+        try {
+            localStorage.removeItem('alexdom_nick');
+            localStorage.removeItem(USER_PROFILE_KEY);
+        } catch {}
+        document.getElementById('lookup-nick').value = '';
+        document.getElementById('lookup-result').replaceChildren();
+        const formInput = document.getElementById('twitchNick');
+        if (formInput && !formInput.disabled) formInput.value = '';
+        renderRememberedUser(null);
+    });
+
+    // Restaurar usuario recordado automáticamente al entrar a Sorteos
+    const initialUser = getSavedUser();
+    if (initialUser?.nick) {
+        saveRememberedUser(initialUser.nick, { _bumpVisit: true });
+        runTicketLookup(initialUser.nick, { silent: true });
+    }
 
     function renderPublicWinners(list) {
         const pod = document.getElementById('winners-pod');
@@ -676,7 +792,7 @@
             return;
         }
 
-        localStorage.setItem('alexdom_nick', nick);
+        saveRememberedUser(nick);
         const btn = document.getElementById('mainSubmit');
         btn.disabled = true;
         btn.innerText = 'ENVIANDO…';

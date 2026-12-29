@@ -288,8 +288,53 @@ body:has(.btn-flotante) #aviso-precios { bottom: 250px; }
 .ad-dock-extra {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex: none;
+}
+
+.ad-vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ad-vol-slider {
+  --vol-pct: 65%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 54px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #70ddd8 0%, #ef5085 var(--vol-pct), rgba(255, 255, 255, 0.16) var(--vol-pct));
+  outline: none;
+  cursor: pointer;
+}
+
+.ad-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid #70ddd8;
+  box-shadow: 0 0 8px rgba(112, 221, 216, 0.8);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.ad-vol-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.22);
+}
+
+.ad-vol-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid #70ddd8;
+  box-shadow: 0 0 8px rgba(112, 221, 216, 0.8);
+  cursor: pointer;
 }
 
 .ad-dock-mini-btn {
@@ -381,7 +426,8 @@ body:has(.btn-flotante) #aviso-precios { bottom: 250px; }
 @media (max-width: 420px) {
   .ad-dock-shell { padding: 8px 10px 7px; gap: 6px; }
   .ad-dock-controls { gap: 3px; }
-  .ad-dock-time { min-width: 58px; font-size: 10px; }
+  .ad-dock-time { min-width: 54px; font-size: 10px; }
+  .ad-vol-slider { width: 42px; }
 }
 
 @media (max-height: 640px) and (max-width: 720px) {

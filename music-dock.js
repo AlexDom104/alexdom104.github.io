@@ -253,23 +253,33 @@
   if (!tracks.length) return;
 
   const byYoutube = new Map(tracks.map((t, idx) => [t.youtube, idx]));
-  const STORAGE_KEY = 'alexdom_dock_state';
-  const savedState = (() => {
-    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { return {}; }
+  const SESSION_KEY = 'alexdom_dock_state';
+  const PREFS_KEY = 'alexdom_dock_prefs';
+  const savedSession = (() => {
+    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}') || {}; } catch { return {}; }
+  })();
+  const savedPrefs = (() => {
+    try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch { return {}; }
   })();
 
-  let index = byYoutube.has(savedState.youtube) ? byYoutube.get(savedState.youtube) : 0;
-  let resumeSeconds = Number(savedState.time) > 0 ? Number(savedState.time) : 0;
-  let shuffle = !!savedState.shuffle;
+  // En cada nueva visita elige una canción aleatoria; dentro de la misma sesión continúa la pista actual.
+  const hasSessionTrack = byYoutube.has(savedSession.youtube);
+  let index = hasSessionTrack ? byYoutube.get(savedSession.youtube) : Math.floor(Math.random() * tracks.length);
+  let resumeSeconds = hasSessionTrack && Number(savedSession.time) > 0 ? Number(savedSession.time) : 0;
+  let userPaused = !!savedSession.userPaused;
+  let shuffle = typeof savedPrefs.shuffle === 'boolean' ? savedPrefs.shuffle : true;
+  let volume = Number.isFinite(Number(savedPrefs.volume)) ? Math.max(0, Math.min(100, Number(savedPrefs.volume))) : 65;
+  let muted = !!savedPrefs.muted;
   let player = null;
   let apiLoading = false;
   let playerReady = false;
   let isPlaying = false;
-  let pendingPlay = false;
+  let pendingPlay = !userPaused;
   let pendingVideoId = '';
   let consecutiveErrors = 0;
   let progressTimer = 0;
-  let statusNote = '';
+  let statusNote = userPaused ? '' : 'Música aleatoria lista · toca o pulsa ▶';
+  let unlockAttached = false;
 
   const fmtTime = sec => {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -282,7 +292,10 @@
   const dock = document.createElement('aside');
   dock.id = 'ad-music-dock';
   dock.setAttribute('aria-label', 'Reproductor de música de AlexDom104');
-  if (matchMedia('(max-width: 720px), (max-height: 520px)').matches) dock.classList.add('collapsed');
+  const startCollapsed = typeof savedPrefs.collapsed === 'boolean'
+    ? savedPrefs.collapsed
+    : matchMedia('(max-width: 720px), (max-height: 520px)').matches;
+  if (startCollapsed) dock.classList.add('collapsed');
 
   dock.innerHTML =
     '<div class="ad-yt-drawer" aria-hidden="true"><div id="ad-yt-slot"></div></div>' +
@@ -309,7 +322,11 @@
         '</div>' +
         '<span class="ad-dock-time" id="ad-time">0:00 / 0:00</span>' +
         '<div class="ad-dock-extra">' +
-          '<button type="button" class="ad-dock-mini-btn" id="ad-shuffle" aria-pressed="false" title="Reproducción aleatoria" aria-label="Reproducción aleatoria">🔀</button>' +
+          '<div class="ad-vol-wrap">' +
+            '<button type="button" class="ad-dock-mini-btn" id="ad-mute" title="Silenciar o activar sonido" aria-label="Silenciar o activar sonido">🔊</button>' +
+            '<input type="range" class="ad-vol-slider" id="ad-vol" min="0" max="100" step="1" aria-label="Volumen">' +
+          '</div>' +
+          '<button type="button" class="ad-dock-mini-btn" id="ad-shuffle" aria-pressed="true" title="Reproducción aleatoria" aria-label="Reproducción aleatoria">🔀</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -325,7 +342,41 @@
   const timeEl = $d('ad-time');
   const progEl = $d('ad-progress');
   const shuffleBtn = $d('ad-shuffle');
+  const muteBtn = $d('ad-mute');
+  const volSlider = $d('ad-vol');
   const collapseBtn = $d('ad-collapse');
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        volume,
+        muted,
+        shuffle,
+        collapsed: dock.classList.contains('collapsed')
+      }));
+    } catch {}
+  }
+
+  function applyVolumeUI() {
+    const eff = muted ? 0 : volume;
+    volSlider.value = String(eff);
+    volSlider.style.setProperty('--vol-pct', eff + '%');
+    muteBtn.textContent = eff === 0 ? '🔇' : eff <= 50 ? '🔉' : '🔊';
+    muteBtn.setAttribute('aria-pressed', String(muted || eff === 0));
+    muteBtn.title = (muted || eff === 0) ? 'Activar sonido' : 'Silenciar (' + eff + '%)';
+  }
+
+  function applyVolumeToPlayer() {
+    if (!playerReady || !player) return;
+    try {
+      if (muted || volume === 0) {
+        player.mute();
+      } else {
+        player.unMute();
+        player.setVolume(volume);
+      }
+    } catch {}
+  }
 
   function updateCollapseIcon() {
     const min = dock.classList.contains('collapsed');
@@ -362,10 +413,10 @@
       const curTime = typeof timeSec === 'number'
         ? timeSec
         : (playerReady && player && typeof player.getCurrentTime === 'function' ? Math.floor(player.getCurrentTime() || 0) : resumeSeconds);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
         youtube: tracks[index].youtube,
         time: curTime,
-        shuffle
+        userPaused
       }));
     } catch {}
   }
@@ -472,19 +523,25 @@
         onReady() {
           playerReady = true;
           dock.classList.remove('buffering');
+          applyVolumeToPlayer();
           if (pendingVideoId) {
             const vid = pendingVideoId;
             pendingVideoId = '';
             pendingPlay = false;
             resumeSeconds = 0;
             player.loadVideoById({ videoId: vid, suggestedQuality: 'small' });
-          } else if (pendingPlay) {
+          } else if (pendingPlay && !userPaused) {
             pendingPlay = false;
             if (resumeSeconds > 2) {
               player.seekTo(resumeSeconds, true);
               resumeSeconds = 0;
             }
             player.playVideo();
+            // Si el navegador bloqueó el autoplay con sonido antes del primer gesto,
+            // desbloquear automáticamente en el primer toque/clic del usuario en cualquier parte.
+            setTimeout(() => {
+              if (!isPlaying && !userPaused) attachAutoplayUnlock();
+            }, 900);
           } else if (resumeSeconds > 2) {
             player.cueVideoById({ videoId: tracks[index].youtube, startSeconds: resumeSeconds, suggestedQuality: 'small' });
           }
@@ -584,9 +641,31 @@
     playTrackAt(index + dir, forcePlay);
   }
 
+  function attachAutoplayUnlock() {
+    if (unlockAttached || isPlaying || userPaused) return;
+    unlockAttached = true;
+    const unlock = e => {
+      unlockAttached = false;
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+      if (isPlaying || userPaused) return;
+      if (e.target && e.target.closest && e.target.closest('#ad-play, #ad-mute')) return;
+      ensureYouTubeAPI();
+      if (playerReady && player) {
+        applyVolumeToPlayer();
+        player.playVideo();
+      } else {
+        pendingPlay = true;
+      }
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+  }
+
   function togglePlay() {
     ensureYouTubeAPI();
     if (!playerReady || !player) {
+      userPaused = false;
       pendingPlay = true;
       dock.classList.add('buffering');
       statusNote = 'Iniciando reproductor…';
@@ -594,8 +673,13 @@
       return;
     }
     if (isPlaying) {
+      userPaused = true;
+      statusNote = '';
+      saveState();
       player.pauseVideo();
     } else {
+      userPaused = false;
+      applyVolumeToPlayer();
       dock.classList.add('buffering');
       statusNote = 'Reproduciendo…';
       renderMeta();
@@ -604,8 +688,10 @@
   }
 
   function pausePlayback() {
+    userPaused = true;
     pendingPlay = false;
     pendingVideoId = '';
+    saveState();
     if (playerReady && player && isPlaying) {
       player.pauseVideo();
     }
@@ -613,9 +699,11 @@
 
   function playByYoutube(youtube) {
     if (!youtube) return false;
+    userPaused = false;
     const found = byYoutube.get(youtube);
     if (found === undefined) return false;
     if (found === index && playerReady && player) {
+      applyVolumeToPlayer();
       if (!isPlaying) player.playVideo();
       return true;
     }
@@ -640,13 +728,35 @@
   shuffleBtn.onclick = () => {
     shuffle = !shuffle;
     shuffleBtn.setAttribute('aria-pressed', String(shuffle));
-    saveState();
+    savePrefs();
   };
-  window.addEventListener('pagehide', () => saveState());
+
+  muteBtn.onclick = () => {
+    if (muted || volume === 0) {
+      muted = false;
+      if (volume === 0) volume = 65;
+    } else {
+      muted = true;
+    }
+    applyVolumeUI();
+    applyVolumeToPlayer();
+    savePrefs();
+  };
+
+  volSlider.oninput = () => {
+    volume = Math.max(0, Math.min(100, Number(volSlider.value)));
+    muted = volume === 0;
+    applyVolumeUI();
+    applyVolumeToPlayer();
+    savePrefs();
+  };
+
+  window.addEventListener('pagehide', () => { saveState(); savePrefs(); });
 
   collapseBtn.onclick = () => {
     dock.classList.toggle('collapsed');
     updateCollapseIcon();
+    savePrefs();
   };
 
   $d('ad-cover-btn').onclick = () => {
@@ -713,11 +823,13 @@
     getState: () => ({ youtube: tracks[index].youtube, playing: isPlaying, title: tracks[index].title, album: tracks[index].album })
   };
 
+  applyVolumeUI();
   updateCollapseIcon();
   renderMeta();
+  if (!userPaused) attachAutoplayUnlock();
 
   // Precalentar la API oficial de YouTube y las curvas de graves del álbum actual cuanto antes
-  // (sin reproducir audio) para que el primer clic en ▶ arranque de inmediato.
+  // para arrancar reproducción aleatoria de inmediato (o en el primer gesto si el navegador la pausa).
   setTimeout(ensureYouTubeAPI, 60);
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 220));
   idle(() => BeatEngine.preloadAlbum(tracks[index].albumIdx));
