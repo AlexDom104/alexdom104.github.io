@@ -87,18 +87,19 @@ const StreamsOrbs = (() => {
     ctx.drawImage(bg, 0, 0, w, h);
 
     const isPro = document.body?.dataset?.zone === 'pro';
+    const bKick = window.AlexDomBeat?.playing ? (window.AlexDomBeat.kick || 0) : 0;
 
-    // Anillos orbitales de fondo con paralaje suave
+    // Anillos orbitales de fondo con paralaje suave y latido musical
     const cx = w * 0.5 + smouse[0] * 26;
     const cy = h * 0.24 + smouse[1] * 18;
     ctx.save();
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 0.85 + bKick * 0.45;
     for (let i = 0; i < 4; i++) {
-      const rx = w * (0.22 + i * 0.18);
-      const ry = h * (0.16 + i * 0.14);
+      const rx = w * (0.22 + i * 0.18) * (1 + bKick * 0.025);
+      const ry = h * (0.16 + i * 0.14) * (1 + bKick * 0.025);
       ctx.strokeStyle = isPro
-        ? (i % 2 ? 'rgba(168,236,255,0.055)' : 'rgba(112,221,216,0.085)')
-        : (i % 2 ? 'rgba(112,221,216,0.06)' : 'rgba(239,80,133,0.075)');
+        ? (i % 2 ? `rgba(168,236,255,${0.055 + bKick * 0.06})` : `rgba(112,221,216,${0.085 + bKick * 0.08})`)
+        : (i % 2 ? `rgba(112,221,216,${0.06 + bKick * 0.06})` : `rgba(239,80,133,${0.075 + bKick * 0.09})`);
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, (i - 1.5) * 0.08, 0, Math.PI * 2);
       ctx.stroke();
@@ -167,11 +168,12 @@ const StreamsOrbs = (() => {
         const u = 1 - t;
         const px = u ** 3 * x0 + 3 * u * u * t * ax + 3 * t * t * u * bx + t ** 3 * x1;
         const py = u ** 3 * y0 + 3 * u * u * t * ay + 3 * t * t * u * by + t ** 3 * y1;
+        const bKick = window.AlexDomBeat?.playing ? (window.AlexDomBeat.kick || 0) : 0;
         ctx.fillStyle = '#fff';
         ctx.shadowColor = isPro ? '#70ddd8' : '#ef5085';
-        ctx.shadowBlur = 9;
+        ctx.shadowBlur = 9 + bKick * 9;
         ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.2 + bKick * 1.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
       });

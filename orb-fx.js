@@ -188,8 +188,11 @@ const OrbFX = (() => {
     gl.enableVertexAttribArray(inst.posLoc);
     gl.vertexAttribPointer(inst.posLoc, 2, gl.FLOAT, false, 0, 0);
 
-    gl.uniform1f(inst.uTime, clock + inst.seed);
-    gl.uniform1f(inst.uHover, inst.hover);
+    const beat = (typeof window !== 'undefined' && window.AlexDomBeat?.playing) ? window.AlexDomBeat : null;
+    const bKick = beat ? (beat.kick || 0) : 0;
+    const bEnergy = beat ? (beat.energy || 0) : 0;
+    gl.uniform1f(inst.uTime, clock + inst.seed + bEnergy * 0.24);
+    gl.uniform1f(inst.uHover, Math.min(1.48, inst.hover + bKick * 0.8));
     gl.uniform2f(inst.uPointer, mouse[0] || 0, mouse[1] || 0);
     if (inst.isRose) {
       gl.uniform3f(inst.uPrimary, 0.937, 0.314, 0.522); // #EF5085

@@ -7,61 +7,41 @@
   --dock-navy: #0a315b;
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  translate: 0 0;
   z-index: 950;
   width: min(356px, calc(100vw - 24px));
   font: 13.5px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
   color: #fff;
-  transition: left 0.34s cubic-bezier(.32, .72, 0, 1), right 0.34s cubic-bezier(.32, .72, 0, 1), bottom 0.3s ease, width 0.3s ease;
+  transition: right 0.44s cubic-bezier(.22, 1, .36, 1), translate 0.44s cubic-bezier(.22, 1, .36, 1), bottom 0.3s ease, width 0.3s ease;
 }
 
-/* Cuando servicios.html está abierto dentro del mapa, el dock pasa a la esquina inferior izquierda
-   para no estorbar nunca los botones flotantes de WhatsApp y Cotizar. */
-body[data-viewer-page="servicios.html"] #ad-music-dock,
-body:has(.btn-flotante) #ad-music-dock {
-  right: auto;
-  left: 18px;
+/* Inicio (dos orbes): el reproductor se desliza suavemente abajo en el centro.
+   En cualquier otra escena u orbe, se desliza abajo a la derecha. */
+body:has(#world[data-scene="inicio"]) #ad-music-dock {
+  right: 50%;
+  translate: 50% 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+body:has(#world[data-scene="inicio"]) #hint {
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Cajón del reproductor oficial de YouTube (renderizado 240x135 fuera de pantalla al estar cerrado
-   para que Chromium no pinte un recuadro de composición GPU y YouTube API reproduzca sin cortes) */
+/* En servicios.html el dock queda a la derecha y los botones flotantes suben para no taparse */
+body:has(.btn-flotante) .btn-flotante { bottom: 132px; }
+body:has(.btn-flotante) .btn-whatsapp { bottom: 190px; }
+body:has(.btn-flotante) #aviso-precios { bottom: 250px; }
+
+/* El audio se reproduce con el iframe oficial de YouTube fuera de pantalla: solo se escucha, no se muestra video. */
 .ad-yt-drawer {
   position: fixed;
   left: -9999px;
   top: 0;
   width: 240px;
   height: 135px;
-  border-radius: 16px;
   overflow: hidden;
-  background: #060b18;
-  border: 1px solid rgba(239, 80, 133, 0.45);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72), 0 0 28px rgba(239, 80, 133, 0.18);
   opacity: 0;
   pointer-events: none;
-}
-
-#ad-music-dock.video-open .ad-yt-drawer {
-  position: absolute;
-  left: auto;
-  top: auto;
-  right: 0;
-  bottom: calc(100% + 10px);
-  width: 100%;
-  height: 196px;
-  opacity: 1;
-  pointer-events: auto;
-  animation: ad-drawer-in 0.24s cubic-bezier(.32, .72, 0, 1);
-}
-
-body[data-viewer-page="servicios.html"] #ad-music-dock.video-open .ad-yt-drawer,
-body:has(.btn-flotante) #ad-music-dock.video-open .ad-yt-drawer {
-  right: auto;
-  left: 0;
-}
-
-@keyframes ad-drawer-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: none; }
 }
 
 .ad-yt-drawer iframe {
@@ -376,21 +356,41 @@ body:has(.btn-flotante) #ad-music-dock.video-open .ad-yt-drawer {
   font-size: 12.5px;
 }
 
-/* Móvil: respeta espacio inferior del botón Paso 2 en #folio */
+/* Móvil y pantallas compactas: respeta safe-area, #scene-next en #folio y modo apaisado */
 @media (max-width: 720px) {
   #ad-music-dock {
     right: 12px;
-    bottom: 12px;
-    width: min(334px, calc(100vw - 24px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: min(334px, calc(100vw - 20px));
   }
-  body[data-viewer-page="servicios.html"] #ad-music-dock,
-  body:has(.btn-flotante) #ad-music-dock {
-    left: 12px;
-    bottom: 12px;
+  body:has(#world[data-scene="inicio"]) #ad-music-dock {
+    right: 50%;
+    translate: 50% 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
+  body:has(.btn-flotante) .btn-flotante { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.btn-flotante) .btn-whatsapp { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.btn-flotante) #aviso-precios { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); }
+  body:has(#world[data-scene="inicio"]) #hint { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  body:has(#world[data-scene="inicio"]):has(#ad-music-dock:not(.collapsed)) #hint { bottom: calc(114px + env(safe-area-inset-bottom, 0px)); }
   body:has(#world[data-scene=folio]):not(:has(#viewer[open])) #ad-music-dock {
-    bottom: 58px;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+@media (max-width: 420px) {
+  .ad-dock-shell { padding: 8px 10px 7px; gap: 6px; }
+  .ad-dock-controls { gap: 3px; }
+  .ad-dock-time { min-width: 58px; font-size: 10px; }
+}
+
+@media (max-height: 640px) and (max-width: 720px) {
+  body:has(#world[data-scene="inicio"]) #hint { display: none; }
+}
+
+@media (max-height: 520px) {
+  #ad-music-dock { bottom: 8px; right: 10px; }
+  body:has(#world[data-scene="inicio"]) #ad-music-dock { bottom: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

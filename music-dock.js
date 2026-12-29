@@ -2,6 +2,94 @@
 // Reproductor musical flotante inferior derecho — AlexDom104
 // Utiliza exclusivamente la API oficial de YouTube IFrame Player sobre el catálogo verificado (catalogo.js).
 (() => {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rootStyle = document.documentElement.style;
+
+  // Motor ligero de pulso rítmico sincronizado con la reproducción activa (compartido entre portal e iframes).
+  const BeatEngine = (() => {
+    let active = false;
+    let bpm = 114;
+    let baseTime = 0;
+    let syncStamp = 0;
+    let kick = 0;
+    let energy = 0;
+    let raf = 0;
+    let getRealTime = null;
+
+    function bpmFromId(id) {
+      let h = 0;
+      const s = String(id || 'alexdom');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return 104 + (h % 21); // 104–124 BPM característico por pista
+    }
+
+    function publish() {
+      window.AlexDomBeat = { playing: active, kick, energy, bpm };
+      rootStyle.setProperty('--beat-kick', kick.toFixed(3));
+      rootStyle.setProperty('--beat-energy', energy.toFixed(3));
+    }
+
+    function step() {
+      raf = 0;
+      if (reducedMotion.matches || document.hidden) {
+        kick = 0; energy = 0;
+        publish();
+        return;
+      }
+      if (active) {
+        const now = performance.now();
+        let t = baseTime + (now - syncStamp) / 1000;
+        if (typeof getRealTime === 'function') {
+          const rt = getRealTime();
+          if (Number.isFinite(rt) && rt > 0) {
+            baseTime = rt;
+            syncStamp = now;
+            t = rt;
+          }
+        }
+        const phase = t * (bpm / 60) * Math.PI;
+        const targetKick = Math.pow(Math.abs(Math.sin(phase)), 6);
+        const targetEnergy = 0.5 + 0.5 * Math.sin(phase * 0.5);
+        kick += (targetKick - kick) * (targetKick > kick ? 0.46 : 0.15);
+        energy += (targetEnergy - energy) * 0.14;
+        publish();
+        raf = requestAnimationFrame(step);
+      } else if (kick > 0.004 || energy > 0.004) {
+        kick *= 0.82;
+        energy *= 0.82;
+        if (kick < 0.004) kick = 0;
+        if (energy < 0.004) energy = 0;
+        publish();
+        raf = requestAnimationFrame(step);
+      } else {
+        kick = 0; energy = 0;
+        publish();
+      }
+    }
+
+    function setState(playing, youtubeId, currentTimeSec, timeProvider) {
+      active = !!playing && !reducedMotion.matches;
+      if (youtubeId) bpm = bpmFromId(youtubeId);
+      if (Number.isFinite(currentTimeSec)) {
+        baseTime = currentTimeSec;
+        syncStamp = performance.now();
+      }
+      if (timeProvider !== undefined) getRealTime = timeProvider;
+      document.body.classList.toggle('music-playing', active);
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) setState(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && active && !raf) raf = requestAnimationFrame(step);
+    });
+
+    publish();
+    return { setState, bpmFromId };
+  })();
+
   const isEmbeddedInPortal = window.self !== window.top;
 
   // Si cualquier página corre embebida dentro de #viewer del portal principal, delega al dock persistente del padre
@@ -11,6 +99,7 @@
     window.addEventListener('message', event => {
       if (event.data?.type === 'music-state') {
         lastState = { youtube: event.data.youtube || '', playing: !!event.data.playing };
+        BeatEngine.setState(lastState.playing, lastState.youtube, Number(event.data.time) || 0, null);
         window.dispatchEvent(new CustomEvent('alexdom-music-state', { detail: lastState }));
       }
     });
@@ -80,10 +169,10 @@
   const dock = document.createElement('aside');
   dock.id = 'ad-music-dock';
   dock.setAttribute('aria-label', 'Reproductor de música de AlexDom104');
-  if (matchMedia('(max-width: 720px)').matches) dock.classList.add('collapsed');
+  if (matchMedia('(max-width: 720px), (max-height: 520px)').matches) dock.classList.add('collapsed');
 
   dock.innerHTML =
-    '<div class="ad-yt-drawer" aria-label="Reproductor oficial de YouTube"><div id="ad-yt-slot"></div></div>' +
+    '<div class="ad-yt-drawer" aria-hidden="true"><div id="ad-yt-slot"></div></div>' +
     '<div class="ad-dock-shell">' +
       '<div class="ad-dock-top">' +
         '<button type="button" class="ad-dock-cover-btn" id="ad-cover-btn" title="Ir a Música / Ver portada">' +
@@ -108,7 +197,6 @@
         '<span class="ad-dock-time" id="ad-time">0:00 / 0:00</span>' +
         '<div class="ad-dock-extra">' +
           '<button type="button" class="ad-dock-mini-btn" id="ad-shuffle" aria-pressed="false" title="Reproducción aleatoria" aria-label="Reproducción aleatoria">🔀</button>' +
-          '<button type="button" class="ad-dock-mini-btn" id="ad-video" aria-pressed="false" title="Mostrar u ocultar video de YouTube" aria-label="Mostrar u ocultar video de YouTube">📺</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -124,7 +212,6 @@
   const timeEl = $d('ad-time');
   const progEl = $d('ad-progress');
   const shuffleBtn = $d('ad-shuffle');
-  const videoBtn = $d('ad-video');
   const collapseBtn = $d('ad-collapse');
 
   function updateCollapseIcon() {
@@ -136,7 +223,14 @@
 
   function broadcastState() {
     const t = tracks[index];
-    const detail = { youtube: t.youtube, playing: isPlaying, title: t.title, album: t.album };
+    const curSec = (playerReady && player && typeof player.getCurrentTime === 'function') ? (player.getCurrentTime() || 0) : 0;
+    BeatEngine.setState(
+      isPlaying,
+      t.youtube,
+      curSec,
+      () => (playerReady && player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0)
+    );
+    const detail = { youtube: t.youtube, playing: isPlaying, title: t.title, album: t.album, time: curSec };
     window.dispatchEvent(new CustomEvent('alexdom-music-state', { detail }));
     const frame = document.querySelector('#inside iframe');
     if (frame?.contentWindow) {
@@ -398,18 +492,8 @@
   };
   window.addEventListener('pagehide', () => saveState());
 
-  videoBtn.onclick = () => {
-    const open = dock.classList.toggle('video-open');
-    videoBtn.setAttribute('aria-pressed', String(open));
-    if (open) ensureYouTubeAPI();
-  };
-
   collapseBtn.onclick = () => {
     dock.classList.toggle('collapsed');
-    if (dock.classList.contains('collapsed')) {
-      dock.classList.remove('video-open');
-      videoBtn.setAttribute('aria-pressed', 'false');
-    }
     updateCollapseIcon();
   };
 
@@ -419,11 +503,7 @@
       updateCollapseIcon();
       return;
     }
-    if (typeof go === 'function' && !/musica\.html/i.test(location.pathname)) {
-      go('musica.html');
-    } else {
-      videoBtn.click();
-    }
+    if (typeof go === 'function' && !/musica\.html/i.test(location.pathname)) go('musica.html');
   };
 
   function seekFromEvent(clientX) {

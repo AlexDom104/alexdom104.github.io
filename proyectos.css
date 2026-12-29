@@ -183,6 +183,10 @@
 .study-top-orb strong{font-size:17px;font-weight:800;line-height:1.08;letter-spacing:-.025em;max-width:calc(var(--d)*.86);text-wrap:balance}
 .study-top-orb small{font-size:10.5px;color:rgb(var(--shine));letter-spacing:.01em;margin-top:3px;max-width:calc(var(--d)*.86);line-height:1.15;opacity:.92}
 @keyframes study-orb-land{from{opacity:.75;transform:translateY(-14px) scale(1.12)}to{opacity:1;transform:none}}
+body.music-playing .study-top-orb{
+ transform:scale(calc(1 + var(--beat-kick,0) * .05));
+ filter:brightness(calc(1 + var(--beat-kick,0) * .14));
+}
 .study-orb-stage+.lead{padding-top:clamp(12px,2vw,24px)}
 .study-seq{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #70ddd833;padding:24px 0 12px;margin-top:18px}
 .study-seq .seq-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
