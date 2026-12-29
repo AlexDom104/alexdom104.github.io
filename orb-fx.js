@@ -171,8 +171,8 @@ const OrbFX = (() => {
 
   function resizeOne(inst) {
     const rect = inst.node.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const px = Math.max(96, Math.min(340, Math.round((rect.width || 160) * dpr)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+    const px = Math.max(96, Math.min(260, Math.round((rect.width || 160) * dpr)));
     if (inst.canvas.width !== px || inst.canvas.height !== px) {
       inst.canvas.width = px;
       inst.canvas.height = px;
@@ -223,7 +223,11 @@ const OrbFX = (() => {
   }
 
   function step(clock, mouse) {
-    for (const inst of instances) renderOne(inst, clock, mouse);
+    if (document.hidden || !instances.length) return;
+    for (const inst of instances) {
+      if (!inst.node.isConnected) continue;
+      renderOne(inst, clock, mouse);
+    }
   }
 
   return { attach, clear, resize, step };

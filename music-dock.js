@@ -828,9 +828,15 @@
   renderMeta();
   if (!userPaused) attachAutoplayUnlock();
 
-  // Precalentar la API oficial de YouTube y las curvas de graves del álbum actual cuanto antes
-  // para arrancar reproducción aleatoria de inmediato (o en el primer gesto si el navegador la pausa).
-  setTimeout(ensureYouTubeAPI, 60);
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 220));
-  idle(() => BeatEngine.preloadAlbum(tracks[index].albumIdx));
+  // Precalentar la API oficial de YouTube y las curvas de graves después del render inicial
+  // para no competir con la carga visual de la página (o de inmediato si el usuario interactúa antes).
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 260));
+  const warmUp = () => {
+    idle(() => {
+      ensureYouTubeAPI();
+      BeatEngine.preloadAlbum(tracks[index].albumIdx);
+    });
+  };
+  if (document.readyState === 'complete') warmUp();
+  else window.addEventListener('load', warmUp, { once: true });
 })();
