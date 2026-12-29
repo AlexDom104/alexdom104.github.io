@@ -496,7 +496,19 @@ function openProject(id,box){
  const gallery='<div id="work" tabindex="-1">'+section('Piezas del proyecto','<nav class="filters" aria-label="Filtrar piezas">'+filters+'</nav><div class="pieces"></div>')+'</div>';
  const about=id!=='enfoque'?'':projectMethod(section)+section('Quién hace qué','<p>Al definir un puesto, separo las funciones de cada disciplina. Así podemos acordar prioridades, responsabilidades y recursos desde el inicio.</p>'+steps(...disciplines))+
  section('Trabajemos juntos','<p>Busco proyectos con objetivos claros y espacio para proponer soluciones. Me interesa combinar estrategia, diseño y herramientas digitales en un equipo que valore el trabajo y sus resultados.</p><p>AlexDom104 · @AlexDom104 · AlexDom104.Oficial · AlexDom104#0411</p>');
- box.innerHTML='<article class="study" data-project="'+id+'">'+journey+'<header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div>'+leadVisual+'</header>'+
+ const folioEntry=maps.folio[2].find(b=>b[1]===id);
+ const orbIcon=folioEntry?folioEntry[2]:'fx';
+ const orbTitle=folioEntry?folioEntry[0]:name;
+ const orbSub=folioEntry?(folioEntry[3]||''):'Proceso y colaboración';
+ const orbRose=['marca','tecnologia','ia'].includes(id);
+ const topOrb='<div class="study-orb-stage">'+
+  '<div class="study-top-orb'+(orbRose?' rose':'')+'" aria-hidden="true">'+
+   '<svg class="study-orb-ring" viewBox="0 0 200 200"><ellipse cx="100" cy="100" rx="92" ry="38" transform="rotate(-22 100 100)"/><ellipse class="ring-2" cx="100" cy="100" rx="84" ry="44" transform="rotate(24 100 100)"/><circle class="ring-dot" cx="185" cy="70" r="3.4"/></svg>'+
+   '<svg class="study-orb-ico" viewBox="0 0 24 24"><path d="'+icons[orbIcon]+'"/></svg>'+
+   '<strong>'+orbTitle+'</strong>'+(orbSub?'<small>'+orbSub+'</small>':'')+
+  '</div>'+
+ '</div>';
+ box.innerHTML='<article class="study" data-project="'+id+'">'+journey+topOrb+'<header class="lead"><div><small>'+date+'</small><h1>'+name+'</h1><h2>'+role+'</h2><p>'+intro+'</p>'+actions+'</div>'+leadVisual+'</header>'+
  (hasGallery?gallery:'')+'<div id="tasks" tabindex="-1">'+section(isPortfolioCase?'Mis actividades':'Cómo colaboro',activity)+'</div>'+(isPortfolioCase?results:about)+
  seqFooter+'</article>'+
  '<dialog id="detail" aria-labelledby="piece-title"><div class="light-tools"><span id="counter"></span><button id="enlarge">Ampliar +</button><button id="dismiss">Cerrar ×</button></div><div class="canvas"></div><div class="light-caption"><button id="previous" aria-label="Pieza anterior">‹</button><div aria-live="polite"><strong id="piece-title"></strong><span id="description"></span></div><button id="next" aria-label="Pieza siguiente">›</button></div></dialog>';

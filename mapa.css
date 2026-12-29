@@ -54,9 +54,15 @@ button:hover,a:hover{color:var(--c)}
 .node.core:after{border-style:dashed;animation:rotate 90s linear infinite}
 @keyframes rotate{to{rotate:360deg}}
 .paused *,.paused *:before,.paused *:after{animation-play-state:paused!important;transition:none!important}
-#viewer{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;background:#060c17ed;backdrop-filter:blur(20px);border:0;padding:0;color:white;overflow:hidden}
-#viewer[open]{display:grid;grid-template-rows:auto 1fr;animation:appear .32s ease-out}
-@keyframes appear{from{opacity:0;transform:scale(.97)}}
+#orb-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+#orb-fx-layer .orb-ghost,#orb-fx-layer .orb-flying{position:fixed;pointer-events:none;will-change:transform,opacity}
+#orb-fx-layer .orb-flying{box-shadow:0 0 4px 1px rgba(var(--shine),.95),0 0 38px rgba(var(--rgb),.55),0 0 90px rgba(var(--rgb),.3),inset 0 0 22px rgba(var(--rgb),.7)}
+#stars,#cv-bridge{transition:opacity .26s ease,transform .28s var(--ease-sheet)}
+#stars.dimmed-for-flight,#cv-bridge.dimmed-for-flight{opacity:.16;transform:scale(.95)}
+.node.orb-hidden-flight{opacity:0!important}
+#viewer{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;background:#050a14fa;backdrop-filter:blur(20px);border:0;padding:0;color:white;overflow:hidden}
+#viewer[open]{display:grid;grid-template-rows:auto 1fr;animation:appear .34s var(--ease-sheet)}
+@keyframes appear{from{opacity:0;transform:translateY(16px) scale(.985)}}
 #viewer::backdrop{background:#060b1488}
 .rail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 3%;background:#081221;border-bottom:1px solid var(--line)}
 .rail-center{display:flex;align-items:center;justify-content:center;gap:14px;min-width:0;flex:1}
