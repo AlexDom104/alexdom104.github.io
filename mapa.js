@@ -13,7 +13,8 @@ const icons={
  chart:'M3 3v18h18 M7 16v-4m5 4V8m5 8V4',
  code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
  pen:'M3 21l3-8L17 2l5 5-11 11z M14 5l5 5 M6 13l5 5',
- radio:'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 7q-5 5 0 10 M17 7q5 5 0 10 M4 4q-7 8 0 16M20 4q7 8 0 16'
+ radio:'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 7q-5 5 0 10 M17 7q5 5 0 10 M4 4q-7 8 0 16M20 4q7 8 0 16',
+ iw:'M4.6 9.3a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0 M8.4 16.4L12 8.4L15.6 16.2L19.6 8.4'
 };
 const maps={
  inicio:['Inicio','', [['CV','cv','cv','Alexis Pérez'],['Streams','streams','streams','AlexDom104']]],
@@ -22,7 +23,7 @@ const maps={
  streams:['Streams','inicio',[
   ['Canales','canales.html','streams','Directos y videos'],['Música','musica.html','music','23 lanzamientos'],['Sorteos','sorteos.html','ticket','!ticket y premios'],['Redes','redes.html','chat','Todos los enlaces']]],
  folio:['Portafolio','cv',[
-  ['Identidad','identidad','pen','Branding y diseño'],['Publicidad','anuncios','case','Campañas gráficas'],['620 AM','radio','radio','Ago 2022 – Ene 2024'],['GREMOL','gremol','chart','Ene 2024 – Feb 2025'],['UHA Global','uha','folder','Jul 2025 – Abr 2026'],['IW','iw','chat','3 Ago 2026 – Presente'],['AlexDom104','marca','streams','Ene 2022 – Presente'],['Tecnología','tecnologia','code','Web y código'],['IA creativa','ia','fx','Imagen, música e IA']]]
+  ['Identidad','identidad','pen','Branding y diseño'],['Publicidad','anuncios','case','Campañas gráficas'],['620 AM','radio','radio','Ago 2022 – Ene 2024'],['GREMOL','gremol','chart','Ene 2024 – Feb 2025'],['UHA Global','uha','folder','Jul 2025 – Abr 2026'],['IW','iw','iw','3 Ago 2026 – Presente'],['AlexDom104','marca','streams','Ene 2022 – Presente'],['Tecnología','tecnologia','code','Web y código'],['IA creativa','ia','fx','Imagen, música e IA']]]
 };
 const embedded={'canales.html':'Canales','musica.html':'Música','sorteos.html':'Sorteos','redes.html':'Redes','tickets.html':'Tickets','servicios.html':'Servicios'};
 const streamPages=['canales.html','musica.html','sorteos.html','redes.html'];
