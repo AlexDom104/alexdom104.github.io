@@ -62,7 +62,11 @@
   }
 
   function setSlide(index) {
+    const prevSlide = activeSlide;
     activeSlide = (index + slides.length) % slides.length;
+    if (prevSlide === 0 && activeSlide !== 0 && $('yt-stage-frame')?.querySelector('iframe')) {
+      renderVideoStage(false);
+    }
     renderStagePositions();
   }
 
@@ -103,6 +107,7 @@
     const frame = $('yt-stage-frame');
     if (!frame || !currentVideo) return;
     if (autoPlay) {
+      window.AlexDomMusicDock?.pause?.();
       const iframe = document.createElement('iframe');
       iframe.title = 'YouTube · ' + currentVideo.title;
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -142,7 +147,7 @@
       btn.onclick = e => {
         e.stopPropagation();
         currentVideo = vid;
-        renderVideoStage(true);
+        renderVideoStage(false);
       };
       strip.append(btn);
     });
@@ -157,6 +162,7 @@
       box.innerHTML = '<div style="padding:22px;text-align:center"><p style="color:#ccdded;margin:0 0 12px">Twitch requiere ejecutarse desde un dominio HTTP/HTTPS para incrustar el reproductor.</p><a class="sh-btn primary" href="https://twitch.tv/alexdom104" target="_blank" rel="noopener">Abrir Twitch ↗</a></div>';
       return;
     }
+    window.AlexDomMusicDock?.pause?.();
     twitchLoaded = true;
     kickLoaded = false;
     const iframe = document.createElement('iframe');
@@ -170,6 +176,7 @@
     e.stopPropagation();
     const box = $('stream-stage-frame');
     if (!box) return;
+    window.AlexDomMusicDock?.pause?.();
     kickLoaded = true;
     twitchLoaded = false;
     const iframe = document.createElement('iframe');
@@ -183,6 +190,7 @@
     e.stopPropagation();
     const box = $('music-stage-frame');
     if (!box || spotifyLoaded) return;
+    window.AlexDomMusicDock?.pause?.();
     spotifyLoaded = true;
     const iframe = document.createElement('iframe');
     iframe.title = 'Spotify · Álbum Podría de AlexDom104';
