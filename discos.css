@@ -264,6 +264,23 @@
 #shelf button:hover .sleeve::after{inset:-13px;border-color:#70ddd8aa;box-shadow:0 0 32px #70ddd844}
 #shelf button[aria-pressed="true"] .sleeve::after{inset:-12px;border:1.5px dashed #ef5085dd;box-shadow:0 0 38px #ef508566;animation:spin 32s linear infinite}
 
+/* Latido rítmico sincronizado en los círculos de álbumes y portada vinilo */
+body.music-playing #shelf .sleeve{
+  transform:scale(calc(1 + var(--beat-kick,0) * .055));
+  filter:brightness(calc(1 + var(--beat-energy,0) * .14));
+}
+body.music-playing #shelf button[aria-pressed="true"] .sleeve{
+  transform:scale(calc(1 + var(--beat-kick,0) * .085));
+  filter:brightness(calc(1 + var(--beat-energy,0) * .2 + var(--beat-kick,0) * .1));
+}
+body.music-playing #shelf button[aria-pressed="true"] .sleeve::after{
+  box-shadow:0 0 calc(28px + var(--beat-kick,0) * 42px) rgba(239,80,133,calc(.38 + var(--beat-kick,0) * .48));
+}
+body.music-playing .music #monitor .launch .artwork{
+  transform:scale(calc(1 + var(--beat-kick,0) * .065));
+  box-shadow:0 0 calc(26px + var(--beat-kick,0) * 38px) rgba(112,221,216,calc(.38 + var(--beat-kick,0) * .48)),0 14px 34px #0009;
+}
+
 /* Disco vinilo que se asoma desde el orbe */
 .sleeve::before{
   content:'';position:absolute;width:86%;height:86%;top:7%;left:7%;border-radius:50%;

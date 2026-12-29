@@ -5,26 +5,86 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const rootStyle = document.documentElement.style;
 
-  // Motor ligero de pulso rítmico sincronizado con la reproducción activa (compartido entre portal e iframes).
+  // Motor de pulso rítmico conectado a las curvas reales de graves e intensidad preanalizadas (beats/a*.json).
   const BeatEngine = (() => {
+    const albumCache = new Map();
+    const albumPending = new Map();
     let active = false;
     let bpm = 114;
+    let currentYt = '';
+    let currentAlbumIdx = -1;
+    let currentEnv = null; // { k: string, e: string, hz: number }
     let baseTime = 0;
+    let durationSec = 180;
     let syncStamp = 0;
+    let lastPlayerTime = -1;
     let kick = 0;
     let energy = 0;
     let raf = 0;
     let getRealTime = null;
+    let getRealDur = null;
+
+    function hexNorm(ch) {
+      const c = ch ? ch.charCodeAt(0) : 48;
+      if (c >= 48 && c <= 57) return (c - 48) / 15;
+      if (c >= 97 && c <= 102) return (c - 87) / 15;
+      return 0;
+    }
+
+    function loadAlbumBeats(aIdx, ytId) {
+      if (aIdx === undefined || aIdx === null || aIdx < 0 || location.protocol === 'file:') return;
+      if (albumCache.has(aIdx)) {
+        const data = albumCache.get(aIdx);
+        if (currentYt === ytId) {
+          const t = data?.tracks?.[ytId];
+          currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
+        }
+        return;
+      }
+      if (!albumPending.has(aIdx)) {
+        albumPending.set(
+          aIdx,
+          fetch('beats/a' + aIdx + '.json')
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null)
+            .then(data => {
+              albumCache.set(aIdx, data);
+              albumPending.delete(aIdx);
+              if (data && currentAlbumIdx === aIdx && currentYt) {
+                const t = data.tracks?.[currentYt];
+                currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
+              }
+              return data;
+            })
+        );
+      } else {
+        albumPending.get(aIdx).then(data => {
+          if (data && currentYt === ytId) {
+            const t = data.tracks?.[ytId];
+            currentEnv = t ? { k: t.k, e: t.e, hz: data.hz || 10 } : null;
+          }
+        });
+      }
+    }
 
     function bpmFromId(id) {
       let h = 0;
       const s = String(id || 'alexdom');
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-      return 104 + (h % 21); // 104–124 BPM característico por pista
+      return 102 + (h % 24);
+    }
+
+    function sectionIntensity(progress) {
+      if (progress < 0.08) return 0.32 + (progress / 0.08) * 0.32;
+      if (progress < 0.26) return 0.58 + 0.14 * Math.sin(((progress - 0.08) / 0.18) * Math.PI);
+      if (progress < 0.45) return 0.88 + 0.12 * Math.sin(((progress - 0.26) / 0.19) * Math.PI);
+      if (progress < 0.62) return 0.48 + ((progress - 0.45) / 0.17) * 0.36;
+      if (progress < 0.88) return 0.92 + 0.08 * Math.sin(((progress - 0.62) / 0.26) * Math.PI);
+      return Math.max(0.22, 0.85 * (1 - (progress - 0.88) / 0.12));
     }
 
     function publish() {
-      window.AlexDomBeat = { playing: active, kick, energy, bpm };
+      window.AlexDomBeat = { playing: active, kick, energy, bpm, real: !!currentEnv };
       rootStyle.setProperty('--beat-kick', kick.toFixed(3));
       rootStyle.setProperty('--beat-energy', energy.toFixed(3));
     }
@@ -41,17 +101,47 @@
         let t = baseTime + (now - syncStamp) / 1000;
         if (typeof getRealTime === 'function') {
           const rt = getRealTime();
-          if (Number.isFinite(rt) && rt > 0) {
-            baseTime = rt;
-            syncStamp = now;
-            t = rt;
+          if (Number.isFinite(rt) && rt >= 0) {
+            // Re-sincroniza cuando YouTube avanza o el usuario hace seek, manteniendo 60fps suaves entre ticks
+            if (Math.abs(rt - lastPlayerTime) > 0.015 || Math.abs(rt - t) > 0.35) {
+              lastPlayerTime = rt;
+              baseTime = rt;
+              syncStamp = now;
+              t = rt;
+            }
           }
         }
-        const phase = t * (bpm / 60) * Math.PI;
-        const targetKick = Math.pow(Math.abs(Math.sin(phase)), 6);
-        const targetEnergy = 0.5 + 0.5 * Math.sin(phase * 0.5);
-        kick += (targetKick - kick) * (targetKick > kick ? 0.46 : 0.15);
-        energy += (targetEnergy - energy) * 0.14;
+        if (typeof getRealDur === 'function') {
+          const rd = getRealDur();
+          if (Number.isFinite(rd) && rd > 10) durationSec = rd;
+        }
+
+        let targetKick = 0;
+        let targetEnergy = 0;
+        if (currentEnv && currentEnv.k && currentEnv.k.length > 2) {
+          const pos = Math.max(0, t * currentEnv.hz);
+          const i0 = Math.min(currentEnv.k.length - 1, Math.floor(pos));
+          const i1 = Math.min(currentEnv.k.length - 1, i0 + 1);
+          const f = pos - Math.floor(pos);
+          const k0 = hexNorm(currentEnv.k[i0]), k1 = hexNorm(currentEnv.k[i1]);
+          const e0 = hexNorm(currentEnv.e[i0]), e1 = hexNorm(currentEnv.e[i1]);
+          targetKick = k0 + (k1 - k0) * f;
+          targetEnergy = e0 + (e1 - e0) * f;
+        } else {
+          const progress = Math.max(0, Math.min(1, t / Math.max(30, durationSec)));
+          const secInt = sectionIntensity(progress);
+          const beatPos = t * (bpm / 60);
+          const beatInBar = Math.floor(beatPos) % 4;
+          const barAccent = beatInBar === 0 ? 1.0 : (beatInBar === 2 ? 0.82 : 0.54);
+          const frac = beatPos - Math.floor(beatPos);
+          const env = frac < 0.12 ? (frac / 0.12) : Math.pow(1 - (frac - 0.12) / 0.88, 2.4);
+          targetKick = Math.min(1, env * barAccent * secInt * 1.15);
+          const phraseWave = 0.5 + 0.5 * Math.sin(beatPos * (Math.PI / 8));
+          targetEnergy = Math.min(1, secInt * (0.65 + 0.35 * phraseWave));
+        }
+
+        kick += (targetKick - kick) * (targetKick > kick ? 0.62 : 0.24);
+        energy += (targetEnergy - energy) * 0.22;
         publish();
         raf = requestAnimationFrame(step);
       } else if (kick > 0.004 || energy > 0.004) {
@@ -67,14 +157,25 @@
       }
     }
 
-    function setState(playing, youtubeId, currentTimeSec, timeProvider) {
+    function setState(playing, youtubeId, currentTimeSec, timeProvider, durProvider, durVal, albumIdx) {
       active = !!playing && !reducedMotion.matches;
-      if (youtubeId) bpm = bpmFromId(youtubeId);
+      if (youtubeId && youtubeId !== currentYt) {
+        currentYt = youtubeId;
+        bpm = bpmFromId(youtubeId);
+        currentEnv = null;
+        lastPlayerTime = -1;
+      }
+      if (Number.isInteger(albumIdx) && albumIdx >= 0) {
+        currentAlbumIdx = albumIdx;
+        if (currentYt) loadAlbumBeats(albumIdx, currentYt);
+      }
       if (Number.isFinite(currentTimeSec)) {
         baseTime = currentTimeSec;
         syncStamp = performance.now();
       }
+      if (Number.isFinite(durVal) && durVal > 10) durationSec = durVal;
       if (timeProvider !== undefined) getRealTime = timeProvider;
+      if (durProvider !== undefined) getRealDur = durProvider;
       document.body.classList.toggle('music-playing', active);
       if (!raf) raf = requestAnimationFrame(step);
     }
@@ -99,7 +200,7 @@
     window.addEventListener('message', event => {
       if (event.data?.type === 'music-state') {
         lastState = { youtube: event.data.youtube || '', playing: !!event.data.playing };
-        BeatEngine.setState(lastState.playing, lastState.youtube, Number(event.data.time) || 0, null);
+        BeatEngine.setState(lastState.playing, lastState.youtube, Number(event.data.time) || 0, null, null, Number(event.data.duration) || 180, Number.isInteger(event.data.albumIdx) ? event.data.albumIdx : -1);
         window.dispatchEvent(new CustomEvent('alexdom-music-state', { detail: lastState }));
       }
     });
@@ -131,6 +232,7 @@
         youtube: t.youtube,
         spotify: t.spotify || '',
         album: album.name,
+        albumIdx: a,
         cover: t.cover || album.cover || album.fallback || 'Images/Logo.png',
         fallback: album.fallback || 'Images/Logo.png',
         key: a + '-' + i
@@ -224,13 +326,17 @@
   function broadcastState() {
     const t = tracks[index];
     const curSec = (playerReady && player && typeof player.getCurrentTime === 'function') ? (player.getCurrentTime() || 0) : 0;
+    const durSec = (playerReady && player && typeof player.getDuration === 'function') ? (player.getDuration() || 180) : 180;
     BeatEngine.setState(
       isPlaying,
       t.youtube,
       curSec,
-      () => (playerReady && player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0)
+      () => (playerReady && player && typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0),
+      () => (playerReady && player && typeof player.getDuration === 'function' ? player.getDuration() : 180),
+      durSec,
+      t.albumIdx
     );
-    const detail = { youtube: t.youtube, playing: isPlaying, title: t.title, album: t.album, time: curSec };
+    const detail = { youtube: t.youtube, playing: isPlaying, title: t.title, album: t.album, albumIdx: t.albumIdx, time: curSec, duration: durSec };
     window.dispatchEvent(new CustomEvent('alexdom-music-state', { detail }));
     const frame = document.querySelector('#inside iframe');
     if (frame?.contentWindow) {

@@ -53,16 +53,16 @@ button:hover,a:hover{color:var(--c)}
 .node.leaf svg{width:calc(var(--d)*.21);height:calc(var(--d)*.21)}
 .node.core:after{border-style:dashed;animation:rotate 90s linear infinite}
 @keyframes rotate{to{rotate:360deg}}
-/* Latido rítmico sincronizado con la música activa */
+/* Latido rítmico sincronizado con la curva real de graves e intensidad */
 body.music-playing:not(.paused) .node{
- transform:scale(calc(1 + var(--beat-kick,0) * .05));
- filter:brightness(calc(1 + var(--beat-kick,0) * .13));
+ transform:scale(calc(1 + var(--beat-kick,0) * .068));
+ filter:brightness(calc(1 + var(--beat-energy,0) * .16 + var(--beat-kick,0) * .1));
 }
 body.music-playing:not(.paused) .node:is(.primary,.core){
- box-shadow:0 0 3px 1px rgba(var(--shine),.95),0 0 calc(24px + var(--beat-kick,0) * 32px) rgba(var(--rgb),calc(.38 + var(--beat-kick,0) * .32)),0 0 calc(92px + var(--beat-kick,0) * 44px) rgba(var(--rgb),.28),inset 0 0 10px rgba(var(--shine),.8),inset 0 0 32px rgba(var(--rgb),.85);
+ box-shadow:0 0 3px 1px rgba(var(--shine),.95),0 0 calc(22px + var(--beat-kick,0) * 44px) rgba(var(--rgb),calc(.34 + var(--beat-kick,0) * .42)),0 0 calc(86px + var(--beat-energy,0) * 56px) rgba(var(--rgb),calc(.22 + var(--beat-energy,0) * .2)),inset 0 0 10px rgba(var(--shine),.8),inset 0 0 32px rgba(var(--rgb),.85);
 }
 body.music-playing:not(.paused) .node:after{
- transform:scale(calc(1 + var(--beat-kick,0) * .07));
+ transform:scale(calc(1 + var(--beat-kick,0) * .095));
 }
 .paused *,.paused *:before,.paused *:after{animation-play-state:paused!important;transition:none!important}
 #orb-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
