@@ -1,0 +1,408 @@
+/* Reproductor flotante inferior derecho — Universo Sonoro AlexDom104
+   Rectángulo cósmico en cristal oscuro (#0A315B · #EF5085 · #70DDD8) con Play/Pause real vía YouTube IFrame API. */
+
+#ad-music-dock {
+  --dock-rose: #ef5085;
+  --dock-cyan: #70ddd8;
+  --dock-navy: #0a315b;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 950;
+  width: min(356px, calc(100vw - 24px));
+  font: 13.5px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #fff;
+  transition: left 0.34s cubic-bezier(.32, .72, 0, 1), right 0.34s cubic-bezier(.32, .72, 0, 1), bottom 0.3s ease, width 0.3s ease;
+}
+
+/* Cuando servicios.html está abierto dentro del mapa, el dock pasa a la esquina inferior izquierda
+   para no estorbar nunca los botones flotantes de WhatsApp y Cotizar. */
+body[data-viewer-page="servicios.html"] #ad-music-dock,
+body:has(.btn-flotante) #ad-music-dock {
+  right: auto;
+  left: 18px;
+}
+
+/* Cajón del reproductor oficial de YouTube (renderizado 240x135 fuera de pantalla al estar cerrado
+   para que Chromium no pinte un recuadro de composición GPU y YouTube API reproduzca sin cortes) */
+.ad-yt-drawer {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 240px;
+  height: 135px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #060b18;
+  border: 1px solid rgba(239, 80, 133, 0.45);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72), 0 0 28px rgba(239, 80, 133, 0.18);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#ad-music-dock.video-open .ad-yt-drawer {
+  position: absolute;
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: 100%;
+  height: 196px;
+  opacity: 1;
+  pointer-events: auto;
+  animation: ad-drawer-in 0.24s cubic-bezier(.32, .72, 0, 1);
+}
+
+body[data-viewer-page="servicios.html"] #ad-music-dock.video-open .ad-yt-drawer,
+body:has(.btn-flotante) #ad-music-dock.video-open .ad-yt-drawer {
+  right: auto;
+  left: 0;
+}
+
+@keyframes ad-drawer-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.ad-yt-drawer iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Rectángulo principal del reproductor */
+.ad-dock-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 9px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(13, 24, 52, 0.93), rgba(7, 11, 26, 0.96) 58%, rgba(30, 11, 34, 0.92));
+  border: 1px solid rgba(112, 221, 216, 0.36);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(112, 221, 216, 0.14),
+    inset 0 0 20px rgba(239, 80, 133, 0.09);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+#ad-music-dock.playing .ad-dock-shell {
+  border-color: rgba(239, 80, 133, 0.62);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(239, 80, 133, 0.24),
+    inset 0 0 22px rgba(239, 80, 133, 0.14);
+}
+
+.ad-dock-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Carátula circular estilo mini-orbe giratorio */
+.ad-dock-cover-btn {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1.5px solid rgba(255, 213, 229, 0.72);
+  background: #0a1428;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 0 16px rgba(239, 80, 133, 0.35);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ad-dock-cover-btn:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 22px rgba(112, 221, 216, 0.55);
+}
+
+.ad-dock-cover-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+#ad-music-dock.playing .ad-dock-cover-btn img {
+  animation: ad-spin 16s linear infinite;
+}
+
+@keyframes ad-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ad-eq {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5px;
+  padding-bottom: 10px;
+  background: rgba(5, 9, 20, 0.42);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+#ad-music-dock.playing .ad-eq {
+  opacity: 1;
+}
+
+.ad-eq i {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #70ddd8, #ef5085);
+  animation: ad-eq-bar 0.7s ease-in-out infinite alternate;
+}
+
+.ad-eq i:nth-child(2) { animation-delay: 0.2s; height: 11px; }
+.ad-eq i:nth-child(3) { animation-delay: 0.4s; height: 8px; }
+
+@keyframes ad-eq-bar {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1.35); }
+}
+
+/* Info de la pista */
+.ad-dock-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ad-dock-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-dock-sub {
+  font-size: 11px;
+  color: #b5cbe0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Controles */
+.ad-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.ad-dock-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d9eaf8;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.18s;
+}
+
+.ad-dock-btn:hover {
+  border-color: var(--dock-cyan);
+  color: #fff;
+  background: rgba(112, 221, 216, 0.16);
+  transform: scale(1.06);
+}
+
+.ad-dock-btn[aria-pressed="true"] {
+  border-color: var(--dock-cyan);
+  background: rgba(112, 221, 216, 0.22);
+  color: var(--dock-cyan);
+}
+
+.ad-dock-btn.play-main {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  border-color: rgba(255, 178, 208, 0.72);
+  background: linear-gradient(135deg, #ef5085, #b63564);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(239, 80, 133, 0.45);
+}
+
+.ad-dock-btn.play-main:hover {
+  background: linear-gradient(135deg, #ff6498, #c83e70);
+  border-color: #fff;
+  box-shadow: 0 0 24px rgba(239, 80, 133, 0.7);
+}
+
+#ad-music-dock.buffering .ad-dock-btn.play-main {
+  animation: ad-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ad-pulse {
+  from { box-shadow: 0 0 10px rgba(112, 221, 216, 0.45); }
+  to { box-shadow: 0 0 24px rgba(239, 80, 133, 0.85); }
+}
+
+/* Barra de progreso interactiva + fila inferior compacta */
+.ad-dock-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-progress-wrap {
+  flex: 1;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ad-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+
+.ad-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #70ddd8, #ef5085);
+  box-shadow: 0 0 10px rgba(112, 221, 216, 0.6);
+  transition: width 0.2s linear;
+}
+
+.ad-dock-time {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: #9ec0d8;
+  flex: none;
+  min-width: 66px;
+  text-align: right;
+}
+
+.ad-dock-extra {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.ad-dock-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #a9c5de;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
+}
+
+.ad-dock-mini-btn:hover,
+.ad-dock-mini-btn[aria-pressed="true"] {
+  border-color: var(--dock-cyan);
+  color: var(--dock-cyan);
+  background: rgba(112, 221, 216, 0.14);
+}
+
+/* Estado contraído (pastilla compacta inferior derecha) */
+#ad-music-dock.collapsed {
+  width: auto;
+  max-width: min(260px, calc(100vw - 24px));
+}
+
+#ad-music-dock.collapsed .ad-dock-shell {
+  padding: 7px 10px;
+  border-radius: 999px;
+  gap: 0;
+}
+
+#ad-music-dock.collapsed .ad-dock-foot,
+#ad-music-dock.collapsed #ad-prev {
+  display: none;
+}
+
+#ad-music-dock.collapsed .ad-dock-cover-btn {
+  width: 34px;
+  height: 34px;
+}
+
+#ad-music-dock.collapsed .ad-dock-btn.play-main {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+#ad-music-dock.collapsed .ad-dock-btn {
+  width: 26px;
+  height: 26px;
+}
+
+#ad-music-dock.collapsed .ad-dock-sub {
+  display: none;
+}
+
+#ad-music-dock.collapsed .ad-dock-title {
+  max-width: 105px;
+  font-size: 12.5px;
+}
+
+/* Móvil: respeta espacio inferior del botón Paso 2 en #folio */
+@media (max-width: 720px) {
+  #ad-music-dock {
+    right: 12px;
+    bottom: 12px;
+    width: min(334px, calc(100vw - 24px));
+  }
+  body[data-viewer-page="servicios.html"] #ad-music-dock,
+  body:has(.btn-flotante) #ad-music-dock {
+    left: 12px;
+    bottom: 12px;
+  }
+  body:has(#world[data-scene=folio]):not(:has(#viewer[open])) #ad-music-dock {
+    bottom: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ad-music-dock.playing .ad-dock-cover-btn img,
+  .ad-eq i,
+  #ad-music-dock.buffering .ad-dock-btn.play-main {
+    animation: none !important;
+  }
+}
+
+@media print {
+  #ad-music-dock {
+    display: none !important;
+  }
+}

@@ -622,7 +622,9 @@ function openViewer(id,isTopic){
  focusKey=id;
  $('caption').textContent=isTopic?topics[id].name:embedded[id];
  updateViewerChrome(id,isTopic);
- if(!v.open)v.showModal();
+ document.body.dataset.viewerPage=id;
+ $('world').inert=true;
+ if(!v.open)v.show();
  sync();
  box.onclick=null;
  if(!isTopic){
@@ -636,9 +638,16 @@ function openViewer(id,isTopic){
 }
 $('close').onclick=()=>go(scene);
 $('viewer').oncancel=e=>{e.preventDefault();go(scene)};
-$('viewer').onclose=sync;
+$('viewer').onclose=()=>{
+ $('world').inert=false;
+ delete document.body.dataset.viewerPage;
+ sync();
+};
 window.addEventListener('keydown',e=>{
- if(!$('viewer').open&&e.key==='Escape'&&scene!=='inicio')go(maps[scene][1]);
+ if(e.key!=='Escape')return;
+ if($('detail')?.open)return;
+ if($('viewer').open){go(scene);return}
+ if(scene!=='inicio')go(maps[scene][1]);
 });
 window.addEventListener('message',event=>{
  const frame=$('inside').querySelector('iframe');

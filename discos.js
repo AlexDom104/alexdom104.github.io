@@ -171,11 +171,27 @@
     };
   });
 
+  function dockPlayingCurrent() {
+    const st = window.AlexDomMusicDock?.getState?.();
+    return !!(st && st.playing && st.youtube && st.youtube === current?.youtube);
+  }
+
+  function syncListenButton() {
+    if (playerMode === 'vinyl') {
+      const playingHere = dockPlayingCurrent();
+      el('listen').textContent = playingHere ? '⏸ Pausar reproducción' : '▶ Reproducir ahora';
+      const mon = el('monitor');
+      if (mon) mon.classList.toggle('dock-playing', playingHere);
+    }
+  }
+
+  window.addEventListener('alexdom-music-state', syncListenButton);
+
   function renderMonitor() {
     const monitor = el('monitor');
     const album = discografia[current.a];
     monitor.replaceChildren();
-    monitor.classList.remove('spotify-mode', 'spotify-album-mode');
+    monitor.classList.remove('spotify-mode', 'spotify-album-mode', 'dock-playing');
 
     el('mode-vinyl').setAttribute('aria-pressed', playerMode === 'vinyl' ? 'true' : 'false');
     el('mode-yt').setAttribute('aria-pressed', playerMode === 'youtube' ? 'true' : 'false');
@@ -185,6 +201,7 @@
     el('mode-sp-album').setAttribute('aria-pressed', playerMode === 'spotify-album' ? 'true' : 'false');
 
     if (playerMode === 'youtube' && current.youtube) {
+      window.AlexDomMusicDock?.pause?.();
       const frame = create('iframe');
       frame.title = 'YouTube · ' + current.title;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -196,6 +213,7 @@
         el('message').textContent = 'Si YouTube restringe vistas en file://, abre el enlace oficial de YouTube o prueba Spotify.';
       }
     } else if (playerMode === 'spotify' && current.spotify) {
+      window.AlexDomMusicDock?.pause?.();
       monitor.classList.add('spotify-mode');
       const frame = create('iframe');
       frame.title = 'Spotify · ' + current.title;
@@ -203,8 +221,9 @@
       frame.loading = 'lazy';
       frame.src = 'https://open.spotify.com/embed/track/' + current.spotify + '?utm_source=generator&theme=0';
       monitor.append(frame);
-      el('listen').textContent = '▶ Reproducir en YouTube';
+      el('listen').textContent = '▶ Reproducir ahora';
     } else if (playerMode === 'spotify-album' && album.spotify) {
+      window.AlexDomMusicDock?.pause?.();
       monitor.classList.add('spotify-album-mode');
       const frame = create('iframe');
       frame.title = 'Spotify · Álbum ' + album.name;
@@ -212,7 +231,7 @@
       frame.loading = 'lazy';
       frame.src = 'https://open.spotify.com/embed/album/' + album.spotify + '?utm_source=generator&theme=0';
       monitor.append(frame);
-      el('listen').textContent = '▶ Reproducir pista en YouTube';
+      el('listen').textContent = '▶ Reproducir pista ahora';
     } else {
       playerMode = 'vinyl';
       const cover = create('img', null, 'artwork');
@@ -223,12 +242,27 @@
       const disc = create('div', null, 'record');
       const launch = create('button', null, 'launch');
       launch.type = 'button';
-      launch.setAttribute('aria-label', 'Escuchar ' + current.title + ' en YouTube');
+      launch.setAttribute('aria-label', 'Reproducir o pausar ' + current.title);
       launch.append(disc, cover);
-      launch.onclick = () => { playerMode = 'youtube'; renderMonitor(); };
+      launch.onclick = () => playCurrentInDock();
       monitor.append(launch);
-      el('listen').textContent = '▶ Escuchar en YouTube';
+      syncListenButton();
     }
+  }
+
+  function playCurrentInDock() {
+    if (window.AlexDomMusicDock && current.youtube) {
+      if (dockPlayingCurrent()) {
+        window.AlexDomMusicDock.pause();
+      } else {
+        playerMode = 'vinyl';
+        renderMonitor();
+        window.AlexDomMusicDock.playByYoutube(current.youtube);
+      }
+      return;
+    }
+    playerMode = playerMode === 'youtube' ? 'vinyl' : 'youtube';
+    renderMonitor();
   }
 
   el('mode-vinyl').onclick = () => { playerMode = 'vinyl'; renderMonitor(); };
@@ -236,8 +270,12 @@
   el('mode-sp').onclick = () => { if (current.spotify) { playerMode = 'spotify'; renderMonitor(); } };
   el('mode-sp-album').onclick = () => { if (discografia[current.a].spotify) { playerMode = 'spotify-album'; renderMonitor(); } };
   el('listen').onclick = () => {
-    playerMode = playerMode === 'youtube' ? 'vinyl' : 'youtube';
-    renderMonitor();
+    if (playerMode === 'youtube') {
+      playerMode = 'vinyl';
+      renderMonitor();
+      return;
+    }
+    playCurrentInDock();
   };
 
   function render() {
@@ -330,9 +368,17 @@
       if (t.youtube) {
         const quick = create('button', '▶', 'play-row');
         quick.type = 'button';
-        quick.title = 'Reproducir en YouTube';
-        quick.setAttribute('aria-label', 'Reproducir ' + t.title + ' en YouTube');
-        quick.onclick = () => { select(t, 'youtube', true); if (matchMedia('(max-width:960px)').matches) showPlayer(); };
+        quick.title = 'Reproducir pista';
+        quick.setAttribute('aria-label', 'Reproducir ' + t.title);
+        quick.onclick = () => {
+          select(t, 'vinyl', true);
+          if (window.AlexDomMusicDock) {
+            window.AlexDomMusicDock.playByYoutube(t.youtube);
+          } else {
+            select(t, 'youtube', true);
+          }
+          if (matchMedia('(max-width:960px)').matches) showPlayer();
+        };
         row.append(quick);
       }
 

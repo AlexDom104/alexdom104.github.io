@@ -60,7 +60,7 @@ button:hover,a:hover{color:var(--c)}
 #stars,#cv-bridge{transition:opacity .26s ease,transform .28s var(--ease-sheet)}
 #stars.dimmed-for-flight,#cv-bridge.dimmed-for-flight{opacity:.16;transform:scale(.95)}
 .node.orb-hidden-flight{opacity:0!important}
-#viewer{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;background:#050a14fa;backdrop-filter:blur(20px);border:0;padding:0;color:white;overflow:hidden}
+#viewer{position:fixed;inset:0;z-index:40;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;background:#050a14fa;backdrop-filter:blur(20px);border:0;padding:0;color:white;overflow:hidden}
 #viewer[open]{display:grid;grid-template-rows:auto 1fr;animation:appear .34s var(--ease-sheet)}
 @keyframes appear{from{opacity:0;transform:translateY(16px) scale(.985)}}
 #viewer::backdrop{background:#060b1488}
